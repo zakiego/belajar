@@ -1,0 +1,89 @@
+---
+import "../../../lessons/ci-cd/ci-cd.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/ci-cd/code";
+import { copy } from "../../../lessons/ci-cd/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="ci-cd" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-ci">
+      <FlowNodes
+        nodes={[
+          { id: "dev", icon: "user", label: t.you },
+          { id: "host", icon: "globe", label: t.gitHost },
+          { id: "runner", icon: "server", label: t.runner },
+          { id: "prod", icon: "cloud", label: t.production },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="deploy" file=".github/workflows/deploy.yml" code={code.deploy} />
+      <CodeBlock name="runner" file="runner.js" code={code.runner} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="push" title={t.pushTitle} muted={t.pushMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ci-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.branch}</ui-field-label>
+            <ui-segmented-control id="ci-branch" default-value="main">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="main">main</ui-segmented-control-item>
+              <ui-segmented-control-item value="fix-tax">fix-tax</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.change}</ui-field-label>
+            <ui-segmented-control id="ci-change" default-value="docs">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="docs">{t.docs}</ui-segmented-control-item>
+              <ui-segmented-control-item value="refactor">{t.refactor}</ui-segmented-control-item>
+              <ui-segmented-control-item value="bug">{t.bug}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.diff}</div>
+          <pre class="ci-diff" id="ci-diff"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.pipeline}</div>
+          <div id="ci-stages"></div>
+          <div class="ci-tests" id="ci-tests"></div>
+        </div>
+        <div class="ci-result">
+          <span class="status" id="ci-status" aria-live="polite"></span>
+          <ui-button id="ci-push"><button type="button" class="btn btn-primary">{t.push}</button></ui-button>
+        </div>
+        <div class="compare ci-prod">
+          <div><span class="lab">{t.prod}</span><span class="val" id="ci-prod">v12 · 7d03be1</span></div>
+        </div>
+        <p class="note"><Icon name="split" />{t.pushNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ci" file=".github/workflows/ci.yml" code={code.ci} />
+      <CodeBlock name="test" file="price.test.js" code={code.test} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/ci-cd/main";
+</script>

@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "git",
+    minutes: 10,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Git works",
+        summary: "Hash files into blobs, snapshot them as trees and commits, and move a branch pointer",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja Git",
+        summary: "Hash file jadi blob, simpan snapshot sebagai tree dan commit, lalu geser pointer branch",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "containers",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How containers work",
+        summary: "Stack an image from layers, then run it as a process the kernel fences off with namespaces and cgroups",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja container",
+        summary: "Susun image dari layer, lalu jalankan sebagai proses yang dipagari kernel dengan namespace dan cgroup",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "ci-cd",
+    minutes: 8,
+    icon: "repeat",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How CI/CD works",
+        summary: "Push a commit, run install, test and build on a runner, and let a failing test stop the deploy",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja CI/CD",
+        summary: "Push sebuah commit, jalankan install, test, dan build di runner, lalu biarkan test yang gagal menghentikan deploy",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "semver",
+    minutes: 7,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How semantic versioning works",
+        summary: "Read MAJOR.MINOR.PATCH, then see which versions a ^ or ~ range lets in",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja semantic versioning",
+        summary: "Baca MAJOR.MINOR.PATCH, lalu lihat versi mana yang diterima range ^ atau ~",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "feature-flags",
+    minutes: 8,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How feature flags work",
+        summary: "Ship code switched off, roll it out to a share of users by hash, and turn it off without a deploy",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja feature flag",
+        summary: "Kirim kode dalam keadaan mati, rollout ke sebagian user lewat hash, dan matikan tanpa deploy",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
     slug: "tokenizers",
     minutes: 9,
     icon: "layers",

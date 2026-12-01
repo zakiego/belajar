@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How Git works | [/git](https://kelas.zakiego.com/git/) |
+| How containers work | [/containers](https://kelas.zakiego.com/containers/) |
+| How CI/CD works | [/ci-cd](https://kelas.zakiego.com/ci-cd/) |
+| How semantic versioning works | [/semver](https://kelas.zakiego.com/semver/) |
+| How feature flags work | [/feature-flags](https://kelas.zakiego.com/feature-flags/) |
 | How tokenizers work | [/tokenizers](https://kelas.zakiego.com/tokenizers/) |
 | How LLM sampling works | [/llm-sampling](https://kelas.zakiego.com/llm-sampling/) |
 | How floating point works | [/floating-point](https://kelas.zakiego.com/floating-point/) |
