@@ -1,6 +1,9 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { CorsCopy } from "./copy";
 
-export const page = `// running on https://app.test
+export const samples = (c: CorsCopy["code"]) => {
+const page = `// ${c.onApp}
 try {
   const res = await fetch("https://api.test/me"); //#send
   const user = await res.json();                  //#read
@@ -8,21 +11,21 @@ try {
   // TypeError: Failed to fetch                   //#blocked
 }`;
 
-export const server = `// running on https://api.test
+const server = `// ${c.onApi}
 app.get("/me", (req, res) => {                    //#handler
-  // req.headers.origin is "https://app.test"     //#send
+  // ${c.originIs}     //#send
   res.set("Access-Control-Allow-Origin", "https://app.test"); //#allow
   res.json({ name: "Ana", plan: "pro" });         //#handler
 });`;
 
-export const check = `// built into the browser, for every cross-origin response
+const check = `// ${c.builtIn}
 const allowed = res.headers.get("Access-Control-Allow-Origin"); //#check
 if (allowed !== "*" && allowed !== page.origin) {               //#check
   throw new TypeError("Failed to fetch");                       //#blocked
 }
-return res; // now the page can read it                         //#pass`;
+return res; // ${c.nowRead}                         //#pass`;
 
-export const origin = `// an origin is scheme + host + port. The path doesn't count
+const origin = `// ${c.originDef}
 function sameOrigin(a, b) {
   const x = new URL(a);
   const y = new URL(b);
@@ -30,16 +33,16 @@ function sameOrigin(a, b) {
     && x.hostname === y.hostname     //#host
     && x.port === y.port;            //#port
 }
-// new URL() turns a default port (443, 80) into ""`;
+// ${c.defaultPort}`;
 
-export const preflightPage = `// running on https://app.test
+const preflightPage = `// ${c.onApp}
 await fetch("https://api.test/notes/1", {
   method: "PUT",                                    //#put,method
   headers: { "Content-Type": "application/json" },  //#put,ctype
   body: JSON.stringify({ text: "hi" }),             //#put
 });`;
 
-export const preflightServer = `app.options("/notes/:id", (req, res) => {    //#options
+const preflightServer = `app.options("/notes/:id", (req, res) => {    //#options
   res.set("Access-Control-Allow-Origin", "https://app.test"); //#origin
   res.set("Access-Control-Allow-Methods", "GET, PUT");         //#methods
   res.set("Access-Control-Allow-Headers", "Content-Type");     //#headers
@@ -51,11 +54,14 @@ app.put("/notes/:id", (req, res) => {             //#real
   res.json(save(req.params.id, req.body));        //#real
 });`;
 
-export const credsPage = `// cookies stay home unless you ask for them
+const credsPage = `// ${c.cookiesHome}
 await fetch("https://api.test/me", {
   credentials: "include",                         //#include
 });`;
 
-export const credsServer = `// * is not allowed once cookies are involved
+const credsServer = `// ${c.starNotAllowed}
 res.set("Access-Control-Allow-Origin", "https://app.test"); //#exact
 res.set("Access-Control-Allow-Credentials", "true");          //#creds`;
+
+  return { page, server, check, origin, preflightPage, preflightServer, credsPage, credsServer };
+};
