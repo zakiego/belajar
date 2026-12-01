@@ -1,0 +1,39 @@
+/* Shared bits */
+.hc-wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.hc-wire .hl { color: var(--amber); }
+.hc-muted { color: var(--muted); }
+.compare .val.hc-fresh, .hc-fresh { color: var(--green); }
+.compare .val.hc-stale, .hc-stale { color: var(--amber); }
+.hc-new { color: var(--green); }
+
+/* Cache-Control rules */
+#rules [data-slot="segmented-control-item"] { white-space: nowrap; }
+.hc-clock-field { display: block; margin-top: 20px; }
+.hc-clock { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.hc-clock-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
+.hc-clock-now small { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: -0.01em; }
+/* The stale part of the clock: a band anchored right, scaled to what's left after max-age */
+.hc-stale-zone {
+  position: absolute; inset: 0; border-radius: 9999px;
+  background: var(--amber); opacity: 0.3;
+  transform-origin: right center;
+  transform: scaleX(calc(1 - var(--fresh, 0.5)));
+  transition: transform 400ms var(--ease-out);
+  pointer-events: none;
+}
+.hc-scale { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+.hc-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+#cc-status { min-width: 0; line-height: 1.4; }
+
+/* Hashed file names */
+#busting .compare .val span, #busting .compare .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#busting .compare .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+#bust-checks .check-row { align-items: flex-start; margin-top: 8px; font-size: 13.5px; line-height: 1.5; }
+#bust-checks .check-row:first-child { margin-top: 0; }
+#bust-checks .check-row svg { margin-top: 2px; }
+.hc-name { font: 500 12.5px/1.5 var(--mono); color: var(--text); word-break: break-all; }
+
+@media (max-width: 640px) {
+  #rules [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #rules [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

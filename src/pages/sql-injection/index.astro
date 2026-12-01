@@ -1,0 +1,98 @@
+---
+import "../../lessons/sql-injection/sql-injection.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/sql-injection/code";
+---
+
+<Lesson slug="sql-injection" description="Type into a login form whose input is glued into SQL, and watch a quote mark turn your text into code. Then see how a parameterized query keeps it as plain data.">
+  <div class="sql-key" slot="intro" aria-label="Query colors">
+    <span><i class="data"></i>your text, kept as data</span>
+    <span><i class="inj"></i>your text, run as SQL</span>
+    <span><i class="cmt"></i>commented out</span>
+  </div>
+
+  <Demo id="login" title="Log in without the password" first>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="sql-fields">
+          <ui-field class="field">
+            <ui-field-label>Name</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="login-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Password</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="login-pass" placeholder="Your password" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">The query the server builds</div>
+          <pre class="sql" id="login-sql"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">Rows back</div>
+          <div id="login-rows"></div>
+        </div>
+        <div class="sql-result">
+          <span class="status" id="login-status" aria-live="polite"></span>
+        </div>
+        <p class="sql-try">Try a single <code>'</code> as the name. Then <code>' OR '1'='1</code> as the password</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="login" file="server.js" code={code.login} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="union" title="Read another table" muted="with UNION">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>Search products</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="search-q" placeholder="Like mug" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">The query the server builds</div>
+          <pre class="sql" id="search-sql"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">Search results</div>
+          <div id="search-rows"></div>
+        </div>
+        <div class="sql-result">
+          <span class="status" id="search-status" aria-live="polite"></span>
+        </div>
+        <p class="sql-try">Try <code>' UNION SELECT name, password FROM users --</code></p>
+        <p class="note"><Icon name="warning" />UNION needs as many columns as the first SELECT. Here that's two</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="search" file="server.js" code={code.search} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="params" title="The fix: parameters" muted="keep your text as data">
+    <StepStage id="flow-params">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "server", icon: "server", label: "App server" },
+          { id: "db", icon: "database", label: "Database" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="unsafe" file="server.js" code={code.unsafe} />
+      <CodeBlock name="safe" file="server-fixed.js" code={code.safe} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/sql-injection/main";
+</script>

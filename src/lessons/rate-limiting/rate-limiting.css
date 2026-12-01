@@ -1,0 +1,65 @@
+/* Token cells: the fill grows from the bottom as tokens come back */
+.tokens { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 32px)); gap: 6px; }
+.tok { position: relative; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.tok i {
+  position: absolute; inset: 3px; border-radius: 4px;
+  background: var(--green);
+  transform-origin: bottom;
+  transform: scaleY(var(--f, 1));
+  opacity: calc(0.4 + var(--f, 1) * 0.6);
+  transition: transform 500ms var(--ease-out), opacity 500ms var(--ease-out);
+}
+.tokens.big .tok { height: 36px; }
+.tok-count { margin: 10px 0 0; font: 400 12px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rl-hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+#flow-limit .compare .val { transition: background-color 600ms var(--ease-out); border-radius: 3px; }
+#flow-limit .compare .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+/* A response's status line and headers */
+.rl-headers { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.rl-headers .k { color: var(--muted); }
+.rl-headers .ok { color: var(--green); }
+.rl-headers .bad { color: var(--red); }
+
+/* Token bucket controls */
+#tb-count { font-variant-numeric: tabular-nums; }
+.rate-field { margin-top: 24px; }
+.rate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rate-now { font: 500 12px/1 var(--mono); color: var(--text-2); }
+.rl-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.rl-buttons { display: flex; gap: 8px; margin-left: auto; }
+.rl-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 24px; }
+.rl-log li { display: grid; grid-template-columns: 40px 40px minmax(0, 1fr); gap: 10px; align-items: baseline; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.rl-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rl-st.ok { color: var(--green); }
+.rl-st.bad { color: var(--red); }
+
+/* Fixed vs sliding timeline */
+.tl-track { position: relative; height: 92px; border-radius: 10px; background: rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.tl-win { position: absolute; top: 0; bottom: 0; width: 50%; transition: opacity 400ms var(--ease-out); }
+.tl-win[data-win="0"] { left: 0; }
+.tl-win[data-win="1"] { left: 50%; background: rgba(255, 255, 255, 0.03); }
+.tl-mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line-3); }
+.tl.slide .tl-win { opacity: 0; }
+.tl-slide {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: 50%;
+  border-radius: 8px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line-3);
+  opacity: 0; transform: translateX(calc(var(--s, 0) * 100%));
+  transition: transform 900ms var(--ease-in-out), opacity 400ms var(--ease-out);
+}
+.tl.slide .tl-slide { opacity: 1; }
+.tl-now { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateX(var(--x, 0%)); transition: transform 900ms var(--ease-in-out), opacity 300ms var(--ease-out); }
+.tl-now::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--text-2); }
+.tl.live .tl-now { opacity: 1; }
+.tl-dot { position: absolute; width: 10px; height: 10px; margin-left: -5px; border-radius: 3px; background: var(--green); }
+.tl-dot.bad { background: transparent; box-shadow: inset 0 0 0 1.5px var(--red); }
+.tl-scale { display: flex; justify-content: space-between; margin-top: 8px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.tl ~ .panel { margin-top: 28px; }
+.rl-counters { margin-top: 0; }
+.rl-counters > div { grid-template-columns: 112px minmax(0, 1fr); }
+
+@media (max-width: 640px) {
+  .tokens.big .tok { height: 30px; }
+  .rl-buttons { margin-left: 0; }
+  .tl ~ .panel { margin-top: 24px; }
+}

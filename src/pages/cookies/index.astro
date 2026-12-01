@@ -1,0 +1,109 @@
+---
+import "../../lessons/cookies/cookies.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import * as code from "../../lessons/cookies/code";
+---
+
+<Lesson slug="cookies" description="Log in and watch the server hand your browser a session cookie that rides along on every request. Then flip its attributes and see why logging out has to happen on the server.">
+  <Demo id="session" title="Log in and get a session cookie" first>
+    <StepStage id="flow-session">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "server", icon: "server", label: "shop.test" },
+          { id: "store", icon: "database", label: "Sessions" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="browser.js" code={code.client} />
+      <CodeBlock name="server" file="server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="attributes" title="Attributes decide where it goes" muted="and who can read it">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="attrs">
+          <ui-field class="attr">
+            <ui-field-label>HttpOnly</ui-field-label>
+            <ui-switch id="attr-httponly"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          </ui-field>
+          <ui-field class="attr">
+            <ui-field-label>Secure</ui-field-label>
+            <ui-switch id="attr-secure"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          </ui-field>
+          <ui-field class="attr">
+            <ui-field-label>SameSite</ui-field-label>
+            <ui-segmented-control id="attr-samesite" default-value="lax">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="strict">Strict</ui-segmented-control-item>
+              <ui-segmented-control-item value="lax">Lax</ui-segmented-control-item>
+              <ui-segmented-control-item value="none">None</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="attr">
+            <ui-field-label>Path</ui-field-label>
+            <ui-segmented-control id="attr-path" default-value="/">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="/">/</ui-segmented-control-item>
+              <ui-segmented-control-item value="/account">/account</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="attr">
+            <ui-field-label>Domain</ui-field-label>
+            <ui-segmented-control id="attr-domain" default-value="unset">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="unset">Not set</ui-segmented-control-item>
+              <ui-segmented-control-item value="shop.test">shop.test</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="attr">
+            <ui-field-label>Max-Age</ui-field-label>
+            <ui-segmented-control id="attr-maxage" default-value="unset">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="unset">Not set</ui-segmented-control-item>
+              <ui-segmented-control-item value="3600">3600</ui-segmented-control-item>
+              <ui-segmented-control-item value="0">0</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">Response header</div>
+          <p class="set-cookie" id="set-cookie"></p>
+        </div>
+        <div class="reqs" id="reqs" aria-live="polite"></div>
+        <p class="note cookie-note" id="attr-note" hidden></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="set-cookie" file="server.js" code={code.setCookie} />
+      <CodeBlock name="rules" file="browser (inside)" code={code.rules} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="logout" title="Logging out" muted="has to happen on the server">
+    <StepStage id="flow-logout">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "monitor", label: "You" },
+          { id: "server", icon: "server", label: "shop.test" },
+          { id: "attacker", icon: "user", label: "Attacker" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="logout" file="logout.js" code={code.logout} />
+      <CodeBlock name="guard" file="server.js" code={code.guard} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/cookies/main";
+</script>
