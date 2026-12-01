@@ -1,5 +1,5 @@
 :root {
-  --ct: #3fd0e0;
+  --ct: var(--accent);
   --tg: #f0bf00;
 }
 
