@@ -13,6 +13,15 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "hashing",
+    title: "How hashing works",
+    summary: "Hash some text, change one letter, and see why you can't turn a hash back into the input",
+    topic: "Security",
+    minutes: 7,
+    icon: "hash",
+    published: "2026-12-02",
+  },
+  {
     slug: "sql-injection",
     title: "How SQL injection works",
     summary: "Log in with a quote mark, break the query, then fix it with parameters",
