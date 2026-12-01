@@ -1,13 +1,17 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { RagCopy } from "./copy";
 
-export const index = `// once, ahead of time
+export const samples = (c: RagCopy["code"]) => {
+
+const index = `// ${c.once}
 const chunks = splitIntoChunks(helpPage, 80);  //#split
 for (const text of chunks) {
   const vector = await embed(text);            //#embed
   await db.insert({ text, vector });           //#store
 }`;
 
-export const ask = `// every time someone asks
+const ask = `// ${c.everyTime}
 const q = await embed(question);               //#search
 const hits = await db.query(q, { topK: 2 });   //#search
 const prompt = [
@@ -18,12 +22,12 @@ const prompt = [
 ].join("\\n");
 const answer = await llm(prompt);              //#answer`;
 
-export const split = `function splitIntoChunks(doc, size, overlap) {
+const split = `function splitIntoChunks(doc, size, overlap) {
   const sentences = doc.split(/(?<=[.!?]) /);  //#split
   const chunks = [];
   let current = [];
   for (const s of sentences) {
-    // a sentence longer than size is cut by words //#words
+    // ${c.cutByWords} //#words
     if ([...current, s].join(" ").length > size) { //#size
       chunks.push(current.join(" "));            //#size
       current = overlap ? [current.at(-1)] : []; //#overlap
@@ -33,8 +37,8 @@ export const split = `function splitIntoChunks(doc, size, overlap) {
   return [...chunks, current.join(" ")];
 }`;
 
-export const search = `function cosine(a, b) {
-  // 1 means same direction, 0 means unrelated   //#score
+const search = `function cosine(a, b) {
+  // ${c.sameDirection}   //#score
   return dot(a, b) / (norm(a) * norm(b));        //#score
 }
 
@@ -45,11 +49,14 @@ const hits = chunks
   .filter((h) => h.score >= 0.4)                 //#rank
   .slice(0, topK);                               //#topk`;
 
-export const compare = `// without retrieval: only what the model learned
+const compare = `// ${c.withoutRetrieval}
 const guess = await llm(question);                    //#plain
 
-// with retrieval: the closest chunks go in first
+// ${c.withRetrieval}
 const hits = await search(question, { topK: 2 });     //#rag
 const prompt = buildPrompt(question, hits);           //#rag
 const answer = await llm(prompt);                     //#grounded
-// it cites a note, or says it doesn't know         //#grounded`;
+// ${c.citesOrSays}         //#grounded`;
+
+  return { index, ask, split, search, compare };
+};
