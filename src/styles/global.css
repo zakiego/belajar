@@ -21,8 +21,7 @@
   --amber: #f0bf00;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --sans: "Inter Variable", Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* --sans and --mono come from the <Font> tags in Base.astro (astro.config.mjs fonts) */
   color-scheme: dark;
 }
 
