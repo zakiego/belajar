@@ -1,23 +1,31 @@
 ---
-import "../../lessons/rate-limiting/rate-limiting.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/rate-limiting/code";
+import "../../../lessons/rate-limiting/rate-limiting.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/rate-limiting/code";
+import { copy } from "../../../lessons/rate-limiting/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="rate-limiting" description="Fire requests at an API and watch the limiter answer 200 or 429. See how a token bucket drains and refills, and why a fixed window lets a burst through at the edge.">
-  <Demo id="limiter" title="Send requests through a limiter" first>
+<Lesson locale={locale} slug="rate-limiting" description={t.description}>
+  <Demo id="limiter" title={t.limiterTitle} first>
     <StepStage id="flow-limit">
       <FlowNodes
         nodes={[
-          { id: "client", icon: "monitor", label: "Your app" },
-          { id: "limiter", icon: "gauge", label: "Limiter" },
-          { id: "api", icon: "server", label: "API" },
+          { id: "client", icon: "monitor", label: t.yourApp },
+          { id: "limiter", icon: "gauge", label: t.limiter },
+          { id: "api", icon: "server", label: t.api },
         ]}
       />
     </StepStage>
@@ -27,15 +35,15 @@ import * as code from "../../lessons/rate-limiting/code";
     </Fragment>
   </Demo>
 
-  <Demo id="bucket" title="The token bucket" muted="drains per request, refills with time">
+  <Demo id="bucket" title={t.bucketTitle} muted={t.bucketMuted}>
     <Stage>
       <div class="stage-body solo">
-        <div class="panel-label">Tokens after your last request <b id="tb-count">10 / 10</b></div>
+        <div class="panel-label">{t.tokensAfter} <b id="tb-count">10 / 10</b></div>
         <div class="tokens big" id="tb-tokens" style="--n:10"></div>
         <ui-field class="field rate-field">
           <div class="rate-head">
-            <ui-field-label>Refill rate</ui-field-label>
-            <span class="rate-now" id="tb-rate-now">1 token / s</span>
+            <ui-field-label>{t.refillRate}</ui-field-label>
+            <span class="rate-now" id="tb-rate-now">{t.rateNow}</span>
           </div>
           <ui-slider id="tb-rate" default-value="1" min="1" max="5" step="1">
             <ui-slider-control>
@@ -49,15 +57,15 @@ import * as code from "../../lessons/rate-limiting/code";
         <div class="rl-result">
           <span class="status" id="tb-status" aria-live="polite"></span>
           <div class="rl-buttons">
-            <ui-button id="tb-ten"><button type="button" class="btn btn-secondary">Send 10 at once</button></ui-button>
-            <ui-button id="tb-one"><button type="button" class="btn btn-primary">Send request</button></ui-button>
+            <ui-button id="tb-ten"><button type="button" class="btn btn-secondary">{t.sendTen}</button></ui-button>
+            <ui-button id="tb-one"><button type="button" class="btn btn-primary">{t.sendOne}</button></ui-button>
           </div>
         </div>
         <div class="panel auto" style="margin-top:16px">
-          <div class="panel-label">Responses</div>
+          <div class="panel-label">{t.responses}</div>
           <ol class="rl-log" id="tb-log"></ol>
         </div>
-        <p class="note"><Icon name="clock" />Nothing ticks in the background. The bucket catches up when the next request arrives</p>
+        <p class="note"><Icon name="clock" />{t.lazyNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -65,7 +73,7 @@ import * as code from "../../lessons/rate-limiting/code";
     </Fragment>
   </Demo>
 
-  <Demo id="windows" title="Fixed vs sliding windows" muted="and the burst at the edge">
+  <Demo id="windows" title={t.windowsTitle} muted={t.windowsMuted}>
     <StepStage id="flow-windows">
       <div class="tl" id="tl" aria-hidden="true">
         <div class="tl-track">
@@ -86,5 +94,5 @@ import * as code from "../../lessons/rate-limiting/code";
 </Lesson>
 
 <script>
-  import "../../lessons/rate-limiting/main";
+  import "../../../lessons/rate-limiting/main";
 </script>
