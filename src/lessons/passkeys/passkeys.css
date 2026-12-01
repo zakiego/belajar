@@ -1,0 +1,26 @@
+/* Passkeys lesson. Classes are prefixed pk- so they never clash with other lessons. */
+
+.pipe-box .v.pk-sig { color: var(--accent); }
+.pipe-box .v.pk-pub { color: var(--green); }
+.pk-challenge { margin: 0; font: 400 14px/1.6 var(--mono); color: var(--accent); word-break: break-all; }
+
+/* What the device keeps and what it sends */
+.pk-ledger { display: grid; gap: 8px; margin-top: 16px; }
+.pk-ledger > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.pk-ledger .lab { font: 500 11px/1.6 var(--mono); color: var(--muted); }
+.pk-ledger .kept .lab { color: var(--green); }
+.pk-ledger .mono { font-size: 12px; word-break: break-all; }
+
+/* Try to break it */
+#attack [data-slot="segmented-control-item"] { white-space: nowrap; }
+.pk-scene { margin: 16px 0 0; min-height: 1.5em; font-size: 14px; color: var(--text-2); }
+#attack-body { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#attack-body.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+#attack-expect { color: var(--accent); }
+.pk-checks .check-row:first-child { margin-top: 16px; }
+.pk-checks .check-row { margin-top: 8px; font-size: 13.5px; }
+.pk-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 33px; }
+
+@media (max-width: 640px) {
+  #attack [data-slot="segmented-control-item"] { padding: 0 10px; }
+}
