@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
-import { lessons } from "../../lessons";
+import { lessonHref, lessons } from "../../lessons";
 import { localeParams, localePath, ogPath, toLocale, ui } from "../../i18n";
 
 export const getStaticPaths = localeParams;
@@ -22,7 +22,7 @@ const t = ui[locale];
       {
         lessons.map((l, i) => (
           <li>
-            <a class="lesson-row" href={localePath(locale, `/${l.slug}/`)}>
+            <a class="lesson-row" href={lessonHref(locale, l)}>
               <span class="lesson-num">{String(lessons.length - i).padStart(2, "0")}</span>
               <span class="lesson-icon" aria-hidden="true">
                 <Icon name={l.icon} />
