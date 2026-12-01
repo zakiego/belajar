@@ -1,34 +1,43 @@
 ---
-import "../../lessons/webview/webview.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/webview/code";
+import "../../../lessons/webview/webview.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/webview/code";
+import { copy } from "../../../lessons/webview/copy";
+import { localeParams, toLocale } from "../../../i18n";
 
-const MATRIX: { row: string; cells: [boolean, boolean, boolean] }[] = [
-  { row: "Stays inside your app", cells: [true, true, false] },
-  { row: "Shows the address bar", cells: [false, true, true] },
-  { row: "App can run JS in the page", cells: [true, false, false] },
-  { row: "App can read its cookies", cells: [true, false, false] },
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code, copy[locale].shop);
+
+const CELLS: [boolean, boolean, boolean][] = [
+  [true, true, false],
+  [false, true, true],
+  [true, false, false],
+  [true, false, false],
 ];
+const MATRIX = CELLS.map((cells, k) => ({ row: t.matrix[k], cells }));
 const COLS = ["webview", "tab", "system"] as const;
 ---
 
-<Lesson locale="en" slug="webview" description="Click through a native app loading a web page into a WebView. Send messages across the JavaScript bridge, compare it with an in-app browser, then stop a stranger's page from using the bridge.">
-  <div class="wv-legend" slot="intro" aria-label="Colors">
-    <span><i class="sw-native"></i>native, drawn by the app</span>
-    <span><i class="sw-web"></i>web, drawn by the WebView</span>
+<Lesson locale={locale} slug="webview" description={t.description}>
+  <div class="wv-legend" slot="intro" aria-label={t.legend}>
+    <span><i class="sw-native"></i>{t.native}</span>
+    <span><i class="sw-web"></i>{t.web}</span>
   </div>
 
-  <Demo id="load" title="Load a page inside an app" first>
+  <Demo id="load" title={t.loadTitle} first>
     <StepStage id="flow-load">
       <FlowNodes
         nodes={[
-          { id: "app", icon: "smartphone", label: "App" },
+          { id: "app", icon: "smartphone", label: t.app },
           { id: "web", icon: "app-window", label: "WebView" },
           { id: "server", icon: "server", label: "shop.test" },
         ]}
@@ -40,12 +49,12 @@ const COLS = ["webview", "tab", "system"] as const;
     </Fragment>
   </Demo>
 
-  <Demo id="bridge" title="The bridge" muted="passes strings between page and app">
+  <Demo id="bridge" title={t.bridgeTitle} muted={t.bridgeMuted}>
     <StepStage id="flow-bridge">
       <FlowNodes
         nodes={[
-          { id: "page", icon: "globe", label: "Web page" },
-          { id: "bridge", icon: "cable", label: "Bridge" },
+          { id: "page", icon: "globe", label: t.webPage },
+          { id: "bridge", icon: "cable", label: t.bridge },
           { id: "native", icon: "cpu", label: "Kotlin" },
         ]}
       />
@@ -56,16 +65,16 @@ const COLS = ["webview", "tab", "system"] as const;
     </Fragment>
   </Demo>
 
-  <Demo id="open" title="WebView or browser" muted="decides who owns the page">
+  <Demo id="open" title={t.openTitle} muted={t.openMuted}>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
-          <ui-field-label>Open the sign-in page in</ui-field-label>
+          <ui-field-label>{t.openIn}</ui-field-label>
           <ui-segmented-control id="open-input" default-value="webview">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
             <ui-segmented-control-item value="webview">WebView</ui-segmented-control-item>
-            <ui-segmented-control-item value="tab">In-app browser</ui-segmented-control-item>
-            <ui-segmented-control-item value="system">Browser app</ui-segmented-control-item>
+            <ui-segmented-control-item value="tab">{t.inAppBrowser}</ui-segmented-control-item>
+            <ui-segmented-control-item value="system">{t.browserApp}</ui-segmented-control-item>
           </ui-segmented-control>
         </ui-field>
         <div class="open-view">
@@ -73,10 +82,10 @@ const COLS = ["webview", "tab", "system"] as const;
           <table class="matrix" id="open-matrix">
             <thead>
               <tr>
-                <th scope="col"><span class="sr-only">Question</span></th>
+                <th scope="col"><span class="sr-only">{t.question}</span></th>
                 <th scope="col" data-col="webview">WebView</th>
-                <th scope="col" data-col="tab">In-app</th>
-                <th scope="col" data-col="system">Browser</th>
+                <th scope="col" data-col="tab">{t.inApp}</th>
+                <th scope="col" data-col="system">{t.browser}</th>
               </tr>
             </thead>
             <tbody>
@@ -87,7 +96,7 @@ const COLS = ["webview", "tab", "system"] as const;
                     {m.cells.map((yes, k) => (
                       <td data-col={COLS[k]} class={yes ? "yes" : "no"}>
                         <Icon name={yes ? "check" : "x"} />
-                        <span class="sr-only">{yes ? "Yes" : "No"}</span>
+                        <span class="sr-only">{yes ? t.yes : t.no}</span>
                       </td>
                     ))}
                   </tr>
@@ -97,7 +106,7 @@ const COLS = ["webview", "tab", "system"] as const;
           </table>
         </div>
         <p class="open-hint" id="open-hint" aria-live="polite"></p>
-        <p class="note"><Icon name="warning" />A WebView keeps its own cookies, so the visitor starts signed out of everything</p>
+        <p class="note"><Icon name="warning" />{t.cookieNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -105,7 +114,7 @@ const COLS = ["webview", "tab", "system"] as const;
     </Fragment>
   </Demo>
 
-  <Demo id="guard" title="Lock the bridge" muted="to the pages you trust">
+  <Demo id="guard" title={t.guardTitle} muted={t.guardMuted}>
     <StepStage id="flow-guard">
       <FlowNodes
         nodes={[
@@ -123,5 +132,5 @@ const COLS = ["webview", "tab", "system"] as const;
 </Lesson>
 
 <script>
-  import "../../lessons/webview/main";
+  import "../../../lessons/webview/main";
 </script>
