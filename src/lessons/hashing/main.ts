@@ -4,6 +4,7 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
@@ -24,12 +25,14 @@ import {
   textFor,
   type SizeKind,
 } from "./hash";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const OPS = {
   sha: (dur = 1100): PipeNode => ({ op: "SHA-256", icon: "hash", dur, color: "var(--amber)" }),
 };
 const byId = (id: string) => document.getElementById(id)!;
-const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" autocomplete="off" autocapitalize="off" spellcheck="false"`;
 
 /* ---------- 01 Avalanche ---------- */
@@ -74,7 +77,7 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
 
     if (!a.value) {
       status.className = "status";
-      status.textContent = "Write some text to hash it";
+      status.textContent = T.avalanche.writeSome;
       lightCode("sha", null);
       lightCode("avalanche", null);
       return;
@@ -82,20 +85,20 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
     lightCode("sha", ["encode", "digest", "hex"]);
     if (!b.value) {
       status.className = "status";
-      status.textContent = "Now copy it below and change one letter";
+      status.textContent = T.avalanche.copyBelow;
       lightCode("avalanche", "a");
       return;
     }
     lightCode("avalanche", ["a", "b", "diff"]);
     if (a.value === b.value) {
       status.className = "status ok";
-      status.innerHTML = `${svg("check")}Same text, same hash. Change one letter`;
+      status.innerHTML = `${svg("check")}${T.avalanche.sameText}`;
       return;
     }
     const apart = lettersApart(a.value, b.value);
     const pct = Math.round((flipped / 256) * 100);
     status.className = "status flip";
-    status.textContent = `${apart === null ? "Different text" : `${plural(apart, "letter")} apart`}, ${flipped} of 256 bits flipped (${pct}%)`;
+    status.textContent = T.avalanche.flipped(apart === null ? T.avalanche.differentText : T.avalanche.lettersApart(apart), flipped, pct);
   }
 
   a.addEventListener("input", () => paint().then(() => flash(digestA)));
@@ -133,7 +136,7 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
     if (id !== seq) return;
     preview.textContent = short(text, 160);
     digestEl.textContent = hex(digest);
-    numIn.textContent = plural(bytes.length, "byte");
+    numIn.textContent = T.size.bytes(bytes.length);
     barIn.style.transform = `scaleX(${scale(bytes.length)})`;
     barOut.style.transform = `scaleX(${scale(digest.length)})`;
     lightCode("size", [kind, "out"]);
@@ -164,16 +167,16 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
 
   const steps: Step[] = [
     {
-      caption: "Pick what the mirror sends, then download it",
-      button: "Download",
+      caption: T.checksum.pick,
+      button: T.checksum.download,
       enter() {
         light(null);
         flow.active("mirror");
-        panel.innerHTML = `<ui-field class="field" style="margin-bottom:16px"><ui-field-label>The mirror sends</ui-field-label>
+        panel.innerHTML = `<ui-field class="field" style="margin-bottom:16px"><ui-field-label>${T.checksum.mirrorSends}</ui-field-label>
             <ui-segmented-control default-value="${state.tampered ? "tampered" : "real"}">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="real">The real file</ui-segmented-control-item>
-              <ui-segmented-control-item value="tampered">A changed file</ui-segmented-control-item>
+              <ui-segmented-control-item value="real">${T.checksum.realFile}</ui-segmented-control-item>
+              <ui-segmented-control-item value="tampered">${T.checksum.changedFile}</ui-segmented-control-item>
             </ui-segmented-control></ui-field>
           ${label(FILE_NAME)}<div data-file>${fileHtml(state.tampered)}</div>`;
         const file = panel.querySelector<HTMLElement>("[data-file]")!;
@@ -186,63 +189,63 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
       },
     },
     {
-      pending: "Downloading…",
-      caption: "It arrived. Is it the real file?",
-      button: "Hash the file",
+      pending: T.checksum.downloading,
+      caption: T.checksum.arrived,
+      button: T.checksum.hashFile,
       async enter(ctx) {
         light("download");
         flow.active("mirror");
-        panel.innerHTML = `${label("Downloading", ` <b>${FILE_NAME}</b>`)}`;
+        panel.innerHTML = `${label(T.checksum.downloadingLabel, ` <b>${FILE_NAME}</b>`)}`;
         await flow.move(ctx, "mirror", "you", FILE_NAME, state.tampered ? "bad" : "");
         flow.active("you");
         const bytes = bytesOf(fileText(state.tampered));
-        panel.innerHTML = `${label("Your copy", ` <b>${FILE_NAME}, ${plural(bytes.length, "byte")}</b>`)}
+        panel.innerHTML = `${label(T.checksum.yourCopy, ` <b>${FILE_NAME}, ${T.size.bytes(bytes.length)}</b>`)}
           <p class="hexdump reveal">${(hex(bytes.slice(0, 64)).match(/.{1,4}/g) ?? []).join(" ")} …</p>
-          <p class="note reveal" style="--d:300ms">${svg("warning")}A changed byte looks just like any other byte</p>`;
+          <p class="note reveal" style="--d:300ms">${svg("warning")}${T.checksum.changedByte}</p>`;
       },
     },
     {
-      pending: "Hashing…",
-      caption: "Your computer hashes the bytes it got",
-      button: "Get the official hash",
+      pending: T.checksum.hashing,
+      caption: T.checksum.hashesBytes,
+      button: T.checksum.getOfficial,
       async enter(ctx) {
         light("hash");
         flow.active("you");
         state.mine = await ctx.run(sha256Hex(fileText(state.tampered)));
-        const p = pipe([{ k: "file", v: FILE_NAME }, OPS.sha(), { k: "your hash", v: short(state.mine, 14) }]);
-        panel.innerHTML = `${label("Hash your copy")}${p.html}`;
+        const p = pipe([{ k: T.checksum.file, v: FILE_NAME }, OPS.sha(), { k: T.checksum.yourHash, v: short(state.mine, 14) }]);
+        panel.innerHTML = `${label(T.checksum.hashYourCopy)}${p.html}`;
         await ctx.wait(p.end);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="compare reveal"><div><span class="lab">yours</span><span class="val">${state.mine}</span></div></div>`,
+          `<div class="compare reveal"><div><span class="lab">${T.checksum.yours}</span><span class="val">${state.mine}</span></div></div>`,
         );
       },
     },
     {
-      pending: "Fetching the official hash…",
-      caption: () => (state.match ? "Same hash, so not one byte changed" : "Different hash, so the file was changed. Don't run it"),
-      button: "Start over",
+      pending: T.checksum.fetching,
+      caption: () => (state.match ? T.checksum.same : T.checksum.different),
+      button: T.checksum.startOver,
       async enter(ctx) {
         light("publish");
         flow.active("site");
         state.published = await ctx.run(sha256Hex(fileText(false)));
         state.match = state.published === state.mine;
-        panel.innerHTML = `${label("Published on the official site", ` <b>SHA256SUMS</b>`)}<p class="mono" style="margin:0;word-break:break-all">${state.published}  ${FILE_NAME}</p>`;
+        panel.innerHTML = `${label(T.checksum.publishedOn, ` <b>SHA256SUMS</b>`)}<p class="mono" style="margin:0;word-break:break-all">${state.published}  ${FILE_NAME}</p>`;
         await flow.move(ctx, "site", "you", `sha256 ${state.published.slice(0, 8)}…`, "token");
         flow.active("you");
         light(["compare", state.match ? "ok" : "bad"]);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal" style="margin-top:16px">
-            <div><span class="lab">published</span><span class="val">${state.published}</span></div>
-            <div><span class="lab">yours</span><span class="val${state.match ? "" : " bad"}">${state.mine}</span></div>
+            <div><span class="lab">${T.checksum.published}</span><span class="val">${state.published}</span></div>
+            <div><span class="lab">${T.checksum.yours}</span><span class="val${state.match ? "" : " bad"}">${state.mine}</span></div>
           </div>`,
         );
         await ctx.wait(700);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="check-row ${state.match ? "ok" : "bad"} reveal">${svg(state.match ? "check" : "x")}${state.match ? "Checksum matches, safe to run" : "Checksum mismatch, delete it"}</div>
-          <p class="note reveal" style="--d:400ms">${svg("lock")}The hash must come from the real site over HTTPS, never from the mirror</p>`,
+          `<div class="check-row ${state.match ? "ok" : "bad"} reveal">${svg(state.match ? "check" : "x")}${state.match ? T.checksum.matches : T.checksum.mismatch}</div>
+          <p class="note reveal" style="--d:400ms">${svg("lock")}${T.checksum.httpsNote}</p>`,
         );
       },
     },
@@ -264,15 +267,15 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Ana's hash leaked. Guess her password",
-      button: "Hash my guess",
+      caption: T.crack.guessHer,
+      button: T.crack.hashGuess,
       validate: () => form()!.reportValidity(),
       async enter(ctx) {
         light(null);
         flow.active("db");
         state.leaked = await ctx.run(sha256Hex(ANA.password));
-        panel.innerHTML = `${label("Leaked row", ` <b>users</b>`)}<pre class="json">${jsonHtml({ user: ANA.user, sha256: state.leaked })}</pre>
-          <form novalidate style="margin-top:16px"><ui-field class="field"><ui-field-label>Your guess</ui-field-label><ui-input><input ${FIELD_ATTRS} name="guess" type="text" value="${esc(state.guess)}" placeholder="Any password" maxlength="32" required /></ui-input></ui-field></form>`;
+        panel.innerHTML = `${label(T.crack.leakedRow, ` <b>users</b>`)}<pre class="json">${jsonHtml({ user: ANA.user, sha256: state.leaked })}</pre>
+          <form novalidate style="margin-top:16px"><ui-field class="field"><ui-field-label>${T.crack.yourGuess}</ui-field-label><ui-input><input ${FIELD_ATTRS} name="guess" type="text" value="${esc(state.guess)}" placeholder="${T.crack.guessPlaceholder}" maxlength="32" required /></ui-input></ui-field></form>`;
         const f = form()!;
         const input = f.querySelector("input")!;
         input.addEventListener("input", () => (state.guess = input.value));
@@ -283,37 +286,37 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
       },
     },
     {
-      pending: "Hashing your guess…",
-      caption: () => (state.ok ? "You got it, but only by guessing" : "No match, and no hint how close you were"),
-      button: "Try a word list",
+      pending: T.crack.hashingGuess,
+      caption: () => (state.ok ? T.crack.gotIt : T.crack.noHint),
+      button: T.crack.tryList,
       async enter(ctx) {
         light("guess");
         flow.active("attacker");
         const mine = await ctx.run(sha256Hex(state.guess));
         state.ok = mine === state.leaked;
-        const p = pipe([{ k: "guess", v: esc(state.guess) }, OPS.sha(), { k: "hash", v: short(mine, 14) }]);
-        panel.innerHTML = `${label("Hash the guess")}${p.html}`;
+        const p = pipe([{ k: T.crack.guess, v: esc(state.guess) }, OPS.sha(), { k: T.crack.hash, v: short(mine, 14) }]);
+        panel.innerHTML = `${label(T.crack.hashTheGuess)}${p.html}`;
         await ctx.wait(p.end);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">leaked</span><span class="val">${state.leaked}</span></div>
-            <div><span class="lab">guess</span><span class="val${state.ok ? "" : " bad"}">${mine}</span></div>
+            <div><span class="lab">${T.crack.leaked}</span><span class="val">${state.leaked}</span></div>
+            <div><span class="lab">${T.crack.guess}</span><span class="val${state.ok ? "" : " bad"}">${mine}</span></div>
           </div>`,
         );
         await ctx.wait(600);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${state.ok ? "ok" : "bad"} reveal">${svg(state.ok ? "check" : "x")}${state.ok ? "Match" : "No match. There's no way to run SHA-256 backwards"}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${state.ok ? "ok" : "bad"} reveal">${svg(state.ok ? "check" : "x")}${state.ok ? T.crack.match : T.crack.noMatchBackwards}</div>`);
       },
     },
     {
-      pending: "Trying common passwords…",
-      caption: "Common passwords fall in a blink",
-      button: "Crack everyone at once",
+      pending: T.crack.trying,
+      caption: T.crack.fall,
+      button: T.crack.crackAll,
       async enter(ctx) {
         light("list");
         flow.active("attacker");
         const hashes = await ctx.run(Promise.all(WORDS.map((w) => sha256Hex(w))));
-        panel.innerHTML = `${label("Word list", ` <b>${WORDS.length} common passwords</b>`)}<div class="guesses"></div>`;
+        panel.innerHTML = `${label(T.crack.wordList, ` <b>${T.crack.common(WORDS.length)}</b>`)}<div class="guesses"></div>`;
         const list = panel.querySelector<HTMLElement>(".guesses")!;
         for (let i = 0; i < WORDS.length; i++) {
           const hit = hashes[i] === state.leaked;
@@ -324,39 +327,39 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
           await ctx.wait(hit ? 500 : 380);
           if (hit) break;
         }
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Ana's password is ${esc(ANA.password)}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.crack.anasPassword(esc(ANA.password))}</div>`);
       },
     },
     {
-      pending: "Building a lookup table…",
-      caption: "Hash the list once, then every lookup is instant",
-      button: "Add a salt",
+      pending: T.crack.building,
+      caption: T.crack.hashOnce,
+      button: T.crack.addSalt,
       async enter(ctx) {
         light("table");
         flow.active(["db", "attacker"]);
         const table = new Map((await ctx.run(Promise.all(WORDS.map(async (w) => [await sha256Hex(w), w] as const)))));
         const rows = await ctx.run(Promise.all(LEAKED.map(async (u) => ({ user: u.user, hash: await sha256Hex(u.password) }))));
-        panel.innerHTML = `${label("Every user")}<p class="mono" style="margin:0;color:var(--muted)">${LEAKED.length} hashes leaked</p>`;
-        await flow.move(ctx, "db", "attacker", `${LEAKED.length} hashes`, "token");
+        panel.innerHTML = `${label(T.crack.everyUser)}<p class="mono" style="margin:0;color:var(--muted)">${T.crack.hashesLeaked(LEAKED.length)}</p>`;
+        await flow.move(ctx, "db", "attacker", T.crack.hashes(LEAKED.length), "token");
         flow.active("attacker");
-        const p = pipe([{ k: "word list", v: plural(WORDS.length, "word") }, OPS.sha(900), { k: "table", v: "hash → word" }]);
-        panel.innerHTML = `${label("Build the table once")}${p.html}<div class="crack"></div>`;
+        const p = pipe([{ k: T.crack.wordListKey, v: T.crack.words(WORDS.length) }, OPS.sha(900), { k: T.crack.table, v: T.crack.hashToWord }]);
+        panel.innerHTML = `${label(T.crack.buildOnce)}${p.html}<div class="crack"></div>`;
         await ctx.wait(p.end);
         const crack = panel.querySelector<HTMLElement>(".crack")!;
         crack.innerHTML = rows
           .map((u, i) => {
             const found = table.get(u.hash);
-            return `<div class="reveal${found ? " hit" : ""}" style="--d:${i * 250}ms"><span class="u">${u.user}</span><span class="h">${short(u.hash, 16)}</span><span class="res">${svg(found ? "check" : "x")}${found ? esc(found) : "not in list"}</span></div>`;
+            return `<div class="reveal${found ? " hit" : ""}" style="--d:${i * 250}ms"><span class="u">${u.user}</span><span class="h">${short(u.hash, 16)}</span><span class="res">${svg(found ? "check" : "x")}${found ? esc(found) : T.crack.notInList}</span></div>`;
           })
           .join("");
         await ctx.wait(rows.length * 250 + 500);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("warning")}Ana and Ben have the same hash, so the same password</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("warning")}${T.crack.sameHash}</div>`);
       },
     },
     {
-      pending: "Salting…",
-      caption: "A random salt per user makes every hash new, so the table misses",
-      button: "Start over",
+      pending: T.crack.salting,
+      caption: T.crack.saltCaption,
+      button: T.crack.startOver,
       async enter(ctx) {
         light("salt");
         flow.active(["db", "attacker"]);
@@ -369,20 +372,20 @@ const FIELD_ATTRS = `data-1p-ignore data-lpignore="true" data-bwignore data-form
             }),
           ),
         );
-        panel.innerHTML = `${label("Every user, salted")}<p class="mono" style="margin:0;color:var(--muted)">${LEAKED.length} salts and hashes leaked</p>`;
+        panel.innerHTML = `${label(T.crack.everySalted)}<p class="mono" style="margin:0;color:var(--muted)">${T.crack.saltsLeaked(LEAKED.length)}</p>`;
         await flow.move(ctx, "db", "attacker", "salt + hash", "token");
         flow.active("attacker");
-        panel.innerHTML = `${label("Look them up", ` <b>sha256(salt + password)</b>`)}<div class="crack salted">${rows
+        panel.innerHTML = `${label(T.crack.lookUp, ` <b>sha256(salt + password)</b>`)}<div class="crack salted">${rows
           .map(
             (u, i) =>
-              `<div class="reveal" style="--d:${i * 250}ms"><span class="u">${u.user}</span><span class="h"><span class="salt">${u.salt}</span> ${short(u.hash, 12)}</span><span class="res">${svg(table.has(u.hash) ? "check" : "x")}${table.has(u.hash) ? "found" : "no match"}</span></div>`,
+              `<div class="reveal" style="--d:${i * 250}ms"><span class="u">${u.user}</span><span class="h"><span class="salt">${u.salt}</span> ${short(u.hash, 12)}</span><span class="res">${svg(table.has(u.hash) ? "check" : "x")}${table.has(u.hash) ? T.crack.found : T.crack.noMatch}</span></div>`,
           )
           .join("")}</div>`;
         await ctx.wait(rows.length * 250 + 500);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="check-row ok reveal">${svg("check")}Ana and Ben share a password, but not a hash</div>
-          <p class="note reveal" style="--d:400ms">${svg("warning")}Now every guess cracks one user, not all of them</p>`,
+          `<div class="check-row ok reveal">${svg("check")}${T.crack.shareNotHash}</div>
+          <p class="note reveal" style="--d:400ms">${svg("warning")}${T.crack.oneUser}</p>`,
         );
       },
     },
