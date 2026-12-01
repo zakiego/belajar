@@ -1,0 +1,138 @@
+---
+import "../../../lessons/rag/rag.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/rag/code";
+import { copy } from "../../../lessons/rag/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="rag" description={t.description}>
+  <Demo id="ask" title={t.askTitle} first>
+    <StepStage id="flow-ask">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "app", icon: "server", label: t.app },
+          { id: "db", icon: "database", label: t.vectorDb },
+          { id: "model", icon: "sparkles", label: t.model },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="index" file="index.js" code={code.index} />
+      <CodeBlock name="ask" file="ask.js" code={code.ask} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="chunks" title={t.chunksTitle} muted={t.chunksMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="chunk-controls">
+          <ui-field>
+            <div class="dial">
+              <ui-field-label>{t.chunkSize}</ui-field-label>
+              <span class="dial-now" id="size-now">80 <small>{t.chars}</small></span>
+            </div>
+            <ui-slider id="size-slider" default-value="80" min="40" max="200" step="20">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.overlap}</ui-field-label>
+            <ui-segmented-control id="overlap-input" default-value="none">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="none">{t.none}</ui-segmented-control-item>
+              <ui-segmented-control-item value="one">{t.oneSentence}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="verdict">
+          <span class="dial-count" id="chunk-count"></span>
+          <span class="status" id="chunk-status" aria-live="polite"></span>
+        </div>
+        <div class="chunks" id="chunk-list"></div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="split" file="chunk.js" code={code.split} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="search" title={t.searchTitle} muted={t.searchMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="search-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.question}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="q-input" placeholder={t.questionPlaceholder} maxlength="80" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="topk">
+            <div class="dial">
+              <ui-field-label>{t.topK}</ui-field-label>
+              <span class="dial-now" id="k-now">2</span>
+            </div>
+            <ui-slider id="k-slider" default-value="2" min="1" max="4" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.questionVector}</div>
+          <div class="vec" id="q-vec"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.mapTitle}</div>
+          <svg class="map" id="map" role="img" aria-label={t.mapLabel}></svg>
+          <p class="hint">{t.mapHint}</p>
+        </div>
+        <div class="verdict">
+          <span class="status" id="search-status" aria-live="polite"></span>
+        </div>
+        <div class="notes" id="hits"></div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="search" file="search.js" code={code.search} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="grounded" title={t.groundedTitle} muted={t.groundedMuted}>
+    <StepStage id="flow-grounded">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "app", icon: "server", label: t.app },
+          { id: "model", icon: "sparkles", label: t.model },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="compare" file="answer.js" code={code.compare} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/rag/main";
+</script>

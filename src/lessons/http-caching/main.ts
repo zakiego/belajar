@@ -6,9 +6,13 @@ import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg, type IconName } from "../../kit/icons";
+import { pick } from "../../kit/lang";
 import { runner, type Step } from "../../kit/runner";
 import { esc, flash, label } from "../../kit/util";
 import { CSS_V1, HEADER, SIZE, contentHash, decide, etagOf, type Directive } from "./cache";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 const MAX_AGE = 60;
@@ -29,14 +33,14 @@ const MAX_AGE = 60;
   const entry = (age: number | null, cls = "") => {
     if (age === null) {
       return `<div class="compare ${cls}" style="margin-top:0">
-        <div><span class="lab">/app.css</span><span class="val hc-muted">not stored</span></div>
+        <div><span class="lab">/app.css</span><span class="val hc-muted">${T.flow.notStored}</span></div>
       </div>`;
     }
     const fresh = age < MAX_AGE;
     return `<div class="compare ${cls}" style="margin-top:0">
       <div><span class="lab">etag</span><span class="val">${esc(etag)}</span></div>
-      <div><span class="lab">age</span><span class="val">${age} s <span class="hc-muted">of max-age ${MAX_AGE}</span></span></div>
-      <div><span class="lab">state</span><span class="val ${fresh ? "hc-fresh" : "hc-stale"}">${fresh ? "fresh" : "stale"}</span></div>
+      <div><span class="lab">age</span><span class="val">${age} s <span class="hc-muted">${T.flow.ofMaxAge(MAX_AGE)}</span></span></div>
+      <div><span class="lab">${T.flow.state}</span><span class="val ${fresh ? "hc-fresh" : "hc-stale"}">${fresh ? T.flow.fresh : T.flow.stale}</span></div>
     </div>`;
   };
   const row = (ok: boolean, icon: IconName, text: string) =>
@@ -44,97 +48,97 @@ const MAX_AGE = 60;
 
   const steps: Step[] = [
     {
-      caption: "The page needs app.css, and the cache is empty",
-      button: "Request app.css",
+      caption: T.flow.needsCss,
+      button: T.flow.requestCss,
       enter() {
         light(null);
         dimServer(false);
         flow.active("page");
-        panel.innerHTML = `${label("Browser cache")}${entry(null)}`;
+        panel.innerHTML = `${label(T.flow.browserCache)}${entry(null)}`;
       },
     },
     {
-      pending: "Checking the cache…",
-      caption: "Nothing stored, so the request goes on to the server",
-      button: "Send the file",
+      pending: T.flow.checkingCache,
+      caption: T.flow.nothingStored,
+      button: T.flow.sendFile,
       async enter(ctx) {
         light("miss");
         dimServer(false);
         flow.active("page");
-        panel.innerHTML = `${label("Request")}<pre class="hc-wire">GET /app.css HTTP/1.1\nHost: shop.test</pre>`;
+        panel.innerHTML = `${label(T.flow.request)}<pre class="hc-wire">GET /app.css HTTP/1.1\nHost: shop.test</pre>`;
         await flow.move(ctx, "page", "cache", "GET /app.css");
         flow.active("cache");
-        panel.insertAdjacentHTML("beforeend", row(false, "x", "Cache miss: /app.css isn't stored"));
+        panel.insertAdjacentHTML("beforeend", row(false, "x", T.flow.miss));
         await flow.move(ctx, "cache", "server", "GET /app.css");
         flow.active("server");
       },
     },
     {
-      pending: "Sending…",
-      caption: "It comes back with max-age=60 and an ETag, and the cache keeps a copy",
-      button: "Ask again 30 s later",
+      pending: T.flow.sending,
+      caption: T.flow.comesBack,
+      button: T.flow.ask30,
       async enter(ctx) {
         light("send");
         dimServer(false);
         flow.active("server");
-        panel.innerHTML = `${label("Response")}<pre class="hc-wire">HTTP/1.1 200 OK\n<span class="hl">Cache-Control: max-age=60</span>\n<span class="hl">ETag: ${esc(etag)}</span>\nContent-Length: 48213</pre>`;
+        panel.innerHTML = `${label(T.flow.response)}<pre class="hc-wire">HTTP/1.1 200 OK\n<span class="hl">Cache-Control: max-age=60</span>\n<span class="hl">ETag: ${esc(etag)}</span>\nContent-Length: 48213</pre>`;
         await flow.move(ctx, "server", "cache", `200 · ${SIZE}`, "token");
         flow.active("cache");
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Stored in the cache")}${entry(0)}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.flow.storedInCache)}${entry(0)}</div>`);
         await flow.move(ctx, "cache", "page", "200 OK", "ok");
         flow.active("page");
       },
     },
     {
-      pending: "Checking the cache…",
-      caption: "30 s old is still fresh, so the cache answers on its own",
-      button: "Ask again 90 s later",
+      pending: T.flow.checkingCache,
+      caption: T.flow.stillFresh,
+      button: T.flow.ask90,
       async enter(ctx) {
         light("fresh");
         dimServer(true);
         flow.active("page");
-        panel.innerHTML = `${label("Browser cache", " <b>30 s later</b>")}${entry(30)}`;
+        panel.innerHTML = `${label(T.flow.browserCache, ` <b>${T.flow.later(30)}</b>`)}${entry(30)}`;
         await flow.move(ctx, "page", "cache", "GET /app.css");
         flow.active("cache");
-        panel.insertAdjacentHTML("beforeend", row(true, "check", "Fresh: 30 s is under max-age 60"));
-        await flow.move(ctx, "cache", "page", "200 from cache", "ok");
+        panel.insertAdjacentHTML("beforeend", row(true, "check", T.flow.freshUnder));
+        await flow.move(ctx, "cache", "page", T.flow.fromCache, "ok");
         flow.active("page");
-        panel.insertAdjacentHTML("beforeend", row(true, "zap", "No request reached the server, 0 bytes downloaded"));
+        panel.insertAdjacentHTML("beforeend", row(true, "zap", T.flow.noRequest));
       },
     },
     {
-      pending: "Checking the cache…",
-      caption: "90 s old is stale, so the cache asks if the file changed",
-      button: "Server checks the ETag",
+      pending: T.flow.checkingCache,
+      caption: T.flow.isStale,
+      button: T.flow.serverChecks,
       async enter(ctx) {
         light("stale");
         dimServer(false);
         flow.active("page");
-        panel.innerHTML = `${label("Browser cache", " <b>90 s later</b>")}${entry(90)}`;
+        panel.innerHTML = `${label(T.flow.browserCache, ` <b>${T.flow.later(90)}</b>`)}${entry(90)}`;
         await flow.move(ctx, "page", "cache", "GET /app.css");
         flow.active("cache");
-        panel.insertAdjacentHTML("beforeend", row(false, "clock", "Stale: 90 s is past max-age 60"));
+        panel.insertAdjacentHTML("beforeend", row(false, "clock", T.flow.stalePast));
         await flow.move(ctx, "cache", "server", `If-None-Match: ${etag}`, "token");
         flow.active("server");
       },
     },
     {
-      pending: "Comparing…",
-      caption: "Same ETag, so the server sends 304 and no body",
-      button: "Start over",
+      pending: T.flow.comparing,
+      caption: T.flow.sameEtag,
+      button: T.flow.startOver,
       async enter(ctx) {
         light("304");
         dimServer(false);
         flow.active("server");
-        panel.innerHTML = `${label("Server")}<div class="compare" style="margin-top:0">
-            <div><span class="lab">asked for</span><span class="val">${esc(etag)}</span></div>
-            <div><span class="lab">current</span><span class="val">${esc(etag)}</span></div>
-          </div>${row(true, "check", "Match: the file didn't change")}`;
+        panel.innerHTML = `${label(T.flow.server)}<div class="compare" style="margin-top:0">
+            <div><span class="lab">${T.flow.askedFor}</span><span class="val">${esc(etag)}</span></div>
+            <div><span class="lab">${T.flow.current}</span><span class="val">${esc(etag)}</span></div>
+          </div>${row(true, "check", T.flow.match)}`;
         await ctx.wait(600);
         await flow.move(ctx, "server", "cache", "304 · 0 B", "ok");
         flow.active("cache");
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Browser cache", " <b>fresh again for 60 s</b>")}${entry(0)}</div>`);
-        await flow.move(ctx, "cache", "page", "200 from cache", "ok");
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.flow.browserCache, ` <b>${T.flow.freshAgain}</b>`)}${entry(0)}</div>`);
+        await flow.move(ctx, "cache", "page", T.flow.fromCache, "ok");
         flow.active("page");
       },
     },
@@ -172,13 +176,13 @@ const MAX_AGE = 60;
     headerEl.textContent = `Cache-Control: ${HEADER[directive]}`;
 
     if (o.kind === "cache") {
-      reqEl.innerHTML = `<span class="hc-muted">none, the cache answers</span>`;
-      resEl.textContent = "200 from cache";
+      reqEl.innerHTML = `<span class="hc-muted">${T.rules.noneCache}</span>`;
+      resEl.textContent = T.rules.fromCache;
       bytesEl.textContent = "0 B";
     } else if (o.kind === "revalidate") {
       reqEl.textContent = `GET /app.css, If-None-Match: ${etag}`;
       resEl.textContent = o.status === 304 ? "304 Not Modified" : "200 OK";
-      bytesEl.textContent = o.status === 304 ? "0 B body" : SIZE;
+      bytesEl.textContent = o.status === 304 ? T.rules.zeroBody : SIZE;
     } else {
       reqEl.textContent = "GET /app.css";
       resEl.textContent = "200 OK";
@@ -186,19 +190,19 @@ const MAX_AGE = 60;
     }
     const version = changed ? (o.current ? "new" : "old") : "same";
     fileEl.className = `val ${o.current ? "" : "bad"}`;
-    fileEl.textContent = version === "new" ? "the new app.css" : version === "old" ? "the old app.css" : "app.css, unchanged";
+    fileEl.textContent = version === "new" ? T.rules.newCss : version === "old" ? T.rules.oldCss : T.rules.unchanged;
 
     let text: string;
     let ok = true;
     if (!o.current) {
       ok = false;
-      text = `${svg("warning")}Old file. The cache doesn't know the server changed it`;
+      text = `${svg("warning")}${T.rules.oldFile}`;
     } else if (o.kind === "cache") {
-      text = `${svg("zap")}Fresh, so no request at all`;
+      text = `${svg("zap")}${T.rules.noRequest}`;
     } else if (o.kind === "revalidate") {
-      text = o.status === 304 ? `${svg("check")}Checked with the server, kept the copy` : `${svg("check")}Checked with the server, got the new file`;
+      text = o.status === 304 ? `${svg("check")}${T.rules.keptCopy}` : `${svg("check")}${T.rules.gotNew}`;
     } else {
-      text = `${svg("rotate-ccw")}Nothing was kept, so it downloads again`;
+      text = `${svg("rotate-ccw")}${T.rules.downloadsAgain}`;
     }
     status.className = `status ${ok ? "ok" : "bad"}`;
     status.innerHTML = text;
@@ -253,8 +257,8 @@ const MAX_AGE = 60;
     const row = (ok: boolean, name: string, text: string) =>
       `<div class="check-row ${ok ? "ok" : "bad"}">${svg(ok ? "check" : "x")}<span><b class="hc-name">${esc(name)}</b> ${text}</span></div>`;
     checksEl.innerHTML = changed
-      ? row(false, "/app.css", "is still cached, so they keep the old styles") + row(true, `/assets/${name}`, "is a new name, so it's a miss and they download it")
-      : row(true, "/app.css", "is cached and still right") + row(true, `/assets/${name}`, "is cached and still right");
+      ? row(false, "/app.css", T.busting.stillCached) + row(true, `/assets/${name}`, T.busting.newName)
+      : row(true, "/app.css", T.busting.stillRight) + row(true, `/assets/${name}`, T.busting.stillRight);
 
     if (changed !== wasChanged) {
       lightCode("build", changed ? ["hash", "link"] : "hash");

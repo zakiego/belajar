@@ -1,0 +1,135 @@
+---
+import "../../../lessons/cors/cors.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/cors/code";
+import { copy } from "../../../lessons/cors/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="cors" description={t.description}>
+  <Demo id="blocked" title={t.blockedTitle} first>
+    <StepStage id="flow-blocked">
+      <FlowNodes
+        nodes={[
+          { id: "page", icon: "file-text", label: t.appPage },
+          { id: "browser", icon: "shield", label: t.browser },
+          { id: "api", icon: "server", label: "api.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="page" file="page.js" code={code.page} />
+      <CodeBlock name="server" file="server.js" code={code.server} />
+      <CodeBlock name="check" file={t.insideBrowser} code={code.check} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="origin" title={t.originTitle} muted={t.originMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.callUrl}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="origin-input" placeholder="https://api.test/users" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="tries">
+          <span class="tries-label">{t.try}</span>
+          <ui-button data-try="https://app.test/notes"><button type="button" class="btn btn-secondary">https://app.test/notes</button></ui-button>
+          <ui-button data-try="http://app.test"><button type="button" class="btn btn-secondary">http://app.test</button></ui-button>
+          <ui-button data-try="https://app.test:8080"><button type="button" class="btn btn-secondary">https://app.test:8080</button></ui-button>
+          <ui-button data-try="https://api.app.test"><button type="button" class="btn btn-secondary">https://api.app.test</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.urlSplit}</div>
+          <p class="url-parts" id="origin-parts"></p>
+          <div class="origin-grid" id="origin-rows"></div>
+        </div>
+        <div class="result">
+          <span class="status" id="origin-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.subdomainNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="origin" file="origin.js" code={code.origin} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="preflight" title={t.preflightTitle} muted={t.preflightMuted}>
+    <StepStage id="flow-preflight">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "shield", label: t.browser },
+          { id: "api", icon: "server", label: "api.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pf-page" file="page.js" code={code.preflightPage} />
+      <CodeBlock name="pf-server" file="server.js" code={code.preflightServer} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cookies" title={t.cookiesTitle} muted={t.cookiesMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="cors-controls">
+          <ui-field class="field">
+            <ui-field-label>fetch credentials</ui-field-label>
+            <ui-segmented-control id="cred-mode" default-value="omit">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="omit">omit</ui-segmented-control-item>
+              <ui-segmented-control-item value="include">include</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Allow-Origin</ui-field-label>
+            <ui-segmented-control id="cred-origin" default-value="star">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="star">*</ui-segmented-control-item>
+              <ui-segmented-control-item value="app">https://app.test</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Allow-Credentials</ui-field-label>
+            <ui-segmented-control id="cred-allow" default-value="none">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="none">{t.notSent}</ui-segmented-control-item>
+              <ui-segmented-control-item value="true">true</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.request}</div>
+          <div id="cred-request"></div>
+          <div class="panel-label" style="margin-top:16px">{t.response}</div>
+          <div id="cred-response"></div>
+        </div>
+        <div class="result">
+          <span class="status" id="cred-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.copyNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="creds-page" file="page.js" code={code.credsPage} />
+      <CodeBlock name="creds-server" file="server.js" code={code.credsServer} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/cors/main";
+</script>

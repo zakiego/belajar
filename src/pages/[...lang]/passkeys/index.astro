@@ -1,0 +1,90 @@
+---
+import "../../../lessons/passkeys/passkeys.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/passkeys/code";
+import { copy } from "../../../lessons/passkeys/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="passkeys" description={t.description}>
+  <Demo id="register" title={t.registerTitle} first>
+    <StepStage id="flow-register">
+      <FlowNodes
+        nodes={[
+          { id: "device", icon: "smartphone", label: t.yourDevice },
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="reg-client" file="browser.js" code={code.registerClient} />
+      <CodeBlock name="reg-server" file="server.js" code={code.registerServer} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="signin" title={t.signinTitle} muted={t.signinMuted}>
+    <StepStage id="flow-signin">
+      <FlowNodes
+        nodes={[
+          { id: "device", icon: "smartphone", label: t.yourDevice },
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="login-client" file="browser.js" code={code.loginClient} />
+      <CodeBlock name="login-server" file="server.js" code={code.loginServer} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="attack" title={t.attackTitle} muted={t.attackMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.serverReceives}</ui-field-label>
+          <ui-segmented-control id="attack-input" default-value="fresh">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="fresh">{t.real}</ui-segmented-control-item>
+            <ui-segmented-control-item value="replay">{t.replayed}</ui-segmented-control-item>
+            <ui-segmented-control-item value="edited">{t.edited}</ui-segmented-control-item>
+            <ui-segmented-control-item value="phish">{t.fakeSite}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <p class="pk-scene" id="attack-scene" aria-live="polite"></p>
+        <div class="compare">
+          <div><span class="lab">{t.expects}</span><span class="val" id="attack-expect"></span></div>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.assertion}</div>
+          <pre class="json" id="attack-body"></pre>
+        </div>
+        <div class="pk-checks" id="attack-checks"></div>
+        <div class="pk-result">
+          <span class="status" id="attack-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="finish" file="server.js" code={code.finish} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/passkeys/main";
+</script>

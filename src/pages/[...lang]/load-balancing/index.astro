@@ -1,0 +1,144 @@
+---
+import "../../../lessons/load-balancing/load-balancing.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/load-balancing/code";
+import { copy } from "../../../lessons/load-balancing/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+
+const SERVERS = ["app-1", "app-2", "app-3"];
+---
+
+<Lesson locale={locale} slug="load-balancing" description={t.description}>
+  <Demo id="route" title={t.routeTitle} first>
+    <StepStage id="flow-route">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "lb", icon: "split", label: t.loadBalancer },
+          { id: "servers", icon: "server", label: t.servers },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="proxy" file="load-balancer.js" code={code.proxy} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="algorithms" title={t.algoTitle} muted={t.algoMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.algorithm}</ui-field-label>
+          <ui-segmented-control id="algo-input" default-value="rr">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="rr">{t.roundRobin}</ui-segmented-control-item>
+            <ui-segmented-control-item value="lc">{t.leastConnections}</ui-segmented-control-item>
+            <ui-segmented-control-item value="hash">{t.ipHash}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.openRequests}</div>
+          <div class="pool" id="algo-pool">
+            {
+              SERVERS.map((name) => (
+                <div class="pool-row" data-server={name}>
+                  <span class="pool-name">{name}</span>
+                  <span class="load" aria-hidden="true"><i data-fill></i></span>
+                  <span class="pool-num" data-open>{t.zeroOpen}</span>
+                  <span class="pool-num" data-total>{t.zeroServed}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <p class="lb-hint" id="algo-hint"></p>
+        <div class="lb-result">
+          <span class="status lb-last" id="algo-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="algo-one"><button type="button" class="btn btn-secondary">{t.send1}</button></ui-button>
+            <ui-button id="algo-many"><button type="button" class="btn btn-primary">{t.send9}</button></ui-button>
+          </div>
+        </div>
+        <p class="note"><Icon name="clock" />{t.slowNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="algorithms" file="pick.js" code={code.algorithms} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="health" title={t.healthTitle} muted={t.healthMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="panel auto">
+          <div class="panel-label">{t.servers}</div>
+          <div class="pool" id="hc-pool">
+            {
+              SERVERS.map((name, i) => (
+                <div class="hc-row" data-server={name}>
+                  <span class="pool-name">{name}</span>
+                  <label class="hc-switch">
+                    <span class="hc-switch-text">{t.running}</span>
+                    <ui-switch data-index={i} default-checked aria-label={t.runningLabel(name)}>
+                      <ui-switch-thumb></ui-switch-thumb>
+                    </ui-switch>
+                  </label>
+                  <span class="badge" data-badge>{t.inPool}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label" id="hc-log-label">{t.lastRequests}</div>
+          <div class="chips" id="hc-log"></div>
+        </div>
+        <div class="lb-result">
+          <span class="status" id="hc-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="hc-send"><button type="button" class="btn btn-secondary">{t.send6}</button></ui-button>
+            <ui-button id="hc-check"><button type="button" class="btn btn-primary">{t.runCheck}</button></ui-button>
+          </div>
+        </div>
+        <p class="note"><Icon name="timer" />{t.checkNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="health" file="load-balancer.js" code={code.health} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="sessions" title={t.sessionsTitle} muted={t.sessionsMuted}>
+    <StepStage id="flow-sessions">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "lb", icon: "split", label: t.loadBalancer },
+          { id: "servers", icon: "server", label: t.servers },
+          { id: "store", icon: "database", label: "Redis" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="memory" file="server.js" code={code.memory} />
+      <CodeBlock name="sticky" file="load-balancer.js" code={code.sticky} />
+      <CodeBlock name="store" file="server.js" code={code.store} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/load-balancing/main";
+</script>

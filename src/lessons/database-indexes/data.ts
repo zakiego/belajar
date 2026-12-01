@@ -1,6 +1,8 @@
 // A toy users table and a 3-level B-tree index on its email column.
 // Leaves hold 2 keys, inner pages point to 3 leaves, the root points to 3 inner pages.
 
+import type { DatabaseIndexesCopy } from "./copy";
+
 export type User = { id: number; name: string; email: string };
 
 export const DOMAIN = "@mail.test";
@@ -45,15 +47,13 @@ export const normalize = (raw: string) => {
   return !e || e.includes("@") ? e : e + DOMAIN;
 };
 
-const SIDE = ["left", "middle", "right"];
-
-// One line on why the walk takes a child.
-export function why(keys: string[], email: string, i: number) {
+// One line on why the walk takes a child, in the page language.
+export function why(keys: string[], email: string, i: number, w: DatabaseIndexesCopy["why"]) {
   const e = disp(email);
   const k = keys.map(disp);
-  if (i === 0) return `${e} comes before ${k[0]}, so go ${SIDE[i]}`;
-  if (i === keys.length) return `${e} is ${k[i - 1]} or later, so go ${SIDE[i]}`;
-  return `${e} is between ${k[i - 1]} and ${k[i]}, so go ${SIDE[i]}`;
+  if (i === 0) return w.before(e, k[0], w.sides[i]);
+  if (i === keys.length) return w.after(e, k[i - 1], w.sides[i]);
+  return w.between(e, k[i - 1], k[i], w.sides[i]);
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

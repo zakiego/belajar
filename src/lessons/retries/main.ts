@@ -5,8 +5,12 @@ import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { pick } from "../../kit/lang";
 import { runner, type Step } from "../../kit/runner";
 import { esc, label, short } from "../../kit/util";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -20,7 +24,7 @@ const byId = (id: string) => document.getElementById(id)!;
   // Each attempt: when it starts (simulated seconds), the wait before it, and what comes back.
   const ATTEMPTS = [
     { t: 0, wait: 0, ok: false, packet: "503", text: "503 Service Unavailable" },
-    { t: 1, wait: 1, ok: false, packet: "", text: "No answer in 2s, timed out" },
+    { t: 1, wait: 1, ok: false, packet: "", text: T.retry.timedOut },
     { t: 3, wait: 2, ok: false, packet: "503", text: "503 Service Unavailable" },
     { t: 7, wait: 4, ok: true, packet: "200 OK", text: "200 OK" },
   ];
@@ -33,11 +37,11 @@ const byId = (id: string) => document.getElementById(id)!;
   const wait = (k: number, filled: boolean) => {
     const a = ATTEMPTS[k];
     const from = a.t - a.wait;
-    return `<span class="rt-wait" data-wait="${k}" style="left:${pct(from)}%;width:${pct(a.wait)}%"><i class="rt-fill" style="transform:scaleX(${filled ? 1 : 0})"></i><span class="rt-wait-label">wait ${a.wait}s</span></span>`;
+    return `<span class="rt-wait" data-wait="${k}" style="left:${pct(from)}%;width:${pct(a.wait)}%"><i class="rt-fill" style="transform:scaleX(${filled ? 1 : 0})"></i><span class="rt-wait-label">${T.retry.wait(a.wait)}</span></span>`;
   };
   const row = (k: number, fresh: boolean) => {
     const a = ATTEMPTS[k];
-    return `<div class="check-row ${a.ok ? "ok" : "bad"}${fresh ? " reveal" : ""}">${svg(a.ok ? "check" : "x")}<span class="rt-at">#${k + 1} at ${a.t}s</span>${a.text}</div>`;
+    return `<div class="check-row ${a.ok ? "ok" : "bad"}${fresh ? " reveal" : ""}">${svg(a.ok ? "check" : "x")}<span class="rt-at">${T.retry.at(k + 1, a.t)}</span>${a.text}</div>`;
   };
 
   // Draws attempts before `done` as finished. If `pending` is set, its wait bar is drawn empty.
@@ -48,7 +52,7 @@ const byId = (id: string) => document.getElementById(id)!;
     for (let k = 0; k < done; k++) parts.push(dot(k, false));
     const ticks = [0, 2, 4, 6, 8].map((t) => `<span style="left:${pct(t)}%">${t}s</span>`).join("");
     const rows = Array.from({ length: done }, (_, k) => row(k, false)).join("");
-    panel.innerHTML = `${label("Timeline", `<span class="rt-hint">simulated seconds</span>`)}
+    panel.innerHTML = `${label(T.retry.timeline, `<span class="rt-hint">${T.retry.simulated}</span>`)}
       <div class="rt-timeline"><div class="rt-track" data-track>${parts.join("")}</div><div class="rt-ticks" aria-hidden="true">${ticks}</div></div>
       <div class="rt-log" data-log>${rows}</div>`;
   }
@@ -56,7 +60,7 @@ const byId = (id: string) => document.getElementById(id)!;
   function attemptStep(k: number, caption: string, button: string): Step {
     const a = ATTEMPTS[k];
     return {
-      pending: k === 0 ? "Calling…" : `Waiting ${a.wait}s…`,
+      pending: k === 0 ? T.retry.calling : T.retry.waiting(a.wait),
       caption,
       button,
       async enter(ctx) {
@@ -82,25 +86,25 @@ const byId = (id: string) => document.getElementById(id)!;
         light(a.ok ? "ok" : "fail");
         panel.querySelector("[data-track]")!.insertAdjacentHTML("beforeend", dot(k, true));
         panel.querySelector("[data-log]")!.insertAdjacentHTML("beforeend", row(k, true));
-        if (a.ok) panel.insertAdjacentHTML("beforeend", `<p class="rt-sum reveal">3 failures, 7s of waiting, 4 calls in all. Had #4 failed too, the client would stop and show an error</p>`);
+        if (a.ok) panel.insertAdjacentHTML("beforeend", `<p class="rt-sum reveal">${T.retry.summary}</p>`);
       },
     };
   }
 
   const steps: Step[] = [
     {
-      caption: "The Orders API is having a bad minute. Call it anyway",
-      button: "Send attempt 1",
+      caption: T.retry.badMinute,
+      button: T.retry.sendFirst,
       enter() {
         light(null);
         flow.active(null);
         draw(0, null);
       },
     },
-    attemptStep(0, "503. The service is busy, so wait 1s before trying again", "Wait 1s, retry"),
-    attemptStep(1, "No answer in time. Double the wait to 2s", "Wait 2s, retry"),
-    attemptStep(2, "503 again. Double it once more to 4s", "Wait 4s, retry"),
-    attemptStep(3, "Attempt 4 gets through. Each wait was twice the last", "Start over"),
+    attemptStep(0, T.retry.busy, T.retry.wait1),
+    attemptStep(1, T.retry.noAnswer, T.retry.wait2),
+    attemptStep(2, T.retry.again, T.retry.wait4),
+    attemptStep(3, T.retry.through, T.retry.startOver),
   ];
   runner(root, steps).go(0);
 }
@@ -194,17 +198,17 @@ const byId = (id: string) => document.getElementById(id)!;
       col.querySelector<HTMLElement>(".ok")!.style.setProperty("--h", String(okN / CLIENTS));
     });
     stats.innerHTML = [
-      ["answered", `${r.done} of ${CLIENTS}`],
-      ["gave up", String(r.gaveUp)],
-      ["biggest retry burst", `${r.peak} calls`],
-      ["calls in all", String(r.total)],
+      [T.herd.answered, T.herd.of(r.done, CLIENTS)],
+      [T.herd.gaveUp, String(r.gaveUp)],
+      [T.herd.burst, T.herd.calls(r.peak)],
+      [T.herd.total, String(r.total)],
     ]
       .map(([k, v]) => `<div><span class="lab">${k}</span><span class="val">${v}</span></div>`)
       .join("");
     status.className = `status ${r.gaveUp ? "bad" : "ok"}`;
     status.innerHTML = r.gaveUp
-      ? `${svg("x")}${r.gaveUp} clients gave up after ${opts.max} ${opts.max === 1 ? "attempt" : "attempts"}`
-      : `${svg("check")}Every client got through by ${r.lastOk}s`;
+      ? `${svg("x")}${T.herd.clientsGaveUp(r.gaveUp, opts.max)}`
+      : `${svg("check")}${T.herd.allThrough(r.lastOk)}`;
     lightCode("backoff", ["exp", opts.jitter ? "jitter" : "nojitter", "max", r.gaveUp ? "giveup" : "ok"]);
   }
 
@@ -232,36 +236,36 @@ const byId = (id: string) => document.getElementById(id)!;
       body: "HTTP/1.1 503 Service Unavailable\nRetry-After: 1",
       retry: true,
       tag: "5xx",
-      tries: [["#1 503", "bad"], ["wait 1s", "wait"], ["#2 503", "bad"], ["wait 2s", "wait"], ["#3 200", "ok"]],
-      verdict: "Retry with backoff. The server may be back soon",
+      tries: [["#1 503", "bad"], [T.which.wait(1), "wait"], ["#2 503", "bad"], [T.which.wait(2), "wait"], ["#3 200", "ok"]],
+      verdict: T.which.v503,
     },
     timeout: {
-      body: "(nothing came back in 2s)",
+      body: T.which.nothingBack,
       retry: true,
       tag: "timeout",
-      tries: [["#1 timeout", "bad"], ["wait 1s", "wait"], ["#2 200", "ok"]],
-      verdict: "Retry. A slow moment often passes",
+      tries: [["#1 timeout", "bad"], [T.which.wait(1), "wait"], ["#2 200", "ok"]],
+      verdict: T.which.vTimeout,
     },
     "429": {
       body: "HTTP/1.1 429 Too Many Requests\nRetry-After: 30",
       retry: true,
       tag: "429",
-      tries: [["#1 429", "bad"], ["wait 30s", "wait"], ["#2 200", "ok"]],
-      verdict: "Retry, but only after the 30s it asks for",
+      tries: [["#1 429", "bad"], [T.which.wait(30), "wait"], ["#2 200", "ok"]],
+      verdict: T.which.v429,
     },
     "400": {
       body: 'HTTP/1.1 400 Bad Request\n\n{ "error": "amount must be a number" }',
       retry: false,
       tag: "4xx",
       tries: [["#1 400", "bad"], ["#2 400", "bad"], ["#3 400", "bad"]],
-      verdict: "Don't retry. The same request fails the same way",
+      verdict: T.which.v400,
     },
     "401": {
       body: 'HTTP/1.1 401 Unauthorized\n\n{ "error": "token expired" }',
       retry: false,
       tag: "4xx",
       tries: [["#1 401", "bad"], ["#2 401", "bad"], ["#3 401", "bad"]],
-      verdict: "Don't retry. Log in again, then send it",
+      verdict: T.which.v401,
     },
   };
   const picker = byId("err-input");
@@ -307,24 +311,24 @@ const byId = (id: string) => document.getElementById(id)!;
   const ledgerRows = (charges: number, freshFrom = charges) =>
     Array.from(
       { length: charges },
-      (_, i) => `<div class="${i >= freshFrom ? "reveal" : ""}"><span class="lab">charge ${i + 1}</span><span class="amt">$20.00</span></div>`,
-    ).join("") || `<p class="rt-empty">No charges yet</p>`;
+      (_, i) => `<div class="${i >= freshFrom ? "reveal" : ""}"><span class="lab">${T.pay.charge(i + 1)}</span><span class="amt">$20.00</span></div>`,
+    ).join("") || `<p class="rt-empty">${T.pay.noCharges}</p>`;
   function view(key: string, order: number, charges: number, freshFrom?: number) {
     panel.innerHTML = `<div class="rt-pay">
-      <div>${label("Request")}<pre class="json">${request(key)}</pre></div>
-      <div>${label("Ledger", ` <b>order #${order}</b>`)}<div class="rt-ledger" data-ledger>${ledgerRows(charges, freshFrom)}</div></div>
+      <div>${label(T.pay.request)}<pre class="json">${request(key)}</pre></div>
+      <div>${label(T.pay.ledger, ` <b>${T.pay.order(order)}</b>`)}<div class="rt-ledger" data-ledger>${ledgerRows(charges, freshFrom)}</div></div>
     </div><div data-out></div>`;
   }
   const out = (html: string) => panel.querySelector("[data-out]")!.insertAdjacentHTML("beforeend", html);
   const addCharge = (n: number) => {
     panel.querySelector("[data-ledger]")!.innerHTML = ledgerRows(n, n - 1);
   };
-  const lost = () => `<div class="check-row bad reveal">${svg("wifi")}The reply never arrived. The app sees a timeout</div>`;
+  const lost = () => `<div class="check-row bad reveal">${svg("wifi")}${T.pay.lost}</div>`;
 
   const steps: Step[] = [
     {
-      caption: "Pay $20 for one order, with no idempotency key",
-      button: "Pay $20",
+      caption: T.pay.payNoKey,
+      button: T.pay.pay20,
       enter() {
         light(null, null);
         flow.active("client");
@@ -332,9 +336,9 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Paying…",
-      caption: "The charge went through, but the reply got lost",
-      button: "Retry",
+      pending: T.pay.paying,
+      caption: T.pay.replyLost,
+      button: T.pay.retry,
       async enter(ctx) {
         light("send", null);
         flow.active("client");
@@ -351,9 +355,9 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Retrying…",
-      caption: "The server can't tell it's a retry, so it charged again",
-      button: "Try it with a key",
+      pending: T.pay.retrying,
+      caption: T.pay.chargedAgain,
+      button: T.pay.tryKey,
       async enter(ctx) {
         light("send", null);
         flow.active("client");
@@ -366,13 +370,13 @@ const byId = (id: string) => document.getElementById(id)!;
         addCharge(2);
         await flow.move(ctx, "api", "client", "201 Created", "ok");
         flow.active("client");
-        out(`<div class="check-row bad reveal">${svg("x")}Charged twice: $40 for one $20 order</div>`);
+        out(`<div class="check-row bad reveal">${svg("x")}${T.pay.chargedTwice}</div>`);
       },
     },
     {
-      pending: "Paying…",
-      caption: "A new order, now with a key. The reply gets lost again",
-      button: "Retry with the same key",
+      pending: T.pay.paying,
+      caption: T.pay.newOrder,
+      button: T.pay.retrySameKey,
       async enter(ctx) {
         light("key", null);
         flow.active("client");
@@ -386,16 +390,16 @@ const byId = (id: string) => document.getElementById(id)!;
         await flow.move(ctx, "api", "db", "insert $20");
         flow.active("db");
         addCharge(1);
-        out(`<div class="check-row ok reveal">${svg("archive")}Server saves the answer under the key</div>`);
+        out(`<div class="check-row ok reveal">${svg("archive")}${T.pay.savesAnswer}</div>`);
         await flow.move(ctx, "api", "net", "201 Created", "ok");
         flow.active("net");
         out(lost());
       },
     },
     {
-      pending: "Retrying…",
-      caption: "Same key, so the server sends back the first answer",
-      button: "Start over",
+      pending: T.pay.retrying,
+      caption: T.pay.sameKey,
+      button: T.pay.startOver,
       async enter(ctx) {
         light(["key", "send"], null);
         flow.active("client");
@@ -404,10 +408,10 @@ const byId = (id: string) => document.getElementById(id)!;
         flow.active("api");
         light(["key", "send"], ["check", "replay"]);
         await ctx.wait(700);
-        out(`<div class="check-row ok reveal">${svg("check")}Seen this key before. No new charge</div>`);
+        out(`<div class="check-row ok reveal">${svg("check")}${T.pay.seenKey}</div>`);
         await flow.move(ctx, "api", "client", "201 Created", "ok");
         flow.active("client");
-        out(`<div class="check-row ok reveal">${svg("check")}Charged once: $20, however many retries</div>`);
+        out(`<div class="check-row ok reveal">${svg("check")}${T.pay.chargedOnce}</div>`);
       },
     },
   ];

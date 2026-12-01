@@ -6,11 +6,15 @@ import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { pick } from "../../kit/lang";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
 import { randomString, sha256 } from "./crypto";
 import { API, APP, AUTH, CALLBACK, CLIENT_ID, ENDPOINTS, SCOPES } from "./scopes";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 const SHA: PipeNode = { op: "SHA-256", icon: "hash", dur: 1100, color: "var(--amber)" };
@@ -19,14 +23,14 @@ const row = (ok: boolean, text: string, extra = "") => `<div class="check-row ${
 
 // The screen photos.test shows before it hands print.test a code
 function consentHtml(scopes: string[], user?: string) {
-  if (!scopes.length) return `<div class="consent empty"><p class="consent-who">Pick at least one scope</p></div>`;
+  if (!scopes.length) return `<div class="consent empty"><p class="consent-who">${T.consent.pickOne}</p></div>`;
   const items = SCOPES.filter((s) => scopes.includes(s.id))
-    .map((s) => `<li>${svg(s.icon)}<span>${s.text}</span><code>${s.id}</code></li>`)
+    .map((s) => `<li>${svg(s.icon)}<span>${T.consent.scopeText[s.id]}</span><code>${s.id}</code></li>`)
     .join("");
   return `<div class="consent">
-    <p class="consent-who"><b>${APP}</b> wants to</p>
+    <p class="consent-who"><b>${APP}</b> ${T.consent.wantsTo}</p>
     <ul class="consent-list">${items}</ul>
-    ${user ? `<p class="consent-foot">Signed in to ${AUTH} as ${esc(user)}</p>` : ""}
+    ${user ? `<p class="consent-foot">${T.consent.signedIn(AUTH, esc(user))}</p>` : ""}
   </div>`;
 }
 
@@ -53,52 +57,52 @@ function consentHtml(scopes: string[], user?: string) {
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "print.test prints your photos. Log in with your Photos account",
-      button: "Log in with Photos",
+      caption: T.flow.intro,
+      button: T.flow.logInWithPhotos,
       enter() {
         flow.active("browser");
-        panel.innerHTML = `${label("Browser", ` <b>https://${APP}</b>`)}
+        panel.innerHTML = `${label(T.flow.browser, ` <b>https://${APP}</b>`)}
           <div class="site">
             <p class="site-name">${APP}</p>
-            <p class="site-text">Order prints of your photos. No new password needed</p>
+            <p class="site-text">${T.flow.siteText}</p>
           </div>`;
       },
     },
     {
-      pending: "Redirecting…",
-      caption: "print.test sends you to Photos with its client_id, scope and a random state",
-      button: "Go to Photos",
+      pending: T.flow.redirecting,
+      caption: T.flow.sendsYou,
+      button: T.flow.goToPhotos,
       async enter(ctx) {
         light("login");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>GET ${APP}/login</b>`)}`;
+        panel.innerHTML = `${label(T.flow.request, ` <b>GET ${APP}/login</b>`)}`;
         await flow.move(ctx, "browser", "app", "GET /login");
         flow.active("app");
         state.state = randomString(12);
-        panel.innerHTML = `${label("302 redirect to", ` <b>${AUTH}/authorize</b>`)}<pre class="json">${jsonHtml(
+        panel.innerHTML = `${label(T.flow.redirectTo, ` <b>${AUTH}/authorize</b>`)}<pre class="json">${jsonHtml(
           { response_type: "code", client_id: CLIENT_ID, redirect_uri: CALLBACK, scope: SCOPE, state: state.state },
           "state",
         )}</pre>
-          <p class="hint reveal">print.test saves the state in your session cookie</p>`;
+          <p class="hint reveal">${T.flow.savesState}</p>`;
         await flow.move(ctx, "app", "browser", "302 redirect");
         flow.active("browser");
       },
     },
     {
-      pending: "Opening Photos…",
-      caption: "Sign in on photos.test. print.test never sees this password",
-      button: "Sign in",
+      pending: T.flow.openingPhotos,
+      caption: T.flow.signInCaption,
+      button: T.flow.signIn,
       validate: () => form()!.reportValidity(),
       async enter(ctx) {
         light("authorize");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>GET ${AUTH}/authorize</b>`)}`;
+        panel.innerHTML = `${label(T.flow.request, ` <b>GET ${AUTH}/authorize</b>`)}`;
         await flow.move(ctx, "browser", "auth", "GET /authorize");
         flow.active(["browser", "auth"]);
-        panel.innerHTML = `${label("Sign in", ` <b>https://${AUTH}</b>`)}
+        panel.innerHTML = `${label(T.flow.signIn, ` <b>https://${AUTH}</b>`)}
           <form class="form-stack" novalidate>
-            <ui-field class="field"><ui-field-label>Username</ui-field-label><ui-input><input ${IGNORE} name="user" type="text" value="${esc(state.user)}" placeholder="Any name" maxlength="20" required /></ui-input></ui-field>
-            <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input ${IGNORE} class="masked" name="secret" type="text" value="${esc(state.password)}" placeholder="Any password" maxlength="24" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>${T.flow.username}</ui-field-label><ui-input><input ${IGNORE} name="user" type="text" value="${esc(state.user)}" placeholder="${T.flow.usernamePlaceholder}" maxlength="20" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>${T.flow.password}</ui-field-label><ui-input><input ${IGNORE} class="masked" name="secret" type="text" value="${esc(state.password)}" placeholder="${T.flow.passwordPlaceholder}" maxlength="24" required /></ui-input></ui-field>
           </form>`;
         const f = form()!;
         f.addEventListener("submit", (e) => e.preventDefault());
@@ -110,73 +114,73 @@ function consentHtml(scopes: string[], user?: string) {
       },
     },
     {
-      caption: "Photos asks if print.test may see your name and your photos",
-      button: "Allow",
+      caption: T.flow.asks,
+      button: T.flow.allow,
       enter() {
         readForm();
         light("consent");
         flow.active(["browser", "auth"]);
-        panel.innerHTML = `${label("Consent", ` <b>https://${AUTH}</b>`)}${consentHtml(SCOPE.split(" "), state.user)}`;
+        panel.innerHTML = `${label(T.flow.consent, ` <b>https://${AUTH}</b>`)}${consentHtml(SCOPE.split(" "), state.user)}`;
       },
     },
     {
-      pending: "Redirecting back…",
-      caption: "You come back with a one-time code, and the state matches",
-      button: "Trade the code",
+      pending: T.flow.redirectingBack,
+      caption: T.flow.comeBack,
+      button: T.flow.tradeCode,
       async enter(ctx) {
         light("allow");
         flow.active("auth");
         state.code = randomString(15);
-        panel.innerHTML = `${label("302 redirect to", ` <b>${APP}/callback</b>`)}<pre class="json">${jsonHtml({ code: state.code, state: state.state }, "code")}</pre>`;
+        panel.innerHTML = `${label(T.flow.redirectTo, ` <b>${APP}/callback</b>`)}<pre class="json">${jsonHtml({ code: state.code, state: state.state }, "code")}</pre>`;
         await flow.move(ctx, "auth", "browser", "302 + code");
         flow.active("browser");
         await flow.move(ctx, "browser", "app", "code + state");
         flow.active("app");
         light(["allow", "code"]);
-        panel.insertAdjacentHTML("beforeend", row(true, "The state matches the one in your session", "reveal"));
+        panel.insertAdjacentHTML("beforeend", row(true, T.flow.stateMatches, "reveal"));
         await ctx.wait(600);
       },
     },
     {
-      pending: "Trading the code…",
-      caption: "print.test trades the code and its secret for a token, server to server",
-      button: "Call the API",
+      pending: T.flow.trading,
+      caption: T.flow.tradesCode,
+      button: T.flow.callApi,
       async enter(ctx) {
         light("token");
         flow.active("app");
-        panel.innerHTML = `${label("Request", ` <b>POST ${AUTH}/token</b>`)}<pre class="json">${jsonHtml(
+        panel.innerHTML = `${label(T.flow.request, ` <b>POST ${AUTH}/token</b>`)}<pre class="json">${jsonHtml(
           { grant_type: "authorization_code", code: state.code, client_id: CLIENT_ID, client_secret: "••••••••••••" },
           "client_secret",
         )}</pre>`;
         await flow.move(ctx, "app", "auth", "code + secret");
         flow.active("auth");
         state.token = "at_" + randomString(18);
-        panel.innerHTML = `${label("Response", ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml(
+        panel.innerHTML = `${label(T.flow.response, ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml(
           { access_token: state.token, token_type: "Bearer", expires_in: 3600, scope: SCOPE },
           "access_token",
         )}</pre>`;
         await flow.move(ctx, "auth", "app", "access_token", "token");
         flow.active("app");
-        panel.insertAdjacentHTML("beforeend", row(true, "The browser never saw the secret or the token", "reveal"));
+        panel.insertAdjacentHTML("beforeend", row(true, T.flow.neverSaw, "reveal"));
         await ctx.wait(600);
       },
     },
     {
-      pending: "Calling the API…",
-      caption: "print.test can read your name and photos now, and nothing else",
-      button: "Start over",
+      pending: T.flow.callingApi,
+      caption: T.flow.canRead,
+      button: T.flow.startOver,
       async enter(ctx) {
         light("api");
         flow.active("app");
-        panel.innerHTML = `${label("Request", ` <b>GET ${API}/me</b>`)}<p class="mono" style="margin:0;word-break:break-all"><span style="color:var(--muted)">Authorization:</span> Bearer <span style="color:var(--accent)">${state.token}</span></p>`;
+        panel.innerHTML = `${label(T.flow.request, ` <b>GET ${API}/me</b>`)}<p class="mono" style="margin:0;word-break:break-all"><span style="color:var(--muted)">Authorization:</span> Bearer <span style="color:var(--accent)">${state.token}</span></p>`;
         await flow.move(ctx, "app", "api", `Bearer ${short(state.token, 8)}`, "token");
         flow.active("api");
-        panel.innerHTML = `${label("Response", ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml({ name: state.user, photos: 128 })}</pre>`;
+        panel.innerHTML = `${label(T.flow.response, ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml({ name: state.user, photos: 128 })}</pre>`;
         await flow.move(ctx, "api", "app", "200 OK", "ok");
         flow.active(["browser", "app"]);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="site reveal" style="margin-top:16px"><p class="site-name">Hi ${esc(state.user)}</p><p class="site-text">128 photos ready to print</p></div>`,
+          `<div class="site reveal" style="margin-top:16px"><p class="site-name">${T.flow.hi(esc(state.user))}</p><p class="site-text">${T.flow.readyToPrint}</p></div>`,
         );
       },
     },
@@ -241,41 +245,41 @@ function consentHtml(scopes: string[], user?: string) {
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "A phone app can't hide a client_secret. Anyone can unpack the app",
-      button: "Make a verifier",
+      caption: T.pkce.cantHide,
+      button: T.pkce.makeVerifier,
       enter() {
         light(null);
         flow.active("app");
-        panel.innerHTML = `${label("Inside the phone app")}
+        panel.innerHTML = `${label(T.pkce.insideApp)}
           <div class="ledger">
-            <div><span class="lab ok">client_id</span><span>print-app, public anyway</span></div>
-            <div><span class="lab bad">secret</span><span>none. Anything shipped in the app leaks</span></div>
+            <div><span class="lab ok">client_id</span><span>${T.pkce.publicAnyway}</span></div>
+            <div><span class="lab bad">secret</span><span>${T.pkce.noneLeaks}</span></div>
           </div>
-          <p class="hint">So PKCE makes a new secret for every login instead</p>`;
+          <p class="hint">${T.pkce.newSecret}</p>`;
       },
     },
     {
-      pending: "Hashing…",
-      caption: "The app keeps a random verifier and sends only its SHA-256 hash",
-      button: "Send the challenge",
+      pending: T.pkce.hashing,
+      caption: T.pkce.keepsVerifier,
+      button: T.pkce.sendChallenge,
       async enter(ctx) {
         light(["verifier", "challenge"]);
         flow.active("app");
         state.verifier = randomString(32);
         state.challenge = await ctx.run(sha256(state.verifier));
         const p = pipe([{ k: "code_verifier", v: short(state.verifier, 14), cls: "secret" }, SHA, { k: "code_challenge", v: state.challenge }]);
-        panel.innerHTML = `${label("Make a challenge")}${p.html}
+        panel.innerHTML = `${label(T.pkce.makeChallenge)}${p.html}
           <div class="compare reveal" style="--d:${p.end}ms">
-            <div><span class="lab">keeps</span><span class="val secret">${short(state.verifier, 14)}</span></div>
-            <div><span class="lab">sends</span><span class="val">${state.challenge}</span></div>
+            <div><span class="lab">${T.pkce.keeps}</span><span class="val secret">${short(state.verifier, 14)}</span></div>
+            <div><span class="lab">${T.pkce.sends}</span><span class="val">${state.challenge}</span></div>
           </div>`;
         await ctx.wait(p.end + 600);
       },
     },
     {
-      pending: "Sending…",
-      caption: "Photos keeps the challenge next to the code it hands out",
-      button: "Send the code back",
+      pending: T.pkce.sending,
+      caption: T.pkce.keepsChallenge,
+      button: T.pkce.sendCodeBack,
       async enter(ctx) {
         light("send");
         flow.active("app");
@@ -283,33 +287,33 @@ function consentHtml(scopes: string[], user?: string) {
         flow.active("auth");
         light("store");
         state.code = randomString(15);
-        panel.innerHTML = `${label("Saved on photos.test")}<pre class="json reveal">${jsonHtml({ code: state.code, code_challenge: state.challenge, method: "S256" }, "code_challenge")}</pre>`;
+        panel.innerHTML = `${label(T.pkce.savedOn)}<pre class="json reveal">${jsonHtml({ code: state.code, code_challenge: state.challenge, method: "S256" }, "code_challenge")}</pre>`;
         await ctx.wait(600);
       },
     },
     {
-      pending: "Redirecting…",
-      caption: "Another app grabbed the printapp:// link, so it has the code too",
-      button: "Play the other app",
+      pending: T.pkce.redirecting,
+      caption: T.pkce.grabbed,
+      button: T.pkce.playOther,
       async enter(ctx) {
         light("steal");
         flow.active("auth");
-        panel.innerHTML = `${label("302 redirect to")}<p class="mono" style="margin:0;word-break:break-all">printapp://callback?code=<span style="color:var(--red)">${state.code}</span></p>`;
+        panel.innerHTML = `${label(T.pkce.redirectTo)}<p class="mono" style="margin:0;word-break:break-all">printapp://callback?code=<span style="color:var(--red)">${state.code}</span></p>`;
         await flow.move(ctx, "auth", "other", `code=${short(state.code, 8)}`, "bad");
         flow.active("other");
-        panel.insertAdjacentHTML("beforeend", row(false, "The other app registered the same link", "reveal"));
+        panel.insertAdjacentHTML("beforeend", row(false, T.pkce.sameLink, "reveal"));
         await ctx.wait(600);
       },
     },
     {
-      caption: "You're the other app. Guess the verifier",
-      button: "Trade the code",
+      caption: T.pkce.youreOther,
+      button: T.pkce.tradeCode,
       validate: () => input()!.reportValidity(),
       enter() {
         light("trade");
         flow.active("other");
         panel.innerHTML = `<form novalidate>
-            <ui-field class="field"><ui-field-label>code_verifier</ui-field-label><ui-input><input ${IGNORE} name="guess" type="text" value="${esc(state.guess)}" placeholder="Any guess" maxlength="64" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>code_verifier</ui-field-label><ui-input><input ${IGNORE} name="guess" type="text" value="${esc(state.guess)}" placeholder="${T.pkce.guessPlaceholder}" maxlength="64" required /></ui-input></ui-field>
           </form>
           <div class="compare">
             <div><span class="lab">code</span><span class="val">${state.code}</span></div>
@@ -323,9 +327,9 @@ function consentHtml(scopes: string[], user?: string) {
       },
     },
     {
-      pending: "Checking…",
-      caption: () => (guessed() ? "That's the real verifier, which never leaves the real app" : "The hash doesn't match the challenge, so the stolen code is useless"),
-      button: "Now the real app",
+      pending: T.pkce.checking,
+      caption: () => (guessed() ? T.pkce.realVerifier : T.pkce.useless),
+      button: T.pkce.nowReal,
       async enter(ctx) {
         light("trade");
         flow.active("other");
@@ -333,16 +337,16 @@ function consentHtml(scopes: string[], user?: string) {
         await flow.move(ctx, "other", "auth", "code + guess", "bad");
         flow.active("auth");
         light("check");
-        const p = pipe([{ k: "your guess", v: esc(short(state.guess, 14)) }, SHA, { k: "hash", v: state.guessHash }]);
-        panel.innerHTML = `${label("photos.test checks")}${p.html}
+        const p = pipe([{ k: T.pkce.yourGuess, v: esc(short(state.guess, 14)) }, SHA, { k: "hash", v: state.guessHash }]);
+        panel.innerHTML = `${label(T.pkce.checks)}${p.html}
           <div class="compare reveal" style="--d:${p.end}ms">
             <div><span class="lab">challenge</span><span class="val">${state.challenge}</span></div>
-            <div><span class="lab">your hash</span><span class="val${guessed() ? "" : " bad"}">${state.guessHash}</span></div>
+            <div><span class="lab">${T.pkce.yourHash}</span><span class="val${guessed() ? "" : " bad"}">${state.guessHash}</span></div>
           </div>`;
         await ctx.wait(p.end + 700);
         if (guessed()) {
           light(["check", "issue"]);
-          panel.insertAdjacentHTML("beforeend", row(true, "Match", "reveal"));
+          panel.insertAdjacentHTML("beforeend", row(true, T.pkce.match, "reveal"));
           return;
         }
         light(["check", "reject"]);
@@ -352,9 +356,9 @@ function consentHtml(scopes: string[], user?: string) {
       },
     },
     {
-      pending: "Trading the code…",
-      caption: "The real app has the verifier, so it gets the token",
-      button: "Start over",
+      pending: T.pkce.trading,
+      caption: T.pkce.realHas,
+      button: T.pkce.startOver,
       async enter(ctx) {
         light("trade");
         flow.active("app");
@@ -362,14 +366,14 @@ function consentHtml(scopes: string[], user?: string) {
         flow.active("auth");
         light("check");
         const p = pipe([{ k: "code_verifier", v: short(state.verifier, 14), cls: "secret" }, SHA, { k: "hash", v: state.challenge }]);
-        panel.innerHTML = `${label("photos.test checks")}${p.html}
+        panel.innerHTML = `${label(T.pkce.checks)}${p.html}
           <div class="compare reveal" style="--d:${p.end}ms">
             <div><span class="lab">challenge</span><span class="val">${state.challenge}</span></div>
             <div><span class="lab">hash</span><span class="val">${state.challenge}</span></div>
           </div>`;
         await ctx.wait(p.end + 700);
         light(["check", "issue"]);
-        panel.insertAdjacentHTML("beforeend", row(true, "Same hash, so this is the app that started the login", "reveal"));
+        panel.insertAdjacentHTML("beforeend", row(true, T.pkce.sameHash, "reveal"));
         await flow.move(ctx, "auth", "app", "access_token", "token");
         flow.active("app");
       },
@@ -404,14 +408,14 @@ function consentHtml(scopes: string[], user?: string) {
     url.innerHTML =
       `<span class="muted">https://${APP}/callback</span>?code=<span class="${forgedCode ? "bad" : ""}">${cb.code}</span>` +
       (cb.state ? `&amp;state=<span class="${ok ? "" : "bad"}">${cb.state}</span>` : "");
-    owner.textContent = forgedCode ? "the attacker's account" : "your account";
+    owner.textContent = forgedCode ? T.state.attackerAccount : T.state.yourAccount;
     owner.classList.toggle("bad", forgedCode);
     saved.textContent = mine.state;
-    urlState.textContent = cb.state || "none";
+    urlState.textContent = cb.state || T.state.none;
     urlState.classList.toggle("bad", !ok);
     checks.innerHTML = ok
-      ? row(true, "The state matches your session") + row(true, "Logged in to your own account")
-      : row(false, cb.state ? "The state isn't the one in your session" : "No state in the URL") + row(false, "400, and the attacker's code is never used");
+      ? row(true, T.state.matches) + row(true, T.state.ownAccount)
+      : row(false, cb.state ? T.state.notYours : T.state.noStateInUrl) + row(false, T.state.rejected);
     if (!first) flash(url);
     first = false;
     lightCode("callback", ok ? ["read", "check", "ok"] : ["read", "check", "reject"]);

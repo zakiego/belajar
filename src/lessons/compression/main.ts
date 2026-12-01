@@ -5,12 +5,16 @@ import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { formatNumber, pick } from "../../kit/lang";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Step } from "../../kit/runner";
 import { esc, flash, label } from "../../kit/util";
 import { bytes, gunzip, gzip, hasGzip, hex, utf8 } from "./gzip";
 import { REF_BYTES, lz77 } from "./lz77";
 import { EXAMPLE, shopPage } from "./sample";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const OPS = {
   gzip: (op = "gzip", dur = 1200): PipeNode => ({ op, icon: "archive", dur, color: "var(--amber)" }),
@@ -42,11 +46,11 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     const id = ++seq;
     const text = input.value;
     if (!text) {
-      out.innerHTML = `<span class="empty">Your text shows up here, with repeats swapped for pointers</span>`;
+      out.innerHTML = `<span class="empty">${T.squeeze.empty}</span>`;
       hint.textContent = "";
       ["raw", "lz", "gz"].forEach((k) => setBar(k, null, 0));
       status.className = "status";
-      status.textContent = "Type some text to compress it";
+      status.textContent = T.squeeze.typeSome;
       lightCode("lz77", null);
       lightCode("gzip", null);
       return;
@@ -72,7 +76,7 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     }
     out.innerHTML = html;
     const literals = tokens.length - refs;
-    hint.textContent = `${literals} literal${literals === 1 ? "" : "s"}, ${refs} ref${refs === 1 ? "" : "s"}`;
+    hint.textContent = T.squeeze.hint(literals, refs);
     setBar("raw", raw, raw);
     setBar("lz", lzSize, raw);
     lightCode("lz77", refs ? ["scan", "literal", "match"] : ["scan", "literal"]);
@@ -80,7 +84,7 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     if (!hasGzip) {
       setBar("gz", null, raw);
       status.className = "status";
-      status.textContent = "This browser can't run gzip itself";
+      status.textContent = T.squeeze.noGzip;
       return;
     }
     const gz = (await gzip(text)).length;
@@ -89,10 +93,10 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     lightCode("gzip", "gzip");
     if (gz >= raw) {
       status.className = "status bad";
-      status.innerHTML = `${svg("x")}Too short to win: gzip adds 18 B of header and footer`;
+      status.innerHTML = `${svg("x")}${T.squeeze.tooShort}`;
     } else {
       status.className = "status ok";
-      status.innerHTML = `${svg("check")}Real gzip saves ${100 - pct(gz, raw)}%`;
+      status.innerHTML = `${svg("check")}${T.squeeze.saves(100 - pct(gz, raw))}`;
     }
   }
 
@@ -147,28 +151,28 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
         return `<span class="${cls.join(" ")}">${ch === " " ? "·" : esc(ch)}<small>${i}</small></span>`;
       })
       .join("")}</div>`;
-  const legend = `<div class="cells-legend" aria-hidden="true"><span><i class="w"></i>window (already read)</span><span><i class="c"></i>current</span><span><i class="h"></i>match</span></div>`;
+  const legend = `<div class="cells-legend" aria-hidden="true"><span><i class="w"></i>${T.match.legendWindow}</span><span><i class="c"></i>${T.match.legendCurrent}</span><span><i class="h"></i>${T.match.legendMatch}</span></div>`;
   const literalsText = (n: number) => esc(TEXT.slice(0, n).join(""));
   const range = (a: number, n: number) => Array.from({ length: n }, (_, k) => a + k);
 
   const steps: Step[] = [
     {
-      caption: "Gzip reads this line left to right, hunting for repeats",
-      button: "Start reading",
+      caption: T.match.readsLine,
+      button: T.match.startReading,
       enter() {
         light(null);
-        panel.innerHTML = `${label("Text", ` <b>${TEXT.length} bytes</b>`)}${cells(TEXT)}`;
+        panel.innerHTML = `${label(T.match.text, ` <b>${T.match.bytes(TEXT.length)}</b>`)}${cells(TEXT)}`;
       },
     },
     {
-      pending: "Reading…",
-      caption: "No earlier copy yet, so each letter goes out as itself",
-      button: "Look back from here",
+      pending: T.match.reading,
+      caption: T.match.noCopyYet,
+      button: T.match.lookBack,
       async enter(ctx) {
         light("literal");
         const draw = (n: number) => {
-          panel.innerHTML = `${label("Reading")}${cells(TEXT, { win: n, cur: n, ahead: n })}${legend}
-            <div style="margin-top:18px">${label("Written so far")}<p class="tokens">${literalsText(n) || " "}</p></div>`;
+          panel.innerHTML = `${label(T.match.readingLabel)}${cells(TEXT, { win: n, cur: n, ahead: n })}${legend}
+            <div style="margin-top:18px">${label(T.match.writtenSoFar)}<p class="tokens">${literalsText(n) || " "}</p></div>`;
         };
         draw(0);
         for (let n = 1; n <= AT; n++) {
@@ -178,14 +182,14 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
       },
     },
     {
-      pending: "Looking back…",
-      caption: "Look back through the window for another 't'",
-      button: "Compare letters",
+      pending: T.match.lookingBack,
+      caption: T.match.lookForT,
+      button: T.match.compareLetters,
       async enter(ctx) {
         light("window");
         const cand: number[] = [];
         const draw = () => {
-          panel.innerHTML = `${label("Window", ` <b>positions 0 to ${AT - 1}</b>`)}${cells(TEXT, { win: AT, cur: AT, ahead: AT, cand })}${legend}`;
+          panel.innerHTML = `${label(T.match.window, ` <b>${T.match.positions(AT - 1)}</b>`)}${cells(TEXT, { win: AT, cur: AT, ahead: AT, cand })}${legend}`;
         };
         draw();
         for (let j = AT - 1; j >= 0; j--) {
@@ -194,19 +198,19 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
           cand.push(j);
           draw();
         }
-        panel.insertAdjacentHTML("beforeend", `<p class="mono reveal" style="margin:16px 0 0">Two spots start with t: ${AT - cand[0]} back and ${AT - cand[1]} back</p>`);
+        panel.insertAdjacentHTML("beforeend", `<p class="mono reveal" style="margin:16px 0 0">${T.match.twoSpots(AT - cand[0], AT - cand[1])}</p>`);
       },
     },
     {
-      pending: "Comparing…",
-      caption: "From 2 back only 1 letter matches. From 13 back, 5 do",
-      button: "Write the pair",
+      pending: T.match.comparing,
+      caption: T.match.fromBack,
+      button: T.match.writePair,
       async enter(ctx) {
         light(["compare", "best"]);
         const hit: number[] = [];
         const miss: number[] = [];
         const draw = () => {
-          panel.innerHTML = `${label("Comparing")}${cells(TEXT, { win: AT, ahead: TEXT.length, hit, miss })}${legend}`;
+          panel.innerHTML = `${label(T.match.comparingLabel)}${cells(TEXT, { win: AT, ahead: TEXT.length, hit, miss })}${legend}`;
         };
         draw();
         // 2 back: "t" matches, then " " vs "o" doesn't
@@ -229,40 +233,40 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal" style="margin-top:18px">
-            <div><span class="lab">2 back</span><span class="val" style="color:var(--muted)">1 letter, too short</span></div>
-            <div><span class="lab">13 back</span><span class="val" style="color:var(--lz-ref)">5 letters, the longest</span></div>
+            <div><span class="lab">${T.match.twoBack}</span><span class="val" style="color:var(--muted)">${T.match.tooShort}</span></div>
+            <div><span class="lab">${T.match.thirteenBack}</span><span class="val" style="color:var(--lz-ref)">${T.match.longest}</span></div>
           </div>`,
         );
       },
     },
     {
-      pending: "Writing…",
-      caption: "Five letters become one pair: go back 13, copy 5",
-      button: "Decode it",
+      pending: T.match.writing,
+      caption: T.match.onePair,
+      button: T.match.decodeIt,
       async enter(ctx) {
         light("emit");
         const lit = AT;
-        panel.innerHTML = `${label("Gzip writes")}<p class="tokens">${literalsText(AT)}<span class="ref reveal">(${DIST},${LEN})</span></p>`;
+        panel.innerHTML = `${label(T.match.gzipWrites)}<p class="tokens">${literalsText(AT)}<span class="ref reveal">(${DIST},${LEN})</span></p>`;
         await ctx.wait(600);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">in</span><span class="val">${TEXT.length} B</span></div>
-            <div><span class="lab">out</span><span class="val">${lit} literals + 1 pair ≈ ${lit + REF_BYTES} B</span></div>
+            <div><span class="lab">${T.match.in}</span><span class="val">${TEXT.length} B</span></div>
+            <div><span class="lab">${T.match.out}</span><span class="val">${T.match.outSize(lit, lit + REF_BYTES)}</span></div>
           </div>
-          <p class="mono reveal" style="margin:14px 0 0;color:var(--muted)">A whole page has thousands of repeats like this</p>`,
+          <p class="mono reveal" style="margin:14px 0 0;color:var(--muted)">${T.match.thousands}</p>`,
         );
       },
     },
     {
-      pending: "Decoding…",
-      caption: "The decoder copies from what it already wrote, so nothing is lost",
-      button: "Start over",
+      pending: T.match.decoding,
+      caption: T.match.decoderCopies,
+      button: T.match.startOver,
       async enter(ctx) {
         light("unliteral");
         const outChars: string[] = TEXT.slice(0, AT);
         const draw = (hit: number[] = []) => {
-          panel.innerHTML = `${label("Decoder output")}${cells(outChars, { hit })}
+          panel.innerHTML = `${label(T.match.decoderOutput)}${cells(outChars, { hit })}
             <p class="tokens" style="margin-top:22px">${literalsText(AT)}<span class="ref">(${DIST},${LEN})</span></p>`;
         };
         draw();
@@ -275,7 +279,7 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
         }
         draw(range(AT, LEN));
         const same = outChars.join("") === TEXT.join("");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}Same ${TEXT.length} bytes back</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}${T.match.sameBack(TEXT.length)}</div>`);
       },
     },
   ];
@@ -325,12 +329,12 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     }
     const s = stats.get(k)!;
     const share = pct(s.covered, data.length);
-    checks.innerHTML = row(share >= 20, `${s.refs.toLocaleString("en-US")} repeats cover ${share}% of the bytes`);
+    checks.innerHTML = row(share >= 20, T.entropy.repeatsCover(formatNumber(s.refs), share));
 
     if (!hasGzip) {
       outEl.textContent = "-";
       status.className = "status";
-      status.textContent = "This browser can't run gzip itself";
+      status.textContent = T.entropy.noGzip;
       return;
     }
     if (!outputs.has(k)) outputs.set(k, gzip(data).then((g) => g.length));
@@ -341,11 +345,11 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
     const b = bar("out");
     b.style.transform = `scaleX(${Math.min(1, size / data.length)})`;
     b.classList.toggle("grew", grew);
-    checks.insertAdjacentHTML("beforeend", row(!grew, grew ? "Nothing to point back to, so every byte goes out as a literal" : "Each repeat shrinks to a short pair"));
+    checks.insertAdjacentHTML("beforeend", row(!grew, grew ? T.entropy.nothingToPoint : T.entropy.eachRepeat));
     status.className = `status ${grew ? "bad" : "ok"}`;
     status.innerHTML = grew
-      ? `${svg("x")}Grew by ${bytes(size - data.length)}`
-      : `${svg("check")}Shrank to ${pct(size, data.length)}% of its size`;
+      ? `${svg("x")}${T.entropy.grewBy(bytes(size - data.length))}`
+      : `${svg("check")}${T.entropy.shrankTo(pct(size, data.length))}`;
     flash(outEl);
   }
 
@@ -387,17 +391,17 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
 
   const steps: Step[] = [
     {
-      caption: "Pick what the browser says it can unpack, then ask for the page",
-      button: "Send the request",
+      caption: T.headers.pickAccept,
+      button: T.headers.sendRequest,
       enter() {
         light(null);
         flow.active("browser");
         state.body = null;
-        panel.innerHTML = `${label("The browser can unpack")}
+        panel.innerHTML = `${label(T.headers.canUnpack)}
           <ui-segmented-control id="enc-input" default-value="${state.accept}">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
             <ui-segmented-control-item value="gzip">gzip, deflate, br</ui-segmented-control-item>
-            <ui-segmented-control-item value="identity">nothing</ui-segmented-control-item>
+            <ui-segmented-control-item value="identity">${T.headers.nothing}</ui-segmented-control-item>
           </ui-segmented-control>
           <div class="enc-pick" data-req>${request()}</div>`;
         panel.querySelector("#enc-input")!.addEventListener("valuechange", (e) => {
@@ -407,43 +411,43 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
       },
     },
     {
-      pending: "Sending…",
-      caption: "Accept-Encoding lists what the browser can unpack",
-      button: "Server answers",
+      pending: T.headers.sending,
+      caption: T.headers.acceptLists,
+      button: T.headers.serverAnswers,
       async enter(ctx) {
         light("request");
         flow.active("browser");
-        panel.innerHTML = `${label("Request")}${request()}`;
+        panel.innerHTML = `${label(T.headers.request)}${request()}`;
         await flow.move(ctx, "browser", "server", "GET /");
         flow.active("server");
       },
     },
     {
-      pending: () => (zipped() ? "Compressing…" : "Reading the headers…"),
-      caption: () => (zipped() ? "The browser takes gzip, so the server squeezes the page" : "The browser can't unpack gzip, so the page goes as is"),
-      button: "Send the response",
+      pending: () => (zipped() ? T.headers.compressing : T.headers.readingHeaders),
+      caption: () => (zipped() ? T.headers.takesGzip : T.headers.goesAsIs),
+      button: T.headers.sendResponse,
       async enter(ctx) {
         flow.active("server");
         if (!zipped()) {
           light(["accept", "plain"]);
           state.body = raw;
-          panel.innerHTML = `${label("Server")}<p class="mono" style="margin:0">Accept-Encoding: identity, no gzip</p>
-            <div class="check-row bad reveal">${svg("x")}Sends all ${bytes(raw.length)} of index.html</div>`;
+          panel.innerHTML = `${label(T.headers.server)}<p class="mono" style="margin:0">${T.headers.identityNoGzip}</p>
+            <div class="check-row bad reveal">${svg("x")}${T.headers.sendsAll(bytes(raw.length))}</div>`;
           return;
         }
         light(["accept", "gzip"]);
         const body = hasGzip ? await ctx.run(gzip(raw)) : raw;
         state.body = body;
         const p = pipe([{ k: "index.html", v: bytes(raw.length) }, OPS.gzip(), { k: "body", v: bytes(body.length), cls: "gz" }]);
-        panel.innerHTML = `${label("Server")}${p.html}`;
+        panel.innerHTML = `${label(T.headers.server)}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${100 - pct(body.length, raw.length)}% smaller</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.headers.smaller(100 - pct(body.length, raw.length))}</div>`);
       },
     },
     {
-      pending: "Sending…",
-      caption: () => (zipped() ? "Content-Encoding tells the browser how to unpack the body" : "No Content-Encoding, so the body is the page itself"),
-      button: "Open the page",
+      pending: T.headers.sending,
+      caption: () => (zipped() ? T.headers.contentEncodingTells : T.headers.noContentEncoding),
+      button: T.headers.openPage,
       async enter(ctx) {
         light(zipped() ? "gzip" : "plain");
         flow.active("server");
@@ -455,35 +459,35 @@ const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
         if (zipped()) lines.push(["Content-Encoding", "gzip", true]);
         lines.push(["Content-Length", String(body.length)]);
         if (zipped()) lines.push(["Vary", "Accept-Encoding"]);
-        panel.innerHTML = `${label("Response")}${headers(lines)}`;
+        panel.innerHTML = `${label(T.headers.response)}${headers(lines)}`;
         await flow.move(ctx, "server", "browser", `200 · ${bytes(body.length)}`, zipped() ? "token" : "");
         flow.active("browser");
       },
     },
     {
-      pending: () => (zipped() ? "Unpacking…" : "Opening…"),
-      caption: () => (zipped() ? "The browser unzips it before your code reads it" : "Nothing to unpack, but every byte crossed the wire"),
-      button: "Start over",
+      pending: () => (zipped() ? T.headers.unpacking : T.headers.opening),
+      caption: () => (zipped() ? T.headers.unzips : T.headers.nothingToUnpack),
+      button: T.headers.startOver,
       async enter(ctx) {
         light("unpack");
         flow.active("browser");
         const body = state.body!;
         if (!zipped()) {
           const would = hasGzip ? (await ctx.run(gzip(raw))).length : null;
-          panel.innerHTML = `${label("Browser")}<div class="compare" style="margin-top:0">
-              <div><span class="lab">sent</span><span class="val">${bytes(body.length)}</span></div>
-              ${would === null ? "" : `<div><span class="lab">with gzip</span><span class="val" style="color:var(--lz-ref)">${bytes(would)}</span></div>`}
+          panel.innerHTML = `${label(T.headers.browser)}<div class="compare" style="margin-top:0">
+              <div><span class="lab">${T.headers.sent}</span><span class="val">${bytes(body.length)}</span></div>
+              ${would === null ? "" : `<div><span class="lab">${T.headers.withGzip}</span><span class="val" style="color:var(--lz-ref)">${bytes(would)}</span></div>`}
             </div>`;
           return;
         }
         const p = pipe([{ k: "body", v: bytes(body.length), cls: "gz" }, OPS.gzip("gunzip"), { k: "index.html", v: bytes(raw.length) }]);
-        panel.innerHTML = `${label("Browser")}${p.html}`;
+        panel.innerHTML = `${label(T.headers.browser)}${p.html}`;
         const text = hasGzip ? new TextDecoder().decode(await ctx.run(gunzip(body))) : page;
         await ctx.wait(p.end);
         const same = text === page;
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}Same page, ${bytes(raw.length - body.length)} fewer on the wire</div>`,
+          `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}${T.headers.samePage(bytes(raw.length - body.length))}</div>`,
         );
       },
     },

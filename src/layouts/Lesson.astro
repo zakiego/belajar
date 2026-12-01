@@ -1,24 +1,22 @@
 ---
 import "../styles/lesson.css";
 import Base from "./Base.astro";
-import { getLesson, lessonHref, lessonLocales, nextLesson } from "../lessons";
+import { getLesson, nextLesson } from "../lessons";
 import { localePath, ogPath, ui, type Locale } from "../i18n";
 
 interface Props {
-  // English-only lessons leave it out.
-  locale?: Locale;
+  locale: Locale;
   slug: string;
   description: string;
 }
 
-const { locale = "en", slug, description } = Astro.props;
+const { locale, slug, description } = Astro.props;
 const t = ui[locale];
-const entry = getLesson(slug);
-const lesson = entry.text[locale];
+const lesson = getLesson(slug).text[locale];
 const next = nextLesson(slug);
 ---
 
-<Base locale={locale} title={t.stepByStep(lesson.title)} description={description} ogImage={ogPath(locale, slug)} ogAlt={lesson.title} locales={lessonLocales(entry)}>
+<Base locale={locale} title={t.stepByStep(lesson.title)} description={description} ogImage={ogPath(locale, slug)} ogAlt={lesson.title}>
   <div class="wrap lesson-hero">
     <a class="crumb" href={localePath(locale)}>{t.backToAll}</a>
     <h1>{lesson.title}</h1>
@@ -30,7 +28,7 @@ const next = nextLesson(slug);
       next ? (
         <>
           <p>{t.next(next.text[locale].title)}</p>
-          <a class="btn btn-primary" href={lessonHref(locale, next)}>
+          <a class="btn btn-primary" href={localePath(locale, `/${next.slug}/`)}>
             {t.openLesson}
           </a>
         </>

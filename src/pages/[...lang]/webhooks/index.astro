@@ -1,0 +1,142 @@
+---
+import "../../../lessons/webhooks/webhooks.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/webhooks/code";
+import { copy } from "../../../lessons/webhooks/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="webhooks" description={t.description}>
+  <Demo id="poll" title={t.pollTitle} first>
+    <StepStage id="flow-poll">
+      <FlowNodes
+        nodes={[
+          { id: "customer", icon: "user", label: t.customer },
+          { id: "provider", icon: "cloud", label: t.payments },
+          { id: "server", icon: "server", label: t.yourServer },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="poll" file="poll.js" code={code.poll} />
+      <CodeBlock name="hook" file="server.js" code={code.hook} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="signature" title={t.signatureTitle} muted={t.signatureMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="panel auto">
+          <div class="panel-label">{t.providerSends}</div>
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.itsSecret}</span><span class="val muted">{t.keptNeverSent}</span></div>
+            <div><span class="lab">{t.header}</span><span class="val" id="sig-header"></span></div>
+          </div>
+        </div>
+        <div class="wh-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.secretOnServer}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="sig-secret" placeholder={t.secretPlaceholder} maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.bodyOnArrival}</ui-field-label>
+            <ui-segmented-control id="sig-body" default-value="same">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="same">{t.untouched}</ui-segmented-control-item>
+              <ui-segmented-control-item value="edited">{t.edited}</ui-segmented-control-item>
+              <ui-segmented-control-item value="pretty">{t.reformatted}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.rawBody}</div>
+          <pre class="wh-wire" id="sig-raw"></pre>
+        </div>
+        <div class="compare">
+          <div><span class="lab">{t.inHeader}</span><span class="val" id="sig-got"></span></div>
+          <div><span class="lab">{t.youCompute}</span><span class="val" id="sig-expected"></span></div>
+        </div>
+        <div class="wh-result">
+          <span class="status" id="sig-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.rawNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="sign" file="provider.js" code={code.sign} />
+      <CodeBlock name="verify" file="server.js" code={code.verify} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="retries" title={t.retriesTitle} muted={t.retriesMuted}>
+    <StepStage id="flow-retry">
+      <FlowNodes
+        nodes={[
+          { id: "provider", icon: "cloud", label: t.payments },
+          { id: "server", icon: "server", label: t.yourServer },
+          { id: "db", icon: "database", label: t.database },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="retry" file="provider.js" code={code.retry} />
+      <CodeBlock name="dedupe" file="server.js" code={code.dedupe} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="replay" title={t.replayTitle} muted={t.replayMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field>
+          <div class="wh-clock">
+            <ui-field-label>{t.arrivesAfter}</ui-field-label>
+            <span class="wh-clock-now" id="age-now">0 <small>{t.min}</small></span>
+          </div>
+          <ui-slider id="age-slider" default-value="0" min="0" max="15" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <div class="wh-zone"></div>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="wh-scale" aria-hidden="true"><span>0</span><span>{t.limit}</span><span>10</span><span>15 {t.min}</span></div>
+        <ui-field class="field" style="margin-top:20px">
+          <ui-field-label>{t.timestampInHeader}</ui-field-label>
+          <ui-segmented-control id="age-t" default-value="signed">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="signed">{t.asSigned}</ui-segmented-control-item>
+            <ui-segmented-control-item value="now">{t.changedToNow}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="compare" id="age-rows" style="margin-top:20px"></div>
+        <div class="checks" id="age-checks"></div>
+        <div class="wh-result">
+          <span class="status" id="age-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.windowNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="replay" file="server.js" code={code.replay} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/webhooks/main";
+</script>

@@ -4,8 +4,12 @@ import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { formatNumber, pick as pickCopy } from "../../kit/lang";
 import { runner, type Step } from "../../kit/runner";
 import { esc, flash, label } from "../../kit/util";
+import { copy } from "./copy";
+
+const T = pickCopy(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -15,38 +19,39 @@ const byId = (id: string) => document.getElementById(id)!;
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
   const light = (tag: string | null) => lightCode("order", tag);
+  const O = T.order;
 
   type Snap = { stack: string[]; micro: string[]; tasks: string[]; web: string[]; out: string[] };
   const S = (p: Partial<Snap>): Snap => ({ stack: [], micro: [], tasks: [], web: [], out: [], ...p });
   // What each lane holds once a step is done
   const snaps: Snap[] = [
     S({}),
-    S({ stack: ["main script"], out: ["A"] }),
-    S({ stack: ["main script"], tasks: ['log("D")'], out: ["A"] }),
-    S({ stack: ["main script"], micro: ['log("C")'], tasks: ['log("D")'], out: ["A"] }),
+    S({ stack: [O.mainScript], out: ["A"] }),
+    S({ stack: [O.mainScript], tasks: ['log("D")'], out: ["A"] }),
+    S({ stack: [O.mainScript], micro: ['log("C")'], tasks: ['log("D")'], out: ["A"] }),
     S({ micro: ['log("C")'], tasks: ['log("D")'], out: ["A", "B"] }),
     S({ tasks: ['log("D")'], out: ["A", "B", "C"] }),
     S({ out: ["A", "B", "C", "D"] }),
   ];
 
   const chips = (items: string[]) =>
-    items.length ? items.map((t) => `<span class="el-chip">${esc(t)}</span>`).join("") : `<span class="el-empty">empty</span>`;
+    items.length ? items.map((t) => `<span class="el-chip">${esc(t)}</span>`).join("") : `<span class="el-empty">${O.empty}</span>`;
   // fresh: the newest console line rises in
   function render(s: Snap, fresh = false) {
     const lines = s.out.map((t, k) => `<span class="${fresh && k === s.out.length - 1 ? "reveal" : ""}"><i>&gt;</i> ${t}</span>`).join("");
     panel.innerHTML = `<div class="compare el-lanes">
-        <div><span class="lab">call stack</span><span class="el-chips">${chips(s.stack)}</span></div>
-        <div><span class="lab">microtasks</span><span class="el-chips">${chips(s.micro)}</span></div>
-        <div><span class="lab">task queue</span><span class="el-chips">${chips(s.tasks)}</span></div>
-        <div><span class="lab">web apis</span><span class="el-chips">${chips(s.web)}</span></div>
+        <div><span class="lab">${O.callStack}</span><span class="el-chips">${chips(s.stack)}</span></div>
+        <div><span class="lab">${O.microtasks}</span><span class="el-chips">${chips(s.micro)}</span></div>
+        <div><span class="lab">${O.taskQueue}</span><span class="el-chips">${chips(s.tasks)}</span></div>
+        <div><span class="lab">${O.webApis}</span><span class="el-chips">${chips(s.web)}</span></div>
       </div>
-      <div class="el-console-wrap">${label("Console")}<pre class="el-console">${lines || `<span class="el-empty">Nothing yet</span>`}</pre></div>`;
+      <div class="el-console-wrap">${label(O.console)}<pre class="el-console">${lines || `<span class="el-empty">${O.nothingYet}</span>`}</pre></div>`;
   }
 
   const steps: Step[] = [
     {
-      caption: "Four logs. Guess the order, then step through it",
-      button: "Run line 1",
+      caption: O.fourLogs,
+      button: O.runLine1,
       enter() {
         light(null);
         flow.active(null);
@@ -54,8 +59,8 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      caption: "console.log runs on the call stack right away",
-      button: "Run setTimeout",
+      caption: O.logRunsNow,
+      button: O.runTimeout,
       enter() {
         light("a");
         flow.active("stack");
@@ -63,25 +68,25 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Starting a timer…",
-      caption: "The timer fires, and its callback waits in the task queue",
-      button: "Run Promise.then",
+      pending: O.startingTimer,
+      caption: O.timerFires,
+      button: O.runThen,
       async enter(ctx) {
         light("timeout");
         flow.active("stack");
         render(snaps[1]);
-        await flow.move(ctx, "stack", "web", "timer 0 ms");
+        await flow.move(ctx, "stack", "web", O.timer);
         flow.active("web");
-        render({ ...snaps[1], web: ["timer 0 ms"] });
+        render({ ...snaps[1], web: [O.timer] });
         await flow.move(ctx, "web", "tasks", 'log("D")', "token");
         flow.active("tasks");
         render(snaps[2]);
       },
     },
     {
-      pending: "Queueing…",
-      caption: "The .then callback goes to the microtask queue",
-      button: "Run the last line",
+      pending: O.queueing,
+      caption: O.thenGoes,
+      button: O.runLast,
       async enter(ctx) {
         light("then");
         flow.active("stack");
@@ -92,8 +97,8 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      caption: "B prints. The script ends and the call stack is empty",
-      button: "Run microtasks",
+      caption: O.bPrints,
+      button: O.runMicrotasks,
       enter() {
         light("b");
         flow.active("stack");
@@ -101,9 +106,9 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Running microtasks…",
-      caption: "Stack empty, so every microtask runs first",
-      button: "Run one task",
+      pending: O.runningMicrotasks,
+      caption: O.stackEmpty,
+      button: O.runOneTask,
       async enter(ctx) {
         light("c");
         flow.active("micro");
@@ -114,9 +119,9 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Running a task…",
-      caption: "No microtasks left, so one task gets its turn",
-      button: "Start over",
+      pending: O.runningTask,
+      caption: O.noMicrotasks,
+      button: O.startOver,
       async enter(ctx) {
         light("d");
         flow.active("tasks");
@@ -138,7 +143,7 @@ const byId = (id: string) => document.getElementById(id)!;
   const SNIPPETS: Record<Variant, { letters: string[]; why: string; run: (log: Log) => void }> = {
     basics: {
       letters: ["A", "B", "C", "D"],
-      why: "Plain logs first, then the microtask, then the timer's task",
+      why: T.guess.why.basics,
       run(log) {
         log("A");
         setTimeout(() => log("B"), 0);
@@ -148,7 +153,7 @@ const byId = (id: string) => document.getElementById(id)!;
     },
     await: {
       letters: ["A", "B", "C", "D"],
-      why: "await pauses run(). The rest of it comes back as a microtask",
+      why: T.guess.why.await,
       run(log) {
         async function run() {
           log("A");
@@ -162,7 +167,7 @@ const byId = (id: string) => document.getElementById(id)!;
     },
     nested: {
       letters: ["A", "B", "C", "D", "E"],
-      why: "A microtask queued by a microtask still runs before any timer",
+      why: T.guess.why.nested,
       run(log) {
         setTimeout(() => log("A"), 0);
         Promise.resolve().then(() => {
@@ -175,7 +180,7 @@ const byId = (id: string) => document.getElementById(id)!;
     },
     timers: {
       letters: ["A", "B", "C", "D"],
-      why: "The microtask beats every timer, and 0 ms fires before 10 ms",
+      why: T.guess.why.timers,
       run(log) {
         setTimeout(() => log("A"), 10);
         setTimeout(() => log("B"), 0);
@@ -215,7 +220,7 @@ const byId = (id: string) => document.getElementById(id)!;
     lettersEl.innerHTML = letters
       .map((l) => {
         const off = guess.includes(l) || !!actual;
-        return `<ui-button data-letter="${l}"${off ? " disabled" : ""}><button type="button" class="btn btn-secondary btn-icon" aria-label="Add ${l}">${l}</button></ui-button>`;
+        return `<ui-button data-letter="${l}"${off ? " disabled" : ""}><button type="button" class="btn btn-secondary btn-icon" aria-label="${T.guess.add(l)}">${l}</button></ui-button>`;
       })
       .join("");
     clearWrap.toggleAttribute("disabled", guess.length === 0);
@@ -227,10 +232,10 @@ const byId = (id: string) => document.getElementById(id)!;
       why.textContent = SNIPPETS[variant].why;
       const all = right === letters.length;
       status.className = `status ${all ? "ok" : "bad"}`;
-      status.innerHTML = `${svg(all ? "check" : "x")}${all ? "All in the right place" : `${right} of ${letters.length} in the right place`}`;
+      status.innerHTML = `${svg(all ? "check" : "x")}${all ? T.guess.allRight : T.guess.someRight(right, letters.length)}`;
     } else {
       status.className = "status";
-      status.textContent = guess.length < letters.length ? "Tap the letters in the order they print" : "Now run it";
+      status.textContent = guess.length < letters.length ? T.guess.tap : T.guess.nowRun;
     }
   }
 
@@ -306,7 +311,7 @@ const byId = (id: string) => document.getElementById(id)!;
 
   function idleStatus() {
     status.className = "status";
-    status.textContent = "Start it, then press Click me while it works";
+    status.textContent = T.block.idle;
   }
 
   async function start() {
@@ -321,7 +326,7 @@ const byId = (id: string) => document.getElementById(id)!;
     place(0);
     runWrap.toggleAttribute("disabled", true);
     status.className = "status";
-    status.textContent = "Working…";
+    status.textContent = T.block.working;
     lightCode("block", tags());
 
     // let "Working…" paint before the loop takes the thread
@@ -357,8 +362,8 @@ const byId = (id: string) => document.getElementById(id)!;
     const smooth = frames > 20;
     status.className = `status ${smooth ? "ok" : "bad"}`;
     status.innerHTML = smooth
-      ? `${svg("check")}${frames} frames painted while it worked`
-      : `${svg("x")}${frames === 1 ? "1 frame" : `${frames} frames`} in 1.5 s. The page froze`;
+      ? `${svg("check")}${T.block.smooth(frames)}`
+      : `${svg("x")}${T.block.froze(frames)}`;
   }
 
   runWrap.addEventListener("action", start);
@@ -369,7 +374,7 @@ const byId = (id: string) => document.getElementById(id)!;
     longest = Math.max(longest, waited);
     clicked = true;
     clicksEl.textContent = String(clicks);
-    waitEl.textContent = `${longest.toLocaleString("en-US")} ms`;
+    waitEl.textContent = `${formatNumber(longest)} ms`;
     flash(clicksEl);
     lightCode("block", tags());
   });

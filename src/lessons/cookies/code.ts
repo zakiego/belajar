@@ -1,16 +1,20 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { CookiesCopy } from "./copy";
 
-export const client = `await fetch("/login", {                       //#send
+export const samples = (c: CookiesCopy["code"]) => {
+
+const client = `await fetch("/login", {                       //#send
   method: "POST",                              //#send
   body: JSON.stringify({ email, password }),   //#send
 });
-// nothing here saves the cookie. The browser does //#cookie
+// ${c.nothingSaves} //#cookie
 
 const res = await fetch("/account");           //#request
-// the browser adds the Cookie header by itself  //#request
+// ${c.addsHeader}  //#request
 const page = await res.json();                 //#data`;
 
-export const server = `app.post("/login", async (req, res) => {      //#send
+const server = `app.post("/login", async (req, res) => {      //#send
   const user = await db.checkLogin(req.body);   //#send
   const sid = crypto.randomBytes(18).toString("base64url"); //#session
   await sessions.set(sid, { userId: user.id }); //#session
@@ -24,16 +28,16 @@ app.get("/account", async (req, res) => {       //#request
   res.json(await db.user(session.userId));      //#data
 });`;
 
-export const setCookie = `res.cookie("sid", sid, {
-  httpOnly: true,       // no document.cookie  //#httponly
-  secure: true,         // HTTPS only          //#secure
-  sameSite: "lax",      // cross-site rules     //#samesite
+const setCookie = `res.cookie("sid", sid, {
+  httpOnly: true,       // ${c.noDocCookie}  //#httponly
+  secure: true,         // ${c.httpsOnly}          //#secure
+  sameSite: "lax",      // ${c.crossSite}     //#samesite
   path: "/",                                    //#path
-  domain: "shop.test",  // and its subdomains   //#domain
-  maxAge: 3600 * 1000,  // 1 hour              //#maxage
+  domain: "shop.test",  // ${c.subdomains}   //#domain
+  maxAge: 3600 * 1000,  // ${c.oneHour}              //#maxage
 });`;
 
-export const rules = `function attach(cookie, req) {
+const rules = `function attach(cookie, req) {
   if (cookie.secure && req.scheme !== "https") return false; //#secure
   if (!hostMatches(req.host, cookie.domain)) return false;  //#domain
   if (!req.path.startsWith(cookie.path)) return false;      //#path
@@ -44,15 +48,18 @@ export const rules = `function attach(cookie, req) {
   return true;
 }`;
 
-export const logout = `app.post("/logout", async (req, res) => {
+const logout = `app.post("/logout", async (req, res) => {
   await sessions.delete(req.cookies.sid);  //#destroy
   res.clearCookie("sid");                  //#clear
   res.status(204).end();                   //#clear
 });`;
 
-export const guard = `app.use(async (req, res, next) => {
+const guard = `app.use(async (req, res, next) => {
   const session = await sessions.get(req.cookies.sid); //#lookup
   if (!session) return res.status(401).end();          //#reject
   req.userId = session.userId;                         //#ok
   next();                                              //#ok
 });`;
+
+  return { client, server, setCookie, rules, logout, guard };
+};

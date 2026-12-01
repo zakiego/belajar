@@ -13,18 +13,15 @@ interface Props {
   ogImage: string;
   ogAlt: string;
   noindex?: boolean;
-  // Locales this page exists in. The others link to their home instead.
-  locales?: readonly Locale[];
 }
 
-const { locale, title, description, ogImage, ogAlt, noindex, locales: pageLocales = locales } = Astro.props;
+const { locale, title, description, ogImage, ogAlt, noindex } = Astro.props;
 const t = ui[locale];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
 // A page with no locale twin (the 404) switches to the other locale's home instead.
 const basePath = noindex ? "/" : stripLocale(Astro.url.pathname);
-const pathFor = (l: Locale) => (pageLocales.includes(l) ? localePath(l, basePath) : localePath(l));
-const alternates = pageLocales.map((l) => ({ locale: l, href: new URL(localePath(l, basePath), Astro.site).href }));
+const alternates = locales.map((l) => ({ locale: l, href: new URL(localePath(l, basePath), Astro.site).href }));
 ---
 
 <!doctype html>
@@ -44,8 +41,8 @@ const alternates = pageLocales.map((l) => ({ locale: l, href: new URL(localePath
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocales[locale]} />
-    {!noindex && alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
-    {!noindex && alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.locale === defaultLocale)!.href} />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.locale === defaultLocale)!.href} />}
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -71,7 +68,7 @@ const alternates = pageLocales.map((l) => ({ locale: l, href: new URL(localePath
           <nav class="langs" aria-label={t.language}>
             {
               locales.map((l) => (
-                <a href={pathFor(l)} hreflang={l} lang={l} title={localeNames[l]} aria-current={l === locale ? "true" : undefined}>
+                <a href={localePath(l, basePath)} hreflang={l} lang={l} title={localeNames[l]} aria-current={l === locale ? "true" : undefined}>
                   {l.toUpperCase()}
                 </a>
               ))

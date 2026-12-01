@@ -1,0 +1,124 @@
+---
+import "../../../lessons/oauth/oauth.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/oauth/code";
+import { copy } from "../../../lessons/oauth/copy";
+import { SCOPES } from "../../../lessons/oauth/scopes";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="oauth" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-oauth">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "app", icon: "server", label: "print.test" },
+          { id: "auth", icon: "shield", label: "photos.test" },
+          { id: "api", icon: "database", label: t.photosApi },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="app" file="print.test/server.js" code={code.app} />
+      <CodeBlock name="auth" file="photos.test/server.js" code={code.auth} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="scopes" title={t.scopesTitle} muted={t.scopesMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="field">
+          <span data-slot="field-label" id="scope-label">{t.scopesAsked}</span>
+          <ui-checkbox-group id="scope-input" class="scope-opts" aria-labelledby="scope-label">
+            {
+              SCOPES.map((s) => (
+                <label class="scope-opt">
+                  <ui-checkbox value={s.id}>
+                    <ui-checkbox-indicator>
+                      <Icon name="check" />
+                    </ui-checkbox-indicator>
+                  </ui-checkbox>
+                  {s.id}
+                </label>
+              ))
+            }
+          </ui-checkbox-group>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.consentScreen}</div>
+          <div id="scope-consent"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.tokenCanCall} <b id="scope-string"></b></div>
+          <div class="endpoints" id="scope-endpoints"></div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="api" file="api.photos.test/server.js" code={code.api} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="pkce" title={t.pkceTitle} muted={t.pkceMuted}>
+    <StepStage id="flow-pkce">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "smartphone", label: t.phoneApp },
+          { id: "auth", icon: "shield", label: "photos.test" },
+          { id: "other", icon: "warning", label: t.otherApp },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pkce-app" file="app.js" code={code.pkceApp} />
+      <CodeBlock name="pkce-auth" file="photos.test/server.js" code={code.pkceAuth} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="state" title={t.stateTitle} muted={t.stateMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.callbackFrom}</ui-field-label>
+          <ui-segmented-control id="cb-input" default-value="real">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="real">{t.yourLogin}</ui-segmented-control-item>
+            <ui-segmented-control-item value="forged">{t.attackerLink}</ui-segmented-control-item>
+            <ui-segmented-control-item value="missing">{t.noState}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.receives}</div>
+          <p class="cb-url" id="cb-url"></p>
+          <div class="compare">
+            <div><span class="lab">{t.codeFor}</span><span class="val" id="cb-owner"></span></div>
+            <div><span class="lab">{t.savedState}</span><span class="val" id="cb-saved"></span></div>
+            <div><span class="lab">{t.urlState}</span><span class="val" id="cb-state"></span></div>
+          </div>
+        </div>
+        <div class="cb-checks" id="cb-checks" aria-live="polite"></div>
+        <p class="note"><Icon name="warning" />{t.skipNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="callback" file="print.test/server.js" code={code.callback} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/oauth/main";
+</script>
