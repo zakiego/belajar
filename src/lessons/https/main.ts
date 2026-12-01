@@ -28,7 +28,7 @@ import {
 } from "./crypto";
 
 const OPS = {
-  aes: (op: string, icon: "lock" | "key", dur = 1200): PipeNode => ({ op, icon, dur, color: "var(--cyan)" }),
+  aes: (op: string, icon: "lock" | "key", dur = 1200): PipeNode => ({ op, icon, dur, color: "var(--accent)" }),
   verify: (dur = 1200): PipeNode => ({ op: "verify", icon: "shield", dur, color: "var(--green)" }),
   ecdh: (dur = 1200): PipeNode => ({ op: "ECDH", icon: "key", dur, color: "var(--amber)" }),
 };
@@ -261,7 +261,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
             <div><span class="lab">sent</span><span>both public keys, the certificate</span></div>
             <div class="kept"><span class="lab">kept</span><span>both private keys, the secret, the session key</span></div>
           </div>
-          <div class="reveal" style="margin-top:16px">${label("Session key, from HKDF")}<p class="mono" style="margin:0;color:var(--cyan);word-break:break-all">${hex(raw)}</p></div>`;
+          <div class="reveal" style="margin-top:16px">${label("Session key, from HKDF")}<p class="mono" style="margin:0;color:var(--accent);word-break:break-all">${hex(raw)}</p></div>`;
         await flow.move(ctx, "browser", "server", "Finished", "token");
         await flow.move(ctx, "server", "browser", "Finished", "token");
         panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("lock")}Handshake done. Records use this key now</div>`);

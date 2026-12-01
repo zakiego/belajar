@@ -1,7 +1,7 @@
 import type { Ctx } from "./runner";
 
 const SVGNS = "http://www.w3.org/2000/svg";
-const COLORS = { "": "#8a8f98", token: "#3fd0e0", bad: "#f2777a", ok: "#4cb782" } as const;
+const COLORS = { "": "#8a8f98", token: "#f7f8f8", bad: "#f2777a", ok: "#4cb782" } as const;
 export type PacketKind = keyof typeof COLORS;
 
 const setAttrs = (el: Element, attrs: Record<string, string | number>) => {
