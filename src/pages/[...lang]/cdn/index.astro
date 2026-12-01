@@ -1,23 +1,31 @@
 ---
-import "../../lessons/cdn/cdn.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/cdn/code";
+import "../../../lessons/cdn/cdn.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/cdn/code";
+import { copy } from "../../../lessons/cdn/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="cdn" description="Ask for a file twice and see the first trip go all the way to the origin while the second one stops at a nearby edge server. Then pick a city, set how long copies live, and purge a stale file.">
-  <Demo id="hit" title="Ask for the same file twice" first>
+<Lesson locale={locale} slug="cdn" description={t.description}>
+  <Demo id="hit" title={t.hitTitle} first>
     <StepStage id="flow-hit">
       <FlowNodes
         nodes={[
-          { id: "you", icon: "monitor", label: "You, Jakarta" },
-          { id: "edge", icon: "server", label: "Edge, Singapore" },
-          { id: "origin", icon: "hard-drive", label: "Origin, Virginia" },
+          { id: "you", icon: "monitor", label: t.youJakarta },
+          { id: "edge", icon: "server", label: t.edgeSingapore },
+          { id: "origin", icon: "hard-drive", label: t.originVirginia },
         ]}
       />
     </StepStage>
@@ -27,11 +35,11 @@ import * as code from "../../lessons/cdn/code";
     </Fragment>
   </Demo>
 
-  <Demo id="near" title="The nearest edge answers" muted="so the trip is short">
+  <Demo id="near" title={t.nearTitle} muted={t.nearMuted}>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
-          <ui-field-label>You are in</ui-field-label>
+          <ui-field-label>{t.youAreIn}</ui-field-label>
           <ui-segmented-control id="city-input">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
             <ui-segmented-control-item value="jakarta">Jakarta</ui-segmented-control-item>
@@ -40,7 +48,7 @@ import * as code from "../../lessons/cdn/code";
             <ui-segmented-control-item value="capetown">Cape Town</ui-segmented-control-item>
           </ui-segmented-control>
         </ui-field>
-        <svg class="cdn-map" id="city-map" viewBox="0 0 360 130" role="img" aria-label="Map of edge servers and the origin"></svg>
+        <svg class="cdn-map" id="city-map" viewBox="0 0 360 130" role="img" aria-label={t.mapLabel}></svg>
         <div class="cdn-bars" id="city-bars"></div>
         <div class="cdn-result">
           <span class="status" id="city-status" aria-live="polite"></span>
@@ -52,22 +60,22 @@ import * as code from "../../lessons/cdn/code";
     </Fragment>
   </Demo>
 
-  <Demo id="ttl" title="max-age sets how long a copy lives" muted="and how stale it can get">
+  <Demo id="ttl" title={t.ttlTitle} muted={t.ttlMuted}>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
           <ui-field-label>Cache-Control: max-age</ui-field-label>
           <ui-segmented-control id="ttl-input" default-value="10">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
-            <ui-segmented-control-item value="1">1 min</ui-segmented-control-item>
-            <ui-segmented-control-item value="10">10 min</ui-segmented-control-item>
-            <ui-segmented-control-item value="60">1 hour</ui-segmented-control-item>
+            <ui-segmented-control-item value="1">{t.oneMin}</ui-segmented-control-item>
+            <ui-segmented-control-item value="10">{t.tenMin}</ui-segmented-control-item>
+            <ui-segmented-control-item value="60">{t.oneHour}</ui-segmented-control-item>
           </ui-segmented-control>
         </ui-field>
         <ui-field class="cdn-time">
           <div class="cdn-clock">
-            <ui-field-label>Minutes since the edge cached v1</ui-field-label>
-            <span class="cdn-clock-now" id="ttl-now">0 <small>min</small></span>
+            <ui-field-label>{t.minutesSince}</ui-field-label>
+            <span class="cdn-clock-now" id="ttl-now">0 <small>{t.min}</small></span>
           </div>
           <ui-slider id="ttl-slider" default-value="0" min="0" max="90" step="1">
             <ui-slider-control>
@@ -80,11 +88,11 @@ import * as code from "../../lessons/cdn/code";
             </ui-slider-control>
           </ui-slider>
         </ui-field>
-        <div class="cdn-scale" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90 min</span></div>
-        <div class="cdn-legend" aria-hidden="true"><span><i class="pin"></i>origin gets v2 at 5 min</span><span><i class="zone"></i>edge still serves v1</span></div>
+        <div class="cdn-scale" aria-hidden="true"><span>0</span><span>30</span><span>60</span><span>90 {t.min}</span></div>
+        <div class="cdn-legend" aria-hidden="true"><span><i class="pin"></i>{t.originGetsV2}</span><span><i class="zone"></i>{t.edgeStillV1}</span></div>
         <div class="compare" id="ttl-rows" style="margin-top:20px"></div>
         <div class="cdn-stats" id="ttl-stats"></div>
-        <p class="note"><Icon name="clock" />A short max-age keeps copies fresh, but sends more trips to the origin</p>
+        <p class="note"><Icon name="clock" />{t.ttlNote}</p>
         <div class="cdn-result">
           <span class="status" id="ttl-status" aria-live="polite"></span>
         </div>
@@ -96,13 +104,13 @@ import * as code from "../../lessons/cdn/code";
     </Fragment>
   </Demo>
 
-  <Demo id="purge" title="Purge drops the old copy" muted="so the next visit gets the new one">
+  <Demo id="purge" title={t.purgeTitle} muted={t.purgeMuted}>
     <StepStage id="flow-purge">
       <FlowNodes
         nodes={[
-          { id: "you", icon: "monitor", label: "Visitor" },
-          { id: "edge", icon: "server", label: "Edge" },
-          { id: "origin", icon: "hard-drive", label: "Origin" },
+          { id: "you", icon: "monitor", label: t.visitor },
+          { id: "edge", icon: "server", label: t.edge },
+          { id: "origin", icon: "hard-drive", label: t.origin },
         ]}
       />
     </StepStage>
@@ -114,5 +122,5 @@ import * as code from "../../lessons/cdn/code";
 </Lesson>
 
 <script>
-  import "../../lessons/cdn/main";
+  import "../../../lessons/cdn/main";
 </script>
