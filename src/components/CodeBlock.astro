@@ -1,0 +1,48 @@
+---
+import { highlight, parseCode } from "../kit/code";
+import Icon from "./Icon.astro";
+
+interface Props {
+  // Name a step uses to light lines: lightCode(name, tag)
+  name: string;
+  file: string;
+  code: string;
+}
+
+const { name, file, code } = Astro.props;
+const lines = parseCode(code);
+const html = lines
+  .map((l) => `<span class="ln" style="--hang:${l.text.match(/^ */)![0].length + 2}ch" data-tags="${l.tags.join(" ")}">${highlight(l.text) || " "}</span>`)
+  .join("");
+---
+
+<div>
+  <p class="code-file">{file}</p>
+  <div class="code" data-code={name}>
+    <button type="button" class="copy" aria-label="Copy code"><Icon name="copy" /></button>
+    <pre><code><span class="spacer"></span><Fragment set:html={html} /></code></pre>
+  </div>
+</div>
+
+<script>
+  import { svg } from "../kit/icons";
+
+  document.querySelectorAll<HTMLButtonElement>(".code .copy").forEach((copy) => {
+    copy.addEventListener("click", async () => {
+      const lines = [...copy.parentElement!.querySelectorAll(".ln")].map((ln) => ln.textContent);
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+      } catch {
+        return;
+      }
+      copy.innerHTML = svg("check");
+      copy.classList.add("done");
+      copy.setAttribute("aria-label", "Copied");
+      setTimeout(() => {
+        copy.innerHTML = svg("copy");
+        copy.classList.remove("done");
+        copy.setAttribute("aria-label", "Copy code");
+      }, 1400);
+    });
+  });
+</script>

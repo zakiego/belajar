@@ -1,0 +1,27 @@
+---
+import type { IconName } from "../kit/icons";
+import Icon from "./Icon.astro";
+
+interface Props {
+  nodes: { id: string; icon: IconName; label: string; note?: string; noteClass?: string }[];
+  duo?: boolean;
+}
+
+const { nodes, duo } = Astro.props;
+---
+
+<div class:list={["flow", { duo }]} data-flow>
+  {
+    nodes.map((n) => (
+      <div class="node" data-node={n.id}>
+        <div class="node-tile">
+          <Icon name={n.icon} />
+        </div>
+        <span class="node-label">{n.label}</span>
+        <span class:list={["node-note", n.noteClass]} data-note>
+          {n.note}
+        </span>
+      </div>
+    ))
+  }
+</div>

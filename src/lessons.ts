@@ -1,0 +1,35 @@
+import type { IconName } from "./kit/icons";
+
+export type Lesson = {
+  slug: string;
+  title: string;
+  summary: string;
+  topic: string;
+  minutes: number;
+  icon: IconName;
+  published: string;
+};
+
+// Newest first. A lesson's page lives at src/pages/<slug>/index.astro.
+export const lessons: Lesson[] = [
+  {
+    slug: "jwt",
+    title: "How JWT login works",
+    summary: "Log in, hash a password with bcrypt, sign a token, then try to forge one",
+    topic: "Auth",
+    minutes: 10,
+    icon: "key",
+    published: "2026-12-01",
+  },
+];
+
+export function getLesson(slug: string) {
+  const lesson = lessons.find((l) => l.slug === slug);
+  if (!lesson) throw new Error(`No lesson "${slug}" in src/lessons.ts`);
+  return lesson;
+}
+
+export function nextLesson(slug: string) {
+  const i = lessons.findIndex((l) => l.slug === slug);
+  return lessons[i + 1] ?? null;
+}

@@ -1,0 +1,35 @@
+---
+// One demo in a lesson: heading, the interactive stage on the left, code on the right.
+interface Props {
+  id: string;
+  num?: string;
+  title: string;
+  muted?: string;
+  first?: boolean;
+}
+
+const { id, num, title, muted, first } = Astro.props;
+---
+
+<section class:list={["demo", { first }]} id={id} aria-labelledby={`h-${id}`}>
+  <div class="wrap">
+    {
+      first ? (
+        <h2 id={`h-${id}`} class="sr-only">
+          {title}
+        </h2>
+      ) : (
+        <div class="demo-head">
+          {num && <span class="demo-num">{num}</span>}
+          <h2 id={`h-${id}`}>
+            {title} {muted && <span>{muted}</span>}
+          </h2>
+        </div>
+      )
+    }
+    <div class="demo-grid">
+      <slot />
+      <div class="codes"><slot name="code" /></div>
+    </div>
+  </div>
+</section>

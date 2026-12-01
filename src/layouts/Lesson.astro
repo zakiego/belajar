@@ -1,0 +1,42 @@
+---
+import "../styles/lesson.css";
+import Base from "./Base.astro";
+import { getLesson, nextLesson } from "../lessons";
+
+interface Props {
+  slug: string;
+  description: string;
+}
+
+const { slug, description } = Astro.props;
+const lesson = getLesson(slug);
+const next = nextLesson(slug);
+---
+
+<Base title={`${lesson.title}, step by step · Kelas`} description={description} ogImage={`/og/${slug}.png`} ogAlt={lesson.title}>
+  <div class="wrap lesson-hero">
+    <a class="crumb" href="/">← All lessons</a>
+    <h1>{lesson.title}</h1>
+    <slot name="intro" />
+  </div>
+  <slot />
+  <div class="wrap lesson-end">
+    {
+      next ? (
+        <>
+          <p>Next: {next.title}</p>
+          <a class="btn btn-primary" href={`/${next.slug}/`}>
+            Open lesson
+          </a>
+        </>
+      ) : (
+        <>
+          <p>That's the newest lesson</p>
+          <a class="btn btn-secondary" href="/">
+            All lessons
+          </a>
+        </>
+      )
+    }
+  </div>
+</Base>
