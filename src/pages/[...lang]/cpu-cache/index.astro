@@ -1,0 +1,152 @@
+---
+import "../../../lessons/cpu-cache/cpu-cache.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/cpu-cache/code";
+import { copy } from "../../../lessons/cpu-cache/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const lv = copy[locale].levels;
+const code = samples(copy[locale].code);
+
+const levels = [
+  { id: "0", name: "L1", ns: "1 ns", text: lv.l1 },
+  { id: "1", name: "L2", ns: "4 ns", text: lv.l2 },
+  { id: "2", name: "L3", ns: "12 ns", text: lv.l3 },
+  { id: "3", name: "RAM", ns: "80 ns", text: lv.ram },
+];
+const sizes = [
+  { n: "64", bytes: "16 KB" },
+  { n: "256", bytes: "256 KB" },
+  { n: "1024", bytes: "4 MB" },
+  { n: "2048", bytes: "16 MB" },
+];
+---
+
+<Lesson locale={locale} slug="cpu-cache" description={t.description}>
+  <Demo id="lookup" title={t.lookupTitle} first>
+    <StepStage id="flow-lookup">
+      <FlowNodes
+        nodes={[
+          { id: "cpu", icon: "cpu", label: "CPU" },
+          { id: "l1", icon: "layers", label: "L1" },
+          { id: "l2", icon: "layers", label: "L2" },
+          { id: "l3", icon: "layers", label: "L3" },
+          { id: "ram", icon: "memory-stick", label: "RAM" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="app" file="read.c" code={code.app} />
+      <CodeBlock name="lookup" file="l1.c" code={code.lookup} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="working-set" title={t.setTitle} muted={t.setMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field cu-slider-field">
+          <div class="cu-head">
+            <ui-field-label>{t.workingSet}</ui-field-label>
+            <span class="cu-now" id="ws-now"></span>
+          </div>
+          <ui-slider id="ws-slider" default-value="0" min="0" max="13" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="cu-scale" aria-hidden="true"><span>4 KB</span><span>32 KB</span><span>1 MB</span><span>8 MB</span><span>32 MB</span></div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.servedBy}</div>
+          <div class="cu-levels" id="ws-levels">
+            {
+              levels.map((l) => (
+                <div class="cu-level" data-level={l.id}>
+                  <span class="cu-lname">{l.name}</span>
+                  <span class="cu-ltext">
+                    {l.text} · {l.ns}
+                  </span>
+                  <span class="cu-bar">
+                    <i></i>
+                  </span>
+                  <span class="cu-pct" data-pct></span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="cu-avg">
+          <span class="cu-avg-num" id="ws-avg"></span>
+          <span class="cu-avg-lab">{t.perRead}</span>
+        </div>
+        <div class="cu-result">
+          <span class="status" id="ws-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="chase" file="chase.c" code={code.chase} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="walk" title={t.walkTitle} muted={t.walkMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="cu-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.order}</ui-field-label>
+            <ui-segmented-control id="walk-order" default-value="rows">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="rows">{t.rows}</ui-segmented-control-item>
+              <ui-segmented-control-item value="cols">{t.cols}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.size}</ui-field-label>
+            <ui-segmented-control id="walk-size" default-value="64">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              {sizes.map((s) => <ui-segmented-control-item value={s.n}>{s.bytes}</ui-segmented-control-item>)}
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.corner} <b id="walk-dims"></b></div>
+          <div class="cu-grid" id="walk-grid" aria-hidden="true"></div>
+          <div class="cu-key" aria-hidden="true">
+            {levels.map((l) => <span><i data-level={l.id}></i>{l.name}</span>)}
+          </div>
+        </div>
+        <div class="compare" style="margin-top:20px">
+          <div><span class="lab">{t.reads}</span><span class="val" id="walk-reads"></span></div>
+          <div><span class="lab">{t.l1Hits}</span><span class="val" id="walk-hits"></span></div>
+          <div><span class="lab">{t.avg}</span><span class="val" id="walk-avg"></span></div>
+          <div><span class="lab">{t.total}</span><span class="val" id="walk-total"></span></div>
+        </div>
+        <div class="cu-result">
+          <span class="status" id="walk-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="zap" />{t.walkNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="walk" file="sum.c" code={code.walk} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/cpu-cache/main";
+</script>

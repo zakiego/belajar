@@ -1,0 +1,90 @@
+---
+import "../../../lessons/ssrf/ssrf.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/ssrf/code";
+import { copy } from "../../../lessons/ssrf/copy";
+import { CREDS_PATH } from "../../../lessons/ssrf/ssrf";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const chips = [
+  { label: t.chips.normal, url: "https://news.test/rain" },
+  { label: t.chips.metadata, url: `http://169.254.169.254${CREDS_PATH}` },
+  { label: t.chips.decimal, url: `http://2852039166${CREDS_PATH}` },
+  { label: t.chips.hex, url: `http://0xa9fea9fe${CREDS_PATH}` },
+  { label: t.chips.ipv6, url: `http://[::ffff:a9fe:a9fe]${CREDS_PATH}` },
+  { label: t.chips.dns, url: `http://metadata.evil.test${CREDS_PATH}` },
+  { label: t.chips.redirect, url: "https://redirect.evil.test/cat.jpg" },
+  { label: t.chips.short, url: "http://127.1:8080/admin" },
+];
+---
+
+<Lesson locale={locale} slug="ssrf" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-ssrf">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "server", icon: "server", label: t.server },
+          { id: "target", icon: "globe", label: t.news },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="ssrf-preview" file="preview.js" code={code.preview} />
+      <CodeBlock name="ssrf-imds" file="metadata.http" code={code.imds} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="bypass" title={t.bypassTitle} muted={t.bypassMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.url}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="b-input" class="ssrf-mono" placeholder={t.urlPlaceholder} maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="ssrf-chips">
+          <span>{t.try}</span>
+          {chips.map((c) => <ui-button data-url={c.url}><button type="button" class="btn btn-secondary">{c.label}</button></ui-button>)}
+        </div>
+        <ui-field class="field" style="margin-top:20px">
+          <ui-field-label>{t.defense}</ui-field-label>
+          <ui-segmented-control id="b-defense" default-value="none">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="none">{t.none}</ui-segmented-control-item>
+            <ui-segmented-control-item value="blocklist">{t.blocklist}</ui-segmented-control-item>
+            <ui-segmented-control-item value="ranges">{t.ranges}</ui-segmented-control-item>
+            <ui-segmented-control-item value="allowlist">{t.allowlist}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.whatServerDoes}</div>
+          <ol class="ssrf-hops" id="b-hops"></ol>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.card}</div>
+          <div class="ssrf-card" id="b-card"></div>
+        </div>
+        <div class="ssrf-result"><span class="status" id="b-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ssrf-guard" file="guard.js" code={code.guard} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/ssrf/main";
+</script>

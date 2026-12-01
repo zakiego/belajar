@@ -1,0 +1,66 @@
+/* Shared bits */
+.gt-obj { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 12.5px/1.6 var(--mono); color: var(--text-2); tab-size: 2; }
+.gt-obj .hl { color: var(--amber); }
+.gt-muted { color: var(--muted); }
+.gt-new { color: var(--green); }
+.gt-nl { color: var(--amber); }
+.gt-refs > div { grid-template-columns: 150px minmax(0, 1fr); }
+.gt-refs .lab { overflow-wrap: anywhere; }
+#flow-git .compare .lab { overflow-wrap: anywhere; }
+
+/* Hash a file */
+.gt-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; min-height: 28px; }
+.gt-toggle [data-slot="switch"] {
+  position: relative; flex: none; display: inline-flex; align-items: center;
+  width: 38px; height: 22px; padding: 3px; border-radius: 9999px;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.gt-toggle [data-slot="switch"][data-checked] { background: var(--text-2); box-shadow: inset 0 0 0 1px var(--text-2); }
+.gt-toggle [data-slot="switch"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gt-toggle [data-slot="switch-thumb"] {
+  width: 16px; height: 16px; border-radius: 9999px;
+  background: var(--muted);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.gt-toggle [data-slot="switch-thumb"][data-checked] { transform: translateX(16px); background: var(--bg); }
+#gt-bytes { min-height: 1.6em; }
+#gt-id, .gt-store > div { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#gt-id.flash, .gt-store > div.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+.gt-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.gt-result .status { min-width: 0; line-height: 1.4; }
+.gt-count { margin-left: auto; font: 400 12px/1.3 var(--mono); color: var(--muted); }
+.gt-store { display: grid; gap: 6px; }
+.gt-store > div { display: grid; grid-template-columns: 64px 36px minmax(0, 1fr); gap: 10px; align-items: baseline; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.gt-oid { color: var(--text); }
+.gt-oc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-empty { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Commit graph: SVG commits and edges, HTML chips for the refs */
+.gt-graph { position: relative; aspect-ratio: 400 / 240; max-width: 520px; margin: 0 auto; }
+.gt-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gt-edge { fill: none; stroke: var(--line-3); stroke-width: 1.5; }
+.gt-edge.fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 700ms var(--ease-in-out) forwards; }
+.gt-commit circle { fill: var(--l1); stroke: var(--line-3); stroke-width: 1.5; transition: stroke 300ms var(--ease-out); }
+.gt-commit.tip circle { stroke: var(--text-2); }
+.gt-commit text { font: 500 10px var(--mono); fill: var(--text-2); text-anchor: middle; dominant-baseline: central; }
+.gt-commit.fresh { opacity: 0; transform-box: fill-box; transform-origin: center; animation: gt-pop 500ms var(--ease-out) 500ms forwards; }
+@keyframes gt-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.gt-at { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.gt-graph.ready .gt-at { transition: transform 800ms var(--ease-in-out), opacity 300ms var(--ease-out); }
+.gt-at[data-on] { opacity: 1; }
+.gt-chip {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  font: 500 11px/1 var(--mono); color: var(--text); white-space: nowrap;
+  padding: 5px 8px; border-radius: 9999px;
+  background: #2a2b33; box-shadow: inset 0 0 0 1px #4a4b55;
+}
+.gt-chip.head { color: var(--amber); background: var(--l1); box-shadow: inset 0 0 0 1px var(--line-3); }
+.gt-graph ~ .panel { margin-top: 24px; }
+
+@media (max-width: 640px) {
+  .gt-chip { font-size: 10px; padding: 4px 6px; }
+  .gt-refs > div { grid-template-columns: 112px minmax(0, 1fr); }
+  .gt-store > div { grid-template-columns: 58px 32px minmax(0, 1fr); }
+}

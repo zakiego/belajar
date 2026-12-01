@@ -1,0 +1,163 @@
+---
+import "../../../lessons/context-switching/context-switching.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/context-switching/code";
+import { copy } from "../../../lessons/context-switching/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const f = copy[locale].flow;
+const code = samples(copy[locale].code);
+
+const queue = [
+  { id: "editor", name: t.editor },
+  { id: "compiler", name: t.compiler },
+  { id: "music", name: t.music },
+];
+---
+
+<Lesson locale={locale} slug="context-switching" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-switch">
+      <FlowNodes
+        nodes={[
+          { id: "editor", icon: "file-text", label: t.editor },
+          { id: "kernel", icon: "cog", label: t.kernel },
+          { id: "compiler", icon: "terminal", label: t.compiler },
+        ]}
+      />
+      <div class="cx-queue" id="cx-queue">
+        {
+          queue.map((q) => (
+            <div class="cx-task" data-task={q.id}>
+              <span class="cx-task-name">{q.name}</span>
+              <span class="cx-state" data-state />
+              <span class="cx-counts">
+                {f.vol} <b data-vol>0</b> · {f.invol} <b data-invol>0</b>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="tasks" file="tasks.c" code={code.tasks} />
+      <CodeBlock name="sched" file="kernel/sched/core.c" code={code.sched} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="slice" title={t.sliceTitle} muted={t.sliceMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="cx-slider-field">
+          <div class="cx-read">
+            <ui-field-label>{t.slice}</ui-field-label>
+            <span class="cx-now" id="sl-slice-now"></span>
+          </div>
+          <ui-slider id="sl-slice" default-value="4" min="0.5" max="20" step="0.5">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="cx-slider-field">
+          <div class="cx-read">
+            <ui-field-label>{t.tasks}</ui-field-label>
+            <span class="cx-now" id="sl-n-now"></span>
+          </div>
+          <ui-slider id="sl-n" default-value="3" min="2" max="10" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="cx-slider-field">
+          <div class="cx-read">
+            <ui-field-label>{t.cost}</ui-field-label>
+            <span class="cx-now" id="sl-cost-now"></span>
+          </div>
+          <ui-slider id="sl-cost" default-value="5" min="1" max="50" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.oneRound} <b id="sl-round"></b><span class="cx-key"><i></i>{t.switchKey}</span></div>
+          <div class="cx-lane" id="sl-lane" aria-hidden="true"></div>
+          <p class="cx-wait-line" id="sl-wait-line"></p>
+        </div>
+        <div class="compare cx-tally">
+          <div><span class="lab">{t.lost}</span><span class="val" id="sl-lost"></span></div>
+          <div><span class="lab">{t.worstWait}</span><span class="val" id="sl-wait"></span></div>
+          <div><span class="lab">{t.perTask}</span><span class="val" id="sl-share"></span></div>
+          <div><span class="lab">{t.switchesPerSec}</span><span class="val" id="sl-rate"></span></div>
+        </div>
+        <div class="cx-result">
+          <span class="status" id="sl-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="clock" />{t.sliceNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="round" file="round.js" code={code.round} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="kind" title={t.kindTitle} muted={t.kindMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="cx-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.switchTo}</ui-field-label>
+            <ui-segmented-control id="kind-input" default-value="process">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="thread">{t.sameProcess}</ui-segmented-control-item>
+              <ui-segmented-control-item value="process">{t.otherProcess}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.pcid}</ui-field-label>
+            <ui-segmented-control id="pcid-input" default-value="off">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="off">{t.pcidOff}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.pcidOn}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.whatHappens}</div>
+          <div class="checks" id="kind-checks"></div>
+        </div>
+        <div class="cx-result">
+          <span class="status" id="kind-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="kind" file="kernel/sched/core.c" code={code.kind} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/context-switching/main";
+</script>

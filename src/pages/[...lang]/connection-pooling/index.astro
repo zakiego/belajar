@@ -1,0 +1,145 @@
+---
+import "../../../lessons/connection-pooling/connection-pooling.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/connection-pooling/code";
+import { copy } from "../../../lessons/connection-pooling/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="connection-pooling" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-connect">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "monitor", label: t.app },
+          { id: "pool", icon: "cable", label: t.pool },
+          { id: "db", icon: "database", label: t.database },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="connect" file="connect.js" code={code.connect} />
+      <CodeBlock name="wire" file="wire.txt" code={code.wire} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="burst" title={t.burstTitle} muted={t.burstMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <div class="cp-head">
+            <ui-field-label>{t.poolSize}</ui-field-label>
+            <span class="cp-now" id="burst-size-now">3</span>
+          </div>
+          <ui-slider id="burst-size" default-value="3" min="1" max="10" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <p class="cp-hint">{t.rules}</p>
+        <div class="cp-zones">
+          <div class="panel auto">
+            <div class="panel-label">{t.queue}</div>
+            <div class="cp-chips" id="burst-queue"></div>
+          </div>
+          <div class="panel auto">
+            <div class="panel-label">{t.slots}</div>
+            <div class="cp-slots" id="burst-slots"></div>
+          </div>
+          <div class="panel auto">
+            <div class="panel-label">{t.finished}</div>
+            <div class="cp-chips" id="burst-done"></div>
+          </div>
+        </div>
+        <div class="compare" id="burst-out" style="margin-top:20px"></div>
+        <div class="cp-result">
+          <span class="status" id="burst-status" aria-live="polite"></span>
+          <ui-button id="burst-send"><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
+        </div>
+        <p class="note" id="burst-note"><Icon name="warning" /><span></span></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pool" file="pool.js" code={code.pool} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="exhaust" title={t.exhaustTitle} muted={t.exhaustMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="cp-sliders">
+          <ui-field class="field">
+            <div class="cp-head">
+              <ui-field-label>{t.servers}</ui-field-label>
+              <span class="cp-now" id="ex-servers-now">2</span>
+            </div>
+            <ui-slider id="ex-servers" default-value="2" min="1" max="8" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <div class="cp-head">
+              <ui-field-label>{t.perServer}</ui-field-label>
+              <span class="cp-now" id="ex-pool-now">10</span>
+            </div>
+            <ui-slider id="ex-pool" default-value="10" min="5" max="25" step="5">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.bouncer}</ui-field-label>
+          <ui-segmented-control id="ex-mode" default-value="direct">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="direct">{t.direct}</ui-segmented-control-item>
+            <ui-segmented-control-item value="bouncer">{t.pgbouncer}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.slotsTitle}</div>
+          <div class="cp-grid" id="ex-grid" aria-hidden="true"></div>
+        </div>
+        <div class="compare" id="ex-out" style="margin-top:20px"></div>
+        <pre class="cp-fatal" id="ex-fatal"></pre>
+        <div class="cp-result">
+          <span class="status" id="ex-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="memory-stick" />{copy[locale].exhaust.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pgconf" file="postgresql.conf" code={code.pgconf} />
+      <CodeBlock name="bouncer" file="pgbouncer.ini" code={code.bouncer} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/connection-pooling/main";
+</script>

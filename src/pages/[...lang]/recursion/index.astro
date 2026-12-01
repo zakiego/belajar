@@ -1,0 +1,124 @@
+---
+import "../../../lessons/recursion/recursion.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/recursion/code";
+import { copy } from "../../../lessons/recursion/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="recursion" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="flow-stack">
+      <div class="rc-stack-wrap">
+        <div class="panel-label">{t.stack} <span class="rc-depth" id="walk-depth"></span></div>
+        <div class="rc-stack" id="walk-stack"></div>
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="factorial" file="factorial.js" code={code.factorial} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="base" title={t.baseTitle} muted={t.baseMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="rc-controls">
+          <ui-field class="field rc-grow">
+            <ui-field-label>{t.startAt}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="base-input" type="text" inputmode="numeric" pattern="[0-9]{1,2}" placeholder="5" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.baseCase}</ui-field-label>
+            <ui-segmented-control id="base-kind" default-value="le">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="le">n &lt;= 0</ui-segmented-control-item>
+              <ui-segmented-control-item value="eq">n === 0</ui-segmented-control-item>
+              <ui-segmented-control-item value="none">{t.none}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.stepBy}</ui-field-label>
+            <ui-segmented-control id="base-step" default-value="1">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="1">n - 1</ui-segmented-control-item>
+              <ui-segmented-control-item value="2">n - 2</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.calls}</div>
+          <div class="rc-trail" id="base-trail"></div>
+        </div>
+        <div class="compare rc-wide">
+          <div><span class="lab">{t.framesDeep}</span><span class="val" id="base-depth"></span></div>
+        </div>
+        <div class="rc-result">
+          <span class="status" id="base-status" aria-live="polite"></span>
+          <ui-button id="base-run"><button type="button" class="btn btn-primary">{t.run}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="countdown" file="countdown.js" code={code.countdown} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="overflow" title={t.overflowTitle} muted={t.overflowMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field rc-n-field">
+          <div class="rc-n">
+            <ui-field-label>{t.n}</ui-field-label>
+            <span class="rc-n-now" id="of-n"></span>
+          </div>
+          <ui-slider id="of-slider" default-value="0" min="0" max="40" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="rc-scale" aria-hidden="true"><span>10</span><span>1K</span><span>100K</span></div>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.style}</ui-field-label>
+          <ui-segmented-control id="of-style" default-value="rec">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="rec">{t.recursive}</ui-segmented-control-item>
+            <ui-segmented-control-item value="loop">{t.loop}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="rc-meter" style="margin-top:24px" aria-hidden="true"><span class="rc-meter-fill" id="of-fill"></span></div>
+        <div class="compare rc-wide">
+          <div><span class="lab">{t.framesUsed}</span><span class="val" id="of-depth"></span></div>
+          <div><span class="lab">{t.yourLimit}</span><span class="val" id="of-limit"></span></div>
+          <div><span class="lab">{t.result}</span><span class="val" id="of-result"></span></div>
+        </div>
+        <div class="rc-result">
+          <span class="status" id="of-status" aria-live="polite"></span>
+          <ui-button id="of-run"><button type="button" class="btn btn-primary">{t.run}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="warning" />{t.overflowNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="sumTo" file="sum-to.js" code={code.sumTo} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/recursion/main";
+</script>

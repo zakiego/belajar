@@ -14,6 +14,826 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "ip-routing",
+    minutes: 9,
+    icon: "router",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How IP routing works",
+        summary: "Send a packet router to router, pick the longest matching prefix and watch the TTL run down",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja routing IP",
+        summary: "Kirim paket dari router ke router, pilih prefix terpanjang yang cocok, lalu lihat TTL-nya menyusut",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "udp",
+    minutes: 8,
+    icon: "zap",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How UDP works",
+        summary: "Send a datagram with no handshake, lose a few on the way and see why games and DNS still pick it",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja UDP",
+        summary: "Kirim datagram tanpa handshake, hilangkan beberapa di jalan, dan lihat kenapa game dan DNS tetap memilihnya",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "http-requests",
+    minutes: 9,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How HTTP requests work",
+        summary: "Build a request from method, path, headers and body, send it and read the status code that comes back",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja request HTTP",
+        summary: "Rakit request dari method, path, header, dan body, kirim, lalu baca status code yang kembali",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "quic",
+    minutes: 10,
+    icon: "globe-lock",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How QUIC and HTTP/3 work",
+        summary: "Open a connection in one round trip, lose a packet without stalling every stream and switch networks mid-download",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja QUIC dan HTTP/3",
+        summary: "Buka koneksi dalam satu round trip, hilangkan paket tanpa menahan semua stream, lalu pindah jaringan di tengah unduhan",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "nat",
+    minutes: 9,
+    icon: "router",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How NAT works",
+        summary: "Swap a private address for a public one, fill the translation table and see why a packet from outside gets dropped",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja NAT",
+        summary: "Tukar alamat privat dengan alamat publik, isi tabel translasinya, dan lihat kenapa paket dari luar dibuang",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "processes",
+    minutes: 9,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How processes and threads work",
+        summary: "Fork a shell, exec a program, and see why threads share memory while processes copy it",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja proses dan thread",
+        summary: "Fork sebuah shell, exec sebuah program, lalu lihat kenapa thread berbagi memori sementara proses menyalinnya",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "virtual-memory",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How virtual memory works",
+        summary: "Split an address into page and offset, walk a page table, and see malloc take RAM one page at a time",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja virtual memory",
+        summary: "Pecah alamat jadi page dan offset, telusuri page table, dan lihat malloc mengambil RAM per page",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "file-systems",
+    minutes: 10,
+    icon: "hard-drive",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How file systems work",
+        summary: "Save a file into blocks, walk a path through directory tables, then watch free space break files apart",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja file system",
+        summary: "Simpan file ke dalam blok, telusuri path lewat tabel direktori, lalu lihat ruang kosong memecah file",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "cpu-cache",
+    minutes: 9,
+    icon: "cpu",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How a CPU cache works",
+        summary: "Find a byte through L1, L2 and L3, grow the data past each cache, and walk a matrix the fast way",
+        topic: "Performance",
+      },
+      id: {
+        title: "Cara kerja cache CPU",
+        summary: "Cari byte lewat L1, L2 dan L3, perbesar data melewati tiap cache, lalu jelajahi matriks dengan cara yang cepat",
+        topic: "Performa",
+      },
+    },
+  },
+  {
+    slug: "context-switching",
+    minutes: 9,
+    icon: "repeat",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How context switching works",
+        summary: "Block a task on the disk, save and load its registers, then pick a time slice for one core",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja context switching",
+        summary: "Buat task menunggu disk, simpan dan muat register-nya, lalu pilih time slice untuk satu core",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "hash-tables",
+    minutes: 9,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How hash tables work", summary: "Hash a key into a bucket, chain the collisions, and watch the table double when it fills up", topic: "Algorithms" },
+      id: { title: "Cara kerja hash table", summary: "Hash key ke bucket, rangkai collision-nya, lalu lihat tabel membesar dua kali lipat saat penuh", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "binary-search",
+    minutes: 7,
+    icon: "search",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How binary search works", summary: "Halve a sorted array until one cell is left, then break it with unsorted data", topic: "Algorithms" },
+      id: { title: "Cara kerja binary search", summary: "Belah dua array yang urut sampai tersisa satu sel, lalu rusak dengan data yang tidak urut", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "big-o",
+    minutes: 8,
+    icon: "gauge",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How Big O notation works", summary: "Count the steps five loops take, then push n to a million and see which ones blow up", topic: "Algorithms" },
+      id: { title: "Cara kerja notasi Big O", summary: "Hitung langkah lima loop, lalu naikkan n sampai sejuta dan lihat mana yang meledak", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "recursion",
+    minutes: 8,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How recursion works", summary: "Push a frame per call, unwind from the base case, then overflow your browser's real stack", topic: "Algorithms" },
+      id: { title: "Cara kerja rekursi", summary: "Tumpuk satu frame per panggilan, urai dari base case, lalu bikin stack browser kamu overflow", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "graph-search",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How graph search works", summary: "Walk BFS with a queue and DFS with a stack, then race both through a maze you draw", topic: "Algorithms" },
+      id: { title: "Cara kerja pencarian graph", summary: "Jalankan BFS dengan queue dan DFS dengan stack, lalu adu keduanya di labirin yang kamu gambar", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "transactions",
+    minutes: 10,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database transactions work",
+        summary: "Move money in a transaction, crash it halfway, and catch two withdrawals losing an update",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja transaction database",
+        summary: "Pindahkan uang dalam transaction, buat crash di tengah jalan, lalu tangkap dua penarikan yang kehilangan update",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "sql-joins",
+    minutes: 8,
+    icon: "arrow-left-right",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How SQL joins work",
+        summary: "Match rows across two tables, then switch between INNER, LEFT, RIGHT and FULL joins",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja SQL join",
+        summary: "Cocokkan baris di dua tabel, lalu ganti antara INNER, LEFT, RIGHT, dan FULL join",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "replication",
+    minutes: 10,
+    icon: "copy",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database replication works",
+        summary: "Ship the WAL to a replica, read before it catches up, then crash the primary",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja replikasi database",
+        summary: "Kirim WAL ke replica, baca sebelum ia menyusul, lalu matikan primary-nya",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "sharding",
+    minutes: 10,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database sharding works",
+        summary: "Route rows to shards by key, find the hot shard, and see which queries hit them all",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja sharding database",
+        summary: "Arahkan row ke shard berdasarkan key, temukan hot shard, dan lihat query mana yang mengenai semuanya",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "connection-pooling",
+    minutes: 9,
+    icon: "cable",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How connection pooling works",
+        summary: "Count what a new connection costs, then flood a pool until requests start waiting",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja connection pooling",
+        summary: "Hitung harga sebuah koneksi baru, lalu banjiri pool sampai request mulai menunggu",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "message-queues",
+    minutes: 9,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How message queues work",
+        summary: "Hand work to a queue, crash a worker mid-job, and watch the message come back until it lands in a dead-letter queue",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja message queue",
+        summary: "Serahkan kerjaan ke queue, buat worker crash di tengah jalan, dan lihat pesannya kembali sampai masuk dead-letter queue",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "idempotency",
+    minutes: 8,
+    icon: "copy",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How idempotency works",
+        summary: "Send the same payment twice, race two copies, and watch a stored key keep it to one charge",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja idempotency",
+        summary: "Kirim pembayaran yang sama dua kali, adu dua salinannya, dan lihat key yang tersimpan menjaganya tetap satu tagihan",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "cache-aside",
+    minutes: 9,
+    icon: "database",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How cache-aside works",
+        summary: "Put Redis in front of a database, fill it on a miss, expire it with a TTL, and delete the key on every write",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja cache-aside",
+        summary: "Taruh Redis di depan database, isi saat miss, biarkan kedaluwarsa lewat TTL, dan hapus key-nya setiap write",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "consistent-hashing",
+    minutes: 10,
+    icon: "server",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How consistent hashing works",
+        summary: "Put servers and keys on a hash ring, add a server, and see only a few keys move where hash % N moves almost all",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja consistent hashing",
+        summary: "Taruh server dan key di hash ring, tambah satu server, dan lihat cuma sedikit key yang pindah sementara hash % N memindahkan hampir semuanya",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "circuit-breakers",
+    minutes: 9,
+    icon: "shield",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How circuit breakers work",
+        summary: "Trip a breaker on a failing service, fail fast while it's open, then let one trial call close it again",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja circuit breaker",
+        summary: "Buat breaker trip saat service gagal, tolak panggilan dengan cepat selama open, lalu biarkan satu panggilan uji menutupnya lagi",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "public-key-crypto",
+    minutes: 10,
+    icon: "key",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How public-key cryptography works",
+        summary: "Make an RSA key pair, encrypt with the public key, and see why only the private key opens it",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja kriptografi public key",
+        summary: "Buat key pair RSA, enkripsi dengan public key, dan lihat kenapa hanya private key yang bisa membukanya",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "digital-signatures",
+    minutes: 8,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How digital signatures work",
+        summary: "Sign a message with a private key, check it with the public key, and break it by changing one byte",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja tanda tangan digital",
+        summary: "Tanda tangani pesan dengan private key, periksa dengan public key, lalu rusak dengan mengubah satu byte",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "totp",
+    minutes: 8,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How authenticator codes work",
+        summary: "Turn a shared secret and the clock into a 6-digit code with HMAC-SHA1, then knock the clock off",
+        topic: "Auth",
+      },
+      id: {
+        title: "Cara kerja kode authenticator",
+        summary: "Ubah secret bersama dan jam jadi kode 6 digit dengan HMAC-SHA1, lalu kacaukan jamnya",
+        topic: "Autentikasi",
+      },
+    },
+  },
+  {
+    slug: "csp",
+    minutes: 9,
+    icon: "shield",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Content Security Policy works",
+        summary: "Send a CSP header, watch it block an injected script, and see why the nonce changes every time",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja Content Security Policy",
+        summary: "Kirim header CSP, lihat ia memblokir script yang disusupkan, dan kenapa nonce-nya berganti setiap kali",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "ssrf",
+    minutes: 9,
+    icon: "cloud",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How SSRF works",
+        summary: "Trick a link preview into fetching the cloud's keys, then try to sneak past four defenses",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja SSRF",
+        summary: "Kelabui preview link agar mengambil kunci cloud, lalu coba lolos dari empat pertahanan",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "browser-rendering",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How a browser renders a page",
+        summary: "Turn HTML and CSS into trees, boxes and pixels, then see what a reflow really costs",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara browser merender halaman",
+        summary: "Ubah HTML dan CSS jadi pohon, kotak, lalu piksel, dan lihat seberapa mahal sebuah reflow",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "service-workers",
+    minutes: 10,
+    icon: "cog",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How service workers work",
+        summary: "Put a worker between the page and the network, cache what matters, then keep working offline",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja service worker",
+        summary: "Taruh worker di antara halaman dan jaringan, cache yang penting, lalu tetap jalan saat offline",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "ssr",
+    minutes: 9,
+    icon: "server",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How server-side rendering works",
+        summary: "Compare CSR, SSR and static pages by what the browser gets and when the content shows up",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja server-side rendering",
+        summary: "Bandingkan CSR, SSR, dan halaman statis dari apa yang diterima browser dan kapan kontennya muncul",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "hydration",
+    minutes: 9,
+    icon: "mouse-pointer-click",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How hydration works",
+        summary: "Paint server HTML, load the JavaScript, then attach handlers to a button that only looked ready",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja hydration",
+        summary: "Tampilkan HTML dari server, muat JavaScript, lalu pasang handler ke tombol yang tadinya cuma terlihat siap",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "lazy-loading",
+    minutes: 9,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How lazy loading works",
+        summary: "Load images as they near the screen, split code with import(), and count the bytes you save",
+        topic: "Performance",
+      },
+      id: {
+        title: "Cara kerja lazy loading",
+        summary: "Muat gambar saat mendekati layar, pecah kode dengan import(), lalu hitung byte yang dihemat",
+        topic: "Performa",
+      },
+    },
+  },
+  {
+    slug: "promises",
+    minutes: 9,
+    icon: "clock",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How promises work",
+        summary: "Follow a promise from pending to settled, chain then and catch, and race several with all and any",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja promise",
+        summary: "Ikuti promise dari pending sampai selesai, rangkai then dan catch, lalu adu beberapa dengan all dan any",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "closures",
+    minutes: 8,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How closures work",
+        summary: "Return a function that keeps its scope alive, then see why var in a loop prints the same number",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja closure",
+        summary: "Kembalikan fungsi yang menjaga scope-nya tetap hidup, lalu lihat kenapa var di loop mencetak angka yang sama",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "garbage-collection",
+    minutes: 9,
+    icon: "rotate-ccw",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How garbage collection works",
+        summary: "Mark what the roots can reach, sweep the rest, and leak memory through a forgotten listener",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja garbage collection",
+        summary: "Tandai yang terjangkau dari root, sapu sisanya, lalu bikin memory leak lewat listener yang lupa dilepas",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "debounce",
+    minutes: 8,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How debounce and throttle work",
+        summary: "Hold back a burst of keystrokes and scroll events, then count the calls you save",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja debounce dan throttle",
+        summary: "Tahan rentetan ketikan dan event scroll, lalu hitung panggilan yang berhasil dihemat",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "web-workers",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Web Workers work",
+        summary: "Move heavy work off the main thread, pass messages, and keep the page smooth",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja Web Worker",
+        summary: "Pindahkan kerja berat dari main thread, kirim pesan, dan jaga halaman tetap mulus",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "git",
+    minutes: 10,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Git works",
+        summary: "Hash files into blobs, snapshot them as trees and commits, and move a branch pointer",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja Git",
+        summary: "Hash file jadi blob, simpan snapshot sebagai tree dan commit, lalu geser pointer branch",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "containers",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How containers work",
+        summary: "Stack an image from layers, then run it as a process the kernel fences off with namespaces and cgroups",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja container",
+        summary: "Susun image dari layer, lalu jalankan sebagai proses yang dipagari kernel dengan namespace dan cgroup",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "ci-cd",
+    minutes: 8,
+    icon: "repeat",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How CI/CD works",
+        summary: "Push a commit, run install, test and build on a runner, and let a failing test stop the deploy",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja CI/CD",
+        summary: "Push sebuah commit, jalankan install, test, dan build di runner, lalu biarkan test yang gagal menghentikan deploy",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "semver",
+    minutes: 7,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How semantic versioning works",
+        summary: "Read MAJOR.MINOR.PATCH, then see which versions a ^ or ~ range lets in",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja semantic versioning",
+        summary: "Baca MAJOR.MINOR.PATCH, lalu lihat versi mana yang diterima range ^ atau ~",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "feature-flags",
+    minutes: 8,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How feature flags work",
+        summary: "Ship code switched off, roll it out to a share of users by hash, and turn it off without a deploy",
+        topic: "DevOps",
+      },
+      id: {
+        title: "Cara kerja feature flag",
+        summary: "Kirim kode dalam keadaan mati, rollout ke sebagian user lewat hash, dan matikan tanpa deploy",
+        topic: "DevOps",
+      },
+    },
+  },
+  {
+    slug: "tokenizers",
+    minutes: 9,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How tokenizers work", summary: "Train byte-pair merges on a tiny corpus, then see why some text costs more tokens", topic: "AI" },
+      id: { title: "Cara kerja tokenizer", summary: "Latih merge byte-pair di korpus mungil, lalu lihat kenapa sebagian teks butuh lebih banyak token", topic: "AI" },
+    },
+  },
+  {
+    slug: "llm-sampling",
+    minutes: 9,
+    icon: "dice",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How LLM sampling works", summary: "Turn next-token scores into probabilities, reshape them with temperature, top-k and top-p, then draw one", topic: "AI" },
+      id: { title: "Cara kerja sampling LLM", summary: "Ubah skor token berikutnya jadi probabilitas, bentuk dengan temperature, top-k dan top-p, lalu undi satu", topic: "AI" },
+    },
+  },
+  {
+    slug: "floating-point",
+    minutes: 10,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How floating point works", summary: "Read the sign, exponent and mantissa bits of a real double, then see why 0.1 + 0.2 isn't 0.3", topic: "Data" },
+      id: { title: "Cara kerja floating point", summary: "Baca bit sign, exponent dan mantissa dari double sungguhan, lalu lihat kenapa 0.1 + 0.2 bukan 0.3", topic: "Data" },
+    },
+  },
+  {
+    slug: "utf-8",
+    minutes: 9,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How UTF-8 works", summary: "Turn code points into 1 to 4 bytes, then see why a string's length depends on who counts", topic: "Data" },
+      id: { title: "Cara kerja UTF-8", summary: "Ubah code point jadi 1 sampai 4 byte, lalu lihat kenapa panjang string tergantung siapa yang menghitung", topic: "Data" },
+    },
+  },
+  {
+    slug: "base64",
+    minutes: 8,
+    icon: "code",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How base64 works", summary: "Turn every 3 bytes into 4 characters, pad the rest, and keep tokens safe in a URL", topic: "Data" },
+      id: { title: "Cara kerja base64", summary: "Ubah tiap 3 byte jadi 4 karakter, beri padding sisanya, dan jaga token tetap aman di URL", topic: "Data" },
+    },
+  },
+  {
     slug: "embedded",
     minutes: 10,
     icon: "cpu",

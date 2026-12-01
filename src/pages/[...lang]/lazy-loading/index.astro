@@ -1,0 +1,149 @@
+---
+import "../../../lessons/lazy-loading/lazy-loading.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/lazy-loading/code";
+import { copy } from "../../../lessons/lazy-loading/copy";
+import { FEATURES, MARGIN, PHOTOS, PHOTO_KB, SANDBOX_KB, TILE, VIEW, tileTop } from "../../../lessons/lazy-loading/lazy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const f = copy[locale].flow;
+const s = copy[locale].split;
+const code = samples(copy[locale].code);
+const OFFSET = 20;
+---
+
+<Lesson locale={locale} slug="lazy-loading" description={t.description}>
+  <Demo id="article" title={t.flowTitle} first>
+    <StepStage id="flow-lazy">
+      <div class="ll-doc" id="ll-doc" aria-hidden="true" style={`--offset:${OFFSET}px;--view:${VIEW}px;--margin:${MARGIN}px;--tile:${TILE}px`}>
+        <div class="ll-col" id="ll-col">
+          {
+            Array.from({ length: PHOTOS }, (_, i) => (
+              <div class="ll-tile" data-i={i} style={`top:${tileTop(i)}px`}>
+                <span>{f.photo(i + 1)}</span>
+                <span class="ll-kb">{PHOTO_KB} KB</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="ll-view"><span>{t.viewport}</span></div>
+        <div class="ll-zone"><span>{t.zone}</span></div>
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="html" file="article.html" code={code.html} />
+      <CodeBlock name="browser" file="browser.js" code={code.browser} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="observer" title={t.observerTitle} muted={t.observerMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.loading}</ui-field-label>
+          <ui-segmented-control id="io-mode" default-value="lazy">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="eager">{t.eager}</ui-segmented-control-item>
+            <ui-segmented-control-item value="lazy">{t.lazy}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="ll-slider">
+          <div class="ll-slider-head"><ui-field-label>{t.margin}</ui-field-label><span class="ll-now" id="io-margin-now">0px</span></div>
+          <ui-slider id="io-margin" default-value="0" min="0" max="300" step="50">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel-label" style="margin-top:16px">{t.scrollHint}</div>
+        <div class="ll-scroller" id="io-scroller" tabindex="0">
+          {
+            SANDBOX_KB.map((kb, i) => (
+              <figure class="ll-card" data-i={i} data-kb={kb}>
+                <div class="ll-img" />
+                <figcaption>photo-{i + 1}.jpg · {kb} KB</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare ll-figures" style="margin-top:0">
+            <div><span class="lab">{t.loaded}</span><span class="val" id="io-count"></span></div>
+            <div><span class="lab">{t.downloaded}</span><span class="val" id="io-kb"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.log}</div>
+          <ol class="ll-log" id="io-log"></ol>
+        </div>
+        <div class="ll-result">
+          <span class="status" id="io-status" aria-live="polite"></span>
+          <ui-button id="io-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="observer" file="lazy-images.js" code={code.observer} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="split" title={t.splitTitle} muted={t.splitMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ll-features">
+          {
+            FEATURES.map((ft) => (
+              <div class="ll-feature">
+                <ui-field class="ll-feature-switch">
+                  <ui-field-label>
+                    <b>{s.features[ft]}</b> {t.useImport}
+                  </ui-field-label>
+                  <ui-switch data-feature={ft}>
+                    <ui-switch-thumb />
+                  </ui-switch>
+                </ui-field>
+              </div>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.chunks}</div>
+          <div class="ll-chunks" id="cs-chunks"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare ll-figures" style="margin-top:0">
+            <div><span class="lab">{t.initial}</span><span class="val" id="cs-initial"></span></div>
+            <div><span class="lab">{t.clicked}</span><span class="val" id="cs-clicked"></span></div>
+            <div><span class="lab">{t.never}</span><span class="val" id="cs-never"></span></div>
+          </div>
+        </div>
+        <div class="ll-opens">
+          {
+            FEATURES.map((ft) => (
+              <ui-button data-open={ft}>
+                <button type="button" class="btn btn-secondary">{s.open[ft]}</button>
+              </ui-button>
+            ))
+          }
+        </div>
+        <ol class="ll-log" id="cs-log" style="margin-top:14px"></ol>
+        <div class="ll-result">
+          <span class="status" id="cs-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="imports" file="app.js" code={code.imports} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/lazy-loading/main";
+</script>

@@ -1,0 +1,101 @@
+---
+import "../../../lessons/nat/nat.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/nat/code";
+import { copy } from "../../../lessons/nat/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="nat" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="flow-nat">
+      <FlowNodes
+        nodes={[
+          { id: "laptop", icon: "monitor", label: t.laptop },
+          { id: "router", icon: "router", label: t.router },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="router" file="router.js" code={code.router} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="table" title={t.tableTitle} muted={t.tableMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="panel-label">{t.openFrom}</div>
+        <div class="nat-actions">
+          <ui-button id="open-laptop"><button type="button" class="btn btn-secondary">{t.laptopOpens}</button></ui-button>
+          <ui-button id="open-phone"><button type="button" class="btn btn-secondary">{t.phoneOpens}</button></ui-button>
+          <ui-button id="open-clear" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">{t.clear}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.natTable}</div>
+          <div class="nat-table" id="nat-table"></div>
+        </div>
+        <div class="nat-knock">
+          <ui-field class="field">
+            <ui-field-label>{t.knock}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="knock-port" placeholder={t.knockPlaceholder} maxlength="5" inputmode="numeric" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.sentFrom}</ui-field-label>
+            <ui-segmented-control id="knock-from" default-value="server">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="server">{t.theServer}</ui-segmented-control-item>
+              <ui-segmented-control-item value="stranger">{t.stranger}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <label class="nat-switch">
+          <ui-switch id="knock-forward"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          <span>{t.forward}</span>
+        </label>
+        <div class="nat-result">
+          <span class="status" id="knock-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="filter" file="router.js" code={code.filter} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="ranges" title={t.rangesTitle} muted={t.rangesMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.address}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="range-input" placeholder={t.addressPlaceholder} maxlength="15" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.ranges}</div>
+          <div class="nat-ranges" id="range-list"></div>
+        </div>
+        <div class="nat-result">
+          <span class="status" id="range-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ranges" file="ranges.js" code={code.ranges} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/nat/main";
+</script>

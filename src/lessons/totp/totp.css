@@ -1,0 +1,68 @@
+/* TOTP lesson. Classes are prefixed totp- so they never clash with other lessons. */
+
+.totp-dim, .compare .val.totp-dim { color: var(--muted); }
+.totp-ok, .compare .val.totp-ok { color: var(--green); }
+.totp-bad { color: var(--red); }
+.compare .val.totp-used { color: var(--amber); }
+.compare .val small { font-size: 11px; color: var(--muted); }
+.totp-hl, .compare .val.totp-hl { color: var(--amber); }
+.totp-warn { color: var(--amber); }
+.totp-wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 12.5px/1.6 var(--mono); color: var(--text-2); }
+.totp-wire .hl { color: var(--amber); }
+
+/* The 20 HMAC bytes */
+.totp-bytes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.totp-bytes span {
+  display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; border-radius: 6px;
+  font: 400 12.5px/1 var(--mono); color: var(--text-2);
+  background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.totp-bytes small { font-size: 9.5px; color: var(--muted); }
+.totp-bytes .last { color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.totp-bytes .pick { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.totp-steps { margin-top: 14px; display: grid; gap: 6px; }
+.totp-steps p { margin: 0; display: flex; gap: 8px; align-items: baseline; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.totp-steps p > span { flex: none; font-size: 9px; }
+.totp-last { color: var(--amber); }
+.totp-pick { color: var(--green); }
+.totp-dot { color: var(--text); }
+.totp-big { margin-top: 14px; font: 510 36px/1 var(--mono); letter-spacing: 0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Your own authenticator */
+.totp-secret-row { display: flex; align-items: flex-end; gap: 8px; }
+.totp-secret-row > .field { flex: 1; min-width: 0; }
+.totp-secret-row > ui-button { flex: none; padding-bottom: 2px; }
+.totp-skew { display: block; margin-top: 20px; }
+.totp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.totp-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.totp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }
+.totp-code { font: 510 34px/1 var(--mono); letter-spacing: 0.04em; color: var(--text); font-variant-numeric: tabular-nums; transition: color 300ms var(--ease-out), background-color 600ms var(--ease-out); border-radius: 6px; }
+.totp-code.off { color: var(--line-3); }
+.totp-code.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+.totp-bar { margin-top: 12px; height: 4px; border-radius: 9999px; background: var(--fill); overflow: hidden; }
+.totp-bar > div { height: 100%; background: var(--text-2); transform-origin: left center; transform: scaleX(0); transition: transform 1000ms linear; }
+.totp-meta { margin-top: 10px; font: 400 11.5px/1.6 var(--mono); color: var(--muted); }
+.totp-window { display: grid; gap: 6px; border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+.totp-window.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+.totp-window > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.totp-window .lab { font: 500 11px/1.6 var(--mono); color: var(--muted); }
+.totp-window .val { font: 400 15px/1.5 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.totp-window .val.totp-ok { color: var(--green); }
+.totp-window .val.totp-used { color: var(--amber); }
+.totp-window .val.totp-dim { color: var(--muted); }
+.totp-clock { margin: 4px 0 0; font: 400 11.5px/1.6 var(--mono); }
+.totp-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.totp-result .status { min-width: 0; line-height: 1.4; }
+.totp-result .status:not(.ok):not(.bad) { color: var(--muted); }
+.totp-rfc { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.totp-rfc svg { width: 14px; height: 14px; color: var(--green); vertical-align: -2px; }
+
+@media (max-width: 640px) {
+  .totp-bytes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .totp-secret-row { flex-direction: column; align-items: stretch; }
+  .totp-secret-row > ui-button .btn { width: 100%; }
+  .totp-cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .totp-result { flex-direction: column; align-items: stretch; }
+  .totp-big { font-size: 30px; }
+}

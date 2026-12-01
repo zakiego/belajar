@@ -1,0 +1,130 @@
+---
+import "../../../lessons/virtual-memory/virtual-memory.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/virtual-memory/code";
+import { copy } from "../../../lessons/virtual-memory/copy";
+import { BUF_MB } from "../../../lessons/virtual-memory/vm";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="virtual-memory" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="flow-walk">
+      <FlowNodes
+        nodes={[
+          { id: "cpu", icon: "cpu", label: "CPU" },
+          { id: "tlb", icon: "zap", label: t.tlb },
+          { id: "table", icon: "list-checks", label: t.pageTable },
+          { id: "ram", icon: "memory-stick", label: t.ram },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="translate" file="mmu.c" code={code.translate} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="same" title={t.sameTitle} muted={t.sameMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.address}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="vm-addr" type="text" placeholder="0x403A7C" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <p class="vm-hint">{t.tryHint}</p>
+        <div class="vm-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.process}</ui-field-label>
+            <ui-segmented-control id="vm-proc" default-value="a">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="a">A</ui-segmented-control-item>
+              <ui-segmented-control-item value="b">B</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.access}</ui-field-label>
+            <ui-segmented-control id="vm-rw" default-value="read">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="read">{t.read}</ui-segmented-control-item>
+              <ui-segmented-control-item value="write">{t.write}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.split}</div>
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.page}</span><span class="val" id="vm-vpn"></span></div>
+            <div><span class="lab">offset</span><span class="val" id="vm-off"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label" id="vm-table-name"></div>
+          <div class="vm-table" id="vm-rows"></div>
+        </div>
+        <div class="vm-result">
+          <span class="status" id="vm-status" aria-live="polite"></span>
+        </div>
+        <p class="vm-why" id="vm-why"></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="mmu" file="mmu.c" code={code.mmu} />
+      <CodeBlock name="fault" file="mm/fault.c" code={code.fault} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="lazy" title={t.lazyTitle} muted={t.lazyMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="vm-slider-field">
+          <div class="vm-readout">
+            <ui-field-label>{t.wrote}</ui-field-label>
+            <span class="vm-now" id="vm-mb">0 <small>{t.of(BUF_MB)}</small></span>
+          </div>
+          <ui-slider id="vm-slider" default-value="0" min="0" max={String(BUF_MB)} step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.buffer}</div>
+          <div class="vm-blocks" id="vm-blocks" aria-hidden="true">
+            {Array.from({ length: BUF_MB }, () => <i></i>)}
+          </div>
+        </div>
+        <div class="compare vm-tally">
+          <div><span class="lab">{t.virtual}</span><span class="val" id="vm-vsz"></span></div>
+          <div><span class="lab">{t.resident}</span><span class="val" id="vm-rss"></span></div>
+          <div><span class="lab">{t.faults}</span><span class="val" id="vm-faults"></span></div>
+        </div>
+        <div class="vm-result">
+          <span class="status" id="vm-lazy-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.lazyNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lazy" file="buffer.c" code={code.lazy} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/virtual-memory/main";
+</script>

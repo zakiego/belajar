@@ -1,0 +1,113 @@
+---
+import "../../../lessons/sharding/sharding.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/sharding/code";
+import { copy } from "../../../lessons/sharding/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="sharding" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-route">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "monitor", label: t.app },
+          { id: "router", icon: "split", label: t.router },
+          { id: "shards", icon: "layers", label: t.shards },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="router" file="router.js" code={code.router} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="split" title={t.splitTitle} muted={t.splitMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="sh-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.shardBy}</ui-field-label>
+            <ui-segmented-control id="split-scheme" default-value="range">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="range">{t.range}</ui-segmented-control-item>
+              <ui-segmented-control-item value="hash">{t.hash}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field sh-grow">
+            <div class="sh-head">
+              <ui-field-label>{t.shardCount}</ui-field-label>
+              <span class="sh-now" id="split-n-now">3</span>
+            </div>
+            <ui-slider id="split-n" default-value="3" min="2" max="6" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.rowsPerShard}<span class="sh-count" id="split-total"></span></div>
+          <div class="sh-bars" id="split-bars"></div>
+        </div>
+        <div class="sh-result">
+          <span class="status" id="split-status" aria-live="polite"></span>
+          <div class="sh-buttons">
+            <ui-button id="split-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+            <ui-button id="split-insert"><button type="button" class="btn btn-primary">{t.insert}</button></ui-button>
+          </div>
+        </div>
+        <p class="sh-moved" id="split-moved"></p>
+        <p class="note"><Icon name="warning" /><span id="split-note"></span></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="split" file="shard.js" code={code.split} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="queries" title={t.queryTitle} muted={t.queryMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.query}</ui-field-label>
+          <ui-segmented-control id="q-input" default-value="key">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="key">{t.qKey}</ui-segmented-control-item>
+            <ui-segmented-control-item value="name">{t.qName}</ui-segmented-control-item>
+            <ui-segmented-control-item value="top">{t.qTop}</ui-segmented-control-item>
+            <ui-segmented-control-item value="join">{t.qJoin}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="sh-four" id="q-shards" style="margin-top:24px"></div>
+        <div class="compare" id="q-out" style="margin-top:20px"></div>
+        <div class="sh-result">
+          <span class="status" id="q-status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="q-note"><Icon name="timer" /><span></span></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="queries" file="queries.sql" code={code.queries} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/sharding/main";
+</script>

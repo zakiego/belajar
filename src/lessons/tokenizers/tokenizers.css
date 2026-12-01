@@ -1,0 +1,74 @@
+/* Shared by the tokenizer demos */
+.bpe-track { position: relative; height: 6px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.bpe-track i {
+  position: absolute; inset: 0; border-radius: 9999px; background: var(--text-2);
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 500ms var(--ease-out);
+}
+.bpe-track i.tok { background: var(--amber); }
+.bpe-num { font: 400 12px/1 var(--mono); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.bpe-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.bpe-result .status { min-width: 0; line-height: 1.4; }
+.status.bpe-warn { color: var(--amber); }
+
+/* Token chips: alternating tints so neighbors stay apart */
+.bpe-chips { margin: 0; min-height: 30px; display: flex; flex-wrap: wrap; gap: 4px; }
+.bpe-chip { display: inline-block; padding: 3px 5px; border-radius: 5px; font: 400 13px/1.4 var(--mono); color: var(--text); white-space: pre; }
+.bpe-chip.c0 { background: color-mix(in srgb, var(--amber) 20%, transparent); }
+.bpe-chip.c1 { background: color-mix(in srgb, var(--green) 22%, transparent); }
+.bpe-chip.c2 { background: color-mix(in srgb, var(--red) 20%, transparent); }
+.bpe-chip.c3 { background: color-mix(in srgb, var(--text-2) 16%, transparent); }
+.bpe-chip.hex { font-size: 11px; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--red); }
+.bpe-chip .sp { color: var(--muted); }
+.bpe-empty { color: var(--muted); font-size: 14px; align-self: center; }
+.bpe-ids { margin: 0; font: 400 12px/1.7 var(--mono); color: var(--text-2); word-break: break-word; }
+
+/* 01 Train */
+.bpe-corpus { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 15px/1.6 var(--mono); color: var(--text); }
+.bpe-corpus small { color: var(--muted); font-size: 12px; }
+.bpe-words { display: grid; gap: 8px; }
+.bpe-word { display: flex; align-items: center; gap: 12px; }
+.bpe-parts { display: flex; gap: 3px; min-width: 150px; }
+.bpe-part {
+  min-width: 24px; height: 30px; padding: 0 7px; display: grid; place-items: center;
+  border-radius: 6px; background: rgba(255,255,255,0.03); box-shadow: inset 0 0 0 1px var(--line-2);
+  font: 500 14px/1 var(--mono); color: var(--text-2);
+}
+.bpe-part.new { background: color-mix(in srgb, var(--amber) 16%, transparent); box-shadow: inset 0 0 0 1px var(--amber); color: var(--amber); }
+.bpe-times { font: 400 12px/1 var(--mono); color: var(--muted); }
+.bpe-vocab { margin-top: 20px; }
+.bpe-vocab p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.bpe-vocab p .new { color: var(--amber); }
+.bpe-pairs { margin-top: 22px; }
+.bpe-pair { display: grid; grid-template-columns: 76px minmax(0, 1fr) 28px; gap: 12px; align-items: center; margin-top: 6px; }
+.bpe-pair-name { font: 400 13px/1.4 var(--mono); color: var(--text-2); white-space: pre; }
+.bpe-pair.top .bpe-pair-name, .bpe-pair.top .bpe-num { color: var(--amber); }
+.bpe-pair.top .bpe-track i { background: var(--amber); }
+.bpe-tie { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.bpe-trail { display: grid; gap: 8px; }
+
+/* 02 Play */
+.bpe-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.bpe-picks-label { font: 510 13px/1 var(--sans); color: var(--muted); margin-right: 2px; }
+.bpe-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.bpe-stats div { display: grid; gap: 6px; }
+.bpe-stats b { font: 510 24px/1 var(--sans); color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; border-radius: 4px; transition: background-color 600ms var(--ease-out); justify-self: start; padding: 0 2px; margin-left: -2px; }
+.bpe-stats b.flash { background: rgba(255,255,255,0.14); transition: none; }
+.bpe-stats span { font: 500 11px/1.3 var(--mono); color: var(--muted); }
+
+/* 03 Vocab */
+#vocab [data-slot="segmented-control-item"] { white-space: nowrap; }
+.bpe-dial-field { display: block; margin-top: 20px; }
+.bpe-dial { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.bpe-dial-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
+.bpe-dial-now small { font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+.bpe-bars { display: grid; gap: 10px; margin-top: 18px; }
+.bpe-bars > div { display: grid; grid-template-columns: 88px minmax(0, 1fr) 40px; gap: 12px; align-items: center; }
+.bpe-bars .lab { font: 500 11px/1.4 var(--mono); color: var(--muted); }
+
+@media (max-width: 640px) {
+  .bpe-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #vocab [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #vocab [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  .bpe-parts { min-width: 120px; }
+}

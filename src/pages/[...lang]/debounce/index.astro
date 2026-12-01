@@ -1,0 +1,141 @@
+---
+import "../../../lessons/debounce/debounce.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/debounce/code";
+import { copy } from "../../../lessons/debounce/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const posts = Array.from({ length: 40 }, (_, i) => i + 1);
+const lanes = [
+  { id: "raw", label: t.inputLane },
+  { id: "deb", label: "debounce" },
+  { id: "thr", label: "throttle" },
+];
+---
+
+<Lesson locale={locale} slug="debounce" description={t.description}>
+  <Demo id="keys" title={t.flowTitle} first>
+    <StepStage id="flow-keys">
+      <div class="db-tl" id="db-tl" aria-hidden="true"></div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="db-search" file="search.js" code={code.search} />
+      <CodeBlock name="db-debounce" file="debounce.js" code={code.debounce} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="live" title={t.liveTitle} muted={t.liveMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.searchLabel}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="db-input" placeholder={t.searchPlaceholder} maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <ui-field class="db-wait-field">
+          <div class="db-wait-head">
+            <ui-field-label>{t.wait}</ui-field-label>
+            <span class="db-wait-now" id="db-wait-now">300 ms</span>
+          </div>
+          <ui-slider id="db-wait" default-value="300" min="100" max="1000" step="50">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.lastSeconds}</div>
+          <div class="db-live">
+            {
+              lanes.map((l) => (
+                <div class="db-live-row">
+                  <span class="db-lab">
+                    {l.label} <b id={`db-n-${l.id}`}>0</b>
+                  </span>
+                  <div class="db-live-lane" id={`db-lane-${l.id}`} aria-hidden="true">
+                    <div class="db-strip"></div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+          <div class="compare db-sent">
+            <div><span class="lab">{t.debounceSent}</span><span class="val" id="db-got-deb"></span></div>
+            <div><span class="lab">{t.throttleSent}</span><span class="val" id="db-got-thr"></span></div>
+          </div>
+        </div>
+        <div class="db-result">
+          <span class="status" id="db-live-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="clock" />{t.waitNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="db-throttle" file="throttle.js" code={code.throttle} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="scroll" title={t.scrollTitle} muted={t.scrollMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.throttleStyle}</ui-field-label>
+          <ui-segmented-control id="db-mode" default-value="both">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="both">{t.both}</ui-segmented-control-item>
+            <ui-segmented-control-item value="lead">{t.leadOnly}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ol class="db-feed" id="db-feed" tabindex="0" aria-label={t.feedLabel}>
+          {
+            posts.map((n) => (
+              <li>
+                <span>#{n}</span>
+                {t.post(n)}
+              </li>
+            ))
+          }
+        </ol>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="db-progress" aria-hidden="true">
+            <span class="db-lab">{t.everyEvent}</span>
+            <div class="db-meter"><i id="db-bar-raw"></i></div>
+            <span class="db-lab">{t.throttled}</span>
+            <div class="db-meter"><i id="db-bar-thr"></i></div>
+          </div>
+          <div class="compare db-sent">
+            <div><span class="lab">{t.scrollEvents}</span><span class="val" id="db-sc-raw">0</span></div>
+            <div><span class="lab">{t.throttled}</span><span class="val" id="db-sc-thr">0</span></div>
+            <div><span class="lab">{t.scrollEnded}</span><span class="val" id="db-sc-end">0</span></div>
+            <div><span class="lab">{t.handlerSaw}</span><span class="val" id="db-sc-seen"></span></div>
+          </div>
+        </div>
+        <div class="db-result">
+          <span class="status" id="db-sc-status" aria-live="polite"></span>
+          <ui-button id="db-sc-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="warning" />{t.leadNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <div data-variant="both"><CodeBlock name="db-scroll-both" file="scroll.js" code={code.scrollBoth} /></div>
+      <div data-variant="lead" hidden><CodeBlock name="db-scroll-lead" file="scroll.js" code={code.scrollLead} /></div>
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/debounce/main";
+</script>

@@ -1,0 +1,125 @@
+---
+import "../../../lessons/containers/containers.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/containers/code";
+import { copy } from "../../../lessons/containers/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="containers" description={t.description}>
+  <Demo id="run" title={t.runTitle} first>
+    <StepStage id="flow-run">
+      <FlowNodes
+        nodes={[
+          { id: "image", icon: "layers", label: t.image },
+          { id: "runtime", icon: "cog", label: t.runtime },
+          { id: "kernel", icon: "cpu", label: t.kernel },
+          { id: "container", icon: "app-window", label: t.container },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="run" file="docker-run.sh" code={code.run} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="build" title={t.buildTitle} muted={t.buildMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ct-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.youChanged}</ui-field-label>
+            <ui-segmented-control id="ct-change" default-value="none">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="none">{t.nothing}</ui-segmented-control-item>
+              <ui-segmented-control-item value="code">server.js</ui-segmented-control-item>
+              <ui-segmented-control-item value="deps">package.json</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.order}</ui-field-label>
+            <ui-segmented-control id="ct-order" default-value="deps">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="deps">{t.depsFirst}</ui-segmented-control-item>
+              <ui-segmented-control-item value="copy">{t.copyFirst}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.buildSteps}</div>
+          <div class="ct-steps" id="ct-steps"></div>
+        </div>
+        <div class="ct-result">
+          <span class="status" id="ct-status" aria-live="polite"></span>
+          <span class="ct-total" id="ct-total"></span>
+        </div>
+        <p class="note"><Icon name="archive" />{t.buildNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="dockerfile" file="Dockerfile" code={code.dockerfile} />
+      <CodeBlock name="cache" file="build-cache.js" code={code.cache} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="memory" title={t.memTitle} muted={t.memMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="ct-limit-field">
+          <div class="ct-limit-head">
+            <ui-field-label>{t.memMax}</ui-field-label>
+            <span class="ct-limit-now" id="ct-limit-now">256 <small>MB</small></span>
+          </div>
+          <ui-slider id="ct-limit" default-value="256" min="64" max="512" step="64">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.usage} <b id="ct-used"></b></div>
+          <div class="ct-bar" id="ct-bar" aria-hidden="true">
+            <div class="ct-over"></div>
+            <div class="ct-fill"></div>
+            <div class="ct-mark"></div>
+          </div>
+        </div>
+        <div class="ct-result">
+          <span class="status" id="ct-mem-status" aria-live="polite"></span>
+          <div class="ct-buttons">
+            <ui-button id="ct-restart"><button type="button" class="btn btn-secondary">{t.restart}</button></ui-button>
+            <ui-button id="ct-alloc"><button type="button" class="btn btn-primary">{t.allocate}</button></ui-button>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.events}</div>
+          <ol class="ct-log" id="ct-log"></ol>
+        </div>
+        <p class="note"><Icon name="memory-stick" />{t.memNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="server" file="server.js" code={code.server} />
+      <CodeBlock name="kernel" file="memcg.js" code={code.kernel} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/containers/main";
+</script>

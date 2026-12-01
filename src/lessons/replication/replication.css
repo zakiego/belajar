@@ -1,0 +1,51 @@
+/* Primary vs replica table in the walk-through */
+.rp-table { display: grid; grid-template-columns: 72px repeat(2, minmax(0, 1fr)); gap: 8px 12px; align-items: baseline; }
+.rp-table .lab { font: 500 11px/1.6 var(--mono); color: var(--muted); }
+.rp-table .val { font: 400 13px/1.6 var(--mono); color: var(--text); word-break: break-all; }
+.rp-stale, .compare .val.rp-stale, .rp-table .val.rp-stale { color: var(--amber); }
+.rp-ok, .compare .val.rp-ok { color: var(--green); }
+.rp-muted, .compare .val.rp-muted, .rp-table .val.rp-muted { color: var(--muted); }
+.rp-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* Stale read sandbox */
+.rp-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.rp-grow { flex: 1 1 200px; min-width: 0; }
+.rp-controls ui-button { padding-bottom: 2px; }
+.rp-slider { display: block; margin-top: 20px; }
+.rp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+.rp-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+#lag [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+/* Timeline: 0 to 1000 ms after commit. Marks slide with transform, never left. */
+.rp-time { margin-top: 28px; padding-top: 22px; }
+.rp-track { position: relative; height: 6px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.rp-gap {
+  position: absolute; inset: 0; border-radius: 9999px; background: var(--amber); opacity: 0.3;
+  transform-origin: left center; transform: scaleX(var(--lag, 0.3));
+  transition: transform 300ms var(--ease-out);
+}
+.rp-mark {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+  transition: transform 300ms var(--ease-out);
+}
+.rp-mark.commit { transform: translateX(0); }
+.rp-mark.applied { transform: translateX(calc(var(--applied, 30) * 1%)); }
+.rp-mark.read { transform: translateX(calc(var(--read, 10) * 1%)); }
+.rp-mark i { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; border-radius: 9999px; transform: translate(-50%, -50%); background: var(--text-2); box-shadow: 0 0 0 3px var(--l1); }
+.rp-mark.applied i { background: var(--amber); }
+.rp-mark.read i { background: var(--green); }
+.rp-time.waited .rp-mark.read i { background: var(--text); }
+.rp-mark b { position: absolute; left: 0; transform: translateX(-50%); font: 500 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.rp-mark.applied b { bottom: 14px; color: var(--amber); }
+.rp-mark.read b { top: 14px; color: var(--green); }
+.rp-scale { display: flex; justify-content: space-between; margin-top: 28px; font: 500 11px/1 var(--mono); color: var(--muted); }
+#lag-out .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#lag-out.flash .val { background: rgba(255, 255, 255, 0.12); transition: none; }
+.rp-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.rp-result .status { min-width: 0; line-height: 1.4; }
+
+@media (max-width: 640px) {
+  .rp-table { grid-template-columns: 56px repeat(2, minmax(0, 1fr)); }
+  #lag [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #lag [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

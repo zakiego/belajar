@@ -1,0 +1,73 @@
+/* The graph */
+.gs-graph { display: block; width: 100%; height: auto; overflow: visible; }
+.gs-edge line { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.gs-edge .base { stroke: var(--line-2); }
+.gs-edge .tree {
+  stroke: var(--text-2); stroke-width: 2;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms var(--ease-in-out);
+}
+.gs-edge[data-on] .tree { stroke-dashoffset: 0; }
+.gs-node circle { fill: var(--l1); stroke: var(--line-3); stroke-width: 1.5; transition: fill 300ms var(--ease-out), stroke 300ms var(--ease-out); }
+.gs-node text { font: 500 13px var(--mono); fill: var(--muted); text-anchor: middle; transition: fill 300ms var(--ease-out); }
+.gs-node .gs-order { font-size: 10.5px; fill: var(--muted); }
+.gs-node[data-frontier] circle { stroke: var(--amber); stroke-dasharray: 3 3; }
+.gs-node[data-frontier] text:first-of-type { fill: var(--amber); }
+.gs-node[data-visited] circle { fill: #1c1d21; stroke: var(--text-2); }
+.gs-node[data-visited] text:first-of-type { fill: var(--text); }
+.gs-node[data-current] circle { fill: rgba(240, 191, 0, 0.16); stroke: var(--amber); stroke-dasharray: none; }
+.gs-node[data-current] text:first-of-type { fill: var(--amber); }
+#flow-graph .gs-graph ~ .panel { margin-top: 28px; }
+
+/* Frontier and tables */
+.gs-muted { color: var(--muted); font-weight: 400; }
+.gs-frontier { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
+.gs-chip {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  font: 500 13px/1 var(--mono); color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.gs-chip.new { color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); animation: rise 500ms var(--ease-out) both; }
+.gs-end { font: 400 11px/1 var(--mono); color: var(--muted); }
+.gs-end:empty { display: none; }
+.gs-table { display: grid; grid-template-columns: 96px repeat(8, minmax(0, 1fr)); gap: 8px 6px; align-items: baseline; font: 400 13px/1.5 var(--mono); color: var(--text); text-align: center; font-variant-numeric: tabular-nums; }
+.gs-table .lab { font: 500 11px/1.5 var(--mono); color: var(--muted); text-align: left; }
+.gs-table .gs-th { color: var(--text-2); font-weight: 500; }
+.gs-table .bad { color: var(--red); }
+
+/* Grid */
+.gs-hint { color: var(--muted); font-weight: 400; }
+.gs-grid { display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); gap: 3px; }
+.gs-cell {
+  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 5px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--text); cursor: pointer;
+  transition: background-color 200ms var(--ease-out);
+}
+button.gs-cell:hover { background: rgba(255, 255, 255, 0.09); }
+button.gs-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gs-cell[aria-pressed="true"] { background: var(--text-2); box-shadow: none; }
+.gs-cell svg { width: 60%; height: 60%; }
+.gs-cell[data-start], .gs-cell[data-goal] { cursor: default; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--line-3); }
+.gs-cell[data-goal] { color: var(--green); }
+/* Visited and path cells fade in through an overlay, staggered by --d */
+.gs-cell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
+.gs-cell[data-seen]::after { background: rgba(240, 191, 0, 0.22); animation: gs-in 300ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+.gs-cell[data-path]::after { background: rgba(76, 183, 130, 0.65); animation: gs-in 300ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+@keyframes gs-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+.compare.gs-wide { margin-top: 20px; }
+.gs-wide > div { grid-template-columns: 130px minmax(0, 1fr); }
+.compare .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.compare .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+.gs-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.gs-result .status { min-width: 0; flex: 1 1 220px; line-height: 1.4; }
+.gs-buttons { display: flex; gap: 8px; }
+
+@media (max-width: 640px) {
+  .gs-grid { gap: 2px; }
+  .gs-cell { border-radius: 3px; }
+  .gs-table { grid-template-columns: 72px repeat(8, minmax(0, 1fr)); gap: 6px 2px; font-size: 12px; }
+  .gs-chip { width: 26px; height: 26px; }
+}

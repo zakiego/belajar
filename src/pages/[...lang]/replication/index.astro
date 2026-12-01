@@ -1,0 +1,118 @@
+---
+import "../../../lessons/replication/replication.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/replication/code";
+import { copy } from "../../../lessons/replication/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const nodes = [
+  { id: "app", icon: "monitor" as const, label: t.app },
+  { id: "primary", icon: "database" as const, label: t.primary },
+  { id: "replica", icon: "copy" as const, label: t.replica },
+];
+---
+
+<Lesson locale={locale} slug="replication" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-wal">
+      <FlowNodes nodes={nodes} />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="app" file="app.js" code={code.app} />
+      <CodeBlock name="wal" file="replication.js" code={code.wal} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="lag" title={t.lagTitle} muted={t.lagMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="rp-controls">
+          <ui-field class="field rp-grow">
+            <ui-field-label>{t.newName}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="lag-name" type="text" placeholder="Ana Putri" maxlength="24" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-button id="lag-save"><button type="button" class="btn btn-primary">{t.save}</button></ui-button>
+        </div>
+        <ui-field class="field rp-slider">
+          <div class="rp-head">
+            <ui-field-label>{t.lag}</ui-field-label>
+            <span class="rp-now" id="lag-lag-now">300 ms</span>
+          </div>
+          <ui-slider id="lag-lag" default-value="300" min="0" max="1000" step="50">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field rp-slider">
+          <div class="rp-head">
+            <ui-field-label>{t.readAfter}</ui-field-label>
+            <span class="rp-now" id="lag-read-now">100 ms</span>
+          </div>
+          <ui-slider id="lag-read" default-value="100" min="0" max="1000" step="50">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.readFrom}</ui-field-label>
+          <ui-segmented-control id="lag-route" default-value="replica">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="replica">{t.fromReplica}</ui-segmented-control-item>
+            <ui-segmented-control-item value="primary">{t.fromPrimary}</ui-segmented-control-item>
+            <ui-segmented-control-item value="wait">{t.fromWait}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="rp-time" id="lag-time" aria-hidden="true">
+          <div class="rp-track">
+            <div class="rp-gap"></div>
+            <span class="rp-mark commit"><i></i></span>
+            <span class="rp-mark applied"><i></i><b>{t.applied}</b></span>
+            <span class="rp-mark read"><i></i><b>{t.read}</b></span>
+          </div>
+          <div class="rp-scale"><span>0 · {t.commit}</span><span>250</span><span>500</span><span>750</span><span>1000 ms</span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare" id="lag-out" style="margin-top:0"></div>
+        </div>
+        <div class="rp-result">
+          <span class="status" id="lag-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="read" file="profile.js" code={code.read} />
+      <CodeBlock name="lsn-wait" file="read-your-writes.js" code={code.lsnWait} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="failover" title={t.failTitle} muted={t.failMuted}>
+    <StepStage id="flow-fail">
+      <FlowNodes nodes={nodes} />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="config" file="postgresql.conf" code={code.config} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/replication/main";
+</script>

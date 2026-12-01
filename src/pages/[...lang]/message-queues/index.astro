@@ -1,0 +1,149 @@
+---
+import "../../../lessons/message-queues/message-queues.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/message-queues/code";
+import { copy } from "../../../lessons/message-queues/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="message-queues" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-queue">
+      <FlowNodes
+        nodes={[
+          { id: "shop", icon: "server", label: t.checkout },
+          { id: "queue", icon: "inbox", label: t.queue },
+          { id: "worker", icon: "cog", label: t.worker },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="checkout" file="checkout.js" code={code.checkout} />
+      <CodeBlock name="consume" file="worker.js" code={code.consume} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="sandbox" title={t.sandboxTitle} muted={t.sandboxMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="panel auto">
+          <div class="panel-label">{t.queueLabel} <b id="mq-clock">t = 0 s</b></div>
+          <div class="mq-list" id="mq-list"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.workerLabel} <b id="mq-done"></b></div>
+          <p class="mq-worker" id="mq-worker"></p>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.dlqLabel}</div>
+          <div class="mq-list" id="mq-dlq"></div>
+        </div>
+        <div class="mq-actions">
+          <div class="mq-group">
+            <span class="mq-group-label">{t.producer}</span>
+            <div class="actions">
+              <ui-button id="mq-pub"><button type="button" class="btn btn-secondary">{t.publish}</button></ui-button>
+              <ui-button id="mq-bad"><button type="button" class="btn btn-secondary">{t.publishBroken}</button></ui-button>
+            </div>
+          </div>
+          <div class="mq-group">
+            <span class="mq-group-label">{t.workerLabel}</span>
+            <div class="actions">
+              <ui-button id="mq-recv"><button type="button" class="btn btn-primary">{t.receive}</button></ui-button>
+              <ui-button id="mq-ack"><button type="button" class="btn btn-secondary">{t.ack}</button></ui-button>
+              <ui-button id="mq-crash"><button type="button" class="btn btn-secondary">{t.crash}</button></ui-button>
+            </div>
+          </div>
+          <div class="mq-group">
+            <span class="mq-group-label">{t.clock}</span>
+            <div class="actions">
+              <ui-button id="mq-wait"><button type="button" class="btn btn-secondary"><Icon name="clock" />{t.wait}</button></ui-button>
+            </div>
+          </div>
+        </div>
+        <div class="mq-result">
+          <span class="status" id="mq-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="timer" />{t.sandboxNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="worker" file="worker.js" code={code.worker} />
+      <CodeBlock name="config" file="queue.js" code={code.config} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="backlog" title={t.backlogTitle} muted={t.backlogMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="mq-knobs">
+          <ui-field class="field">
+            <div class="mq-knob-head">
+              <ui-field-label>{t.rate}</ui-field-label>
+              <span class="mq-knob-val" id="bl-rate-val"></span>
+            </div>
+            <ui-slider id="bl-rate" default-value="6" min="1" max="12" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <div class="mq-knob-head">
+              <ui-field-label>{t.workers}</ui-field-label>
+              <span class="mq-knob-val" id="bl-workers-val"></span>
+            </div>
+            <ui-slider id="bl-workers" default-value="3" min="1" max="5" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.spike}</ui-field-label>
+          <ui-segmented-control id="bl-spike" default-value="off">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="off">{t.noSpike}</ui-segmented-control-item>
+            <ui-segmented-control-item value="on">{t.withSpike}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.depthLabel}</div>
+          <div class="mq-chart" id="bl-chart" aria-hidden="true"><div class="mq-spike-band" id="bl-band"></div></div>
+          <div class="mq-scale" aria-hidden="true"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span></div>
+          <div class="compare" id="bl-stats" style="margin-top:16px"></div>
+        </div>
+        <div class="mq-result">
+          <span class="status" id="bl-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="cog" />{t.capacityNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="scale" file="workers.js" code={code.scale} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/message-queues/main";
+</script>

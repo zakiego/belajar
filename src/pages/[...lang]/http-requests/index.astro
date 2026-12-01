@@ -1,0 +1,120 @@
+---
+import "../../../lessons/http-requests/http-requests.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/http-requests/code";
+import { copy } from "../../../lessons/http-requests/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const c = copy[locale].codes;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="http-requests" description={t.description}>
+  <Demo id="anatomy" title={t.anatomyTitle} first>
+    <StepStage id="flow-anatomy">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: "api.shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="wire" file="request.http" code={code.wire} />
+      <CodeBlock name="handler" file="server.js" code={code.handler} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="builder" title={t.builderTitle} muted={t.builderMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="hr-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.method}</ui-field-label>
+            <ui-segmented-control id="req-method" default-value="GET">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="GET">GET</ui-segmented-control-item>
+              <ui-segmented-control-item value="POST">POST</ui-segmented-control-item>
+              <ui-segmented-control-item value="PUT">PUT</ui-segmented-control-item>
+              <ui-segmented-control-item value="DELETE">DELETE</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.path}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="req-path" placeholder={t.pathPlaceholder} maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+        </div>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.body}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="req-body" placeholder={t.bodyPlaceholder} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <label class="hr-switch">
+          <ui-switch id="req-auth"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          <span>{t.sendToken}</span>
+        </label>
+        <p class="hr-hint">{t.routes}</p>
+        <div class="hr-pair">
+          <div class="panel auto">
+            <div class="panel-label">{t.request}</div>
+            <pre class="hr-wire" id="req-out"></pre>
+          </div>
+          <div class="panel auto">
+            <div class="panel-label">{t.response}</div>
+            <pre class="hr-wire" id="res-out"></pre>
+          </div>
+        </div>
+        <div class="hr-result">
+          <span class="status" id="req-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="routes" file="server.js" code={code.routes} />
+      <CodeBlock name="auth" file="auth.js" code={code.auth} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="codes" title={t.codesTitle} muted={t.codesMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.code}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="code-input" placeholder={t.codePlaceholder} maxlength="3" inputmode="numeric" autocomplete="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="hr-classes" id="code-classes" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((k) => <span data-k={k}>{k}xx</span>)}
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.statusLine}</div>
+          <div class="hr-line" id="code-line"></div>
+          <div class="compare">
+            <div><span class="lab">{t.meaning}</span><span class="val" id="code-meaning"></span></div>
+            <div><span class="lab">{t.klass}</span><span class="val" id="code-class"></span></div>
+          </div>
+        </div>
+        <div class="hr-result">
+          <span class="status" id="code-status" aria-live="polite">{c.type}</span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.codesNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="client.js" code={code.client} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/http-requests/main";
+</script>

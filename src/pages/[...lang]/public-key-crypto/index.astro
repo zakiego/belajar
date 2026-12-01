@@ -1,0 +1,124 @@
+---
+import "../../../lessons/public-key-crypto/public-key-crypto.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/public-key-crypto/code";
+import { copy } from "../../../lessons/public-key-crypto/copy";
+import { PRIMES } from "../../../lessons/public-key-crypto/rsa";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const max = PRIMES.length - 1;
+---
+
+<Lesson locale={locale} slug="public-key-crypto" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-pkc">
+      <FlowNodes
+        nodes={[
+          { id: "ana", icon: "user", label: t.ana },
+          { id: "eve", icon: "wifi", label: t.eve },
+          { id: "bob", icon: "monitor", label: t.bob },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pkc-keys" file="bob.js" code={code.keys} />
+      <CodeBlock name="pkc-send" file="message.js" code={code.send} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="keys" title={t.keysTitle} muted={t.keysMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="pkc-primes">
+          <ui-field class="field">
+            <div class="pkc-head"><ui-field-label>{t.pickP}</ui-field-label><span class="pkc-now" id="k-p-now"></span></div>
+            <ui-slider id="k-p" default-value="11" min="0" max={max} step="1">
+              <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <div class="pkc-head"><ui-field-label>{t.pickQ}</ui-field-label><span class="pkc-now" id="k-q-now"></span></div>
+            <ui-slider id="k-q" default-value="9" min="0" max={max} step="1">
+              <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.yourKeys}</div>
+          <div class="compare" style="margin-top:0" id="k-keys"></div>
+        </div>
+        <div class="pkc-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.letter}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="k-letter" placeholder={t.letterPlaceholder} maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.decryptWith}</ui-field-label>
+            <ui-segmented-control id="k-with" default-value="d">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="d">{t.privateD}</ui-segmented-control-item>
+              <ui-segmented-control-item value="e">{t.publicE}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.theMath}</div>
+          <pre class="pkc-math" id="k-math"></pre>
+          <div class="pkc-result"><span class="status" id="k-status" aria-live="polite"></span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.eveTries}</div>
+          <p class="mono" id="k-crack" style="margin:0"></p>
+        </div>
+        <p class="note"><Icon name="lock" />{t.crackNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pkc-rsa" file="rsa.js" code={code.rsa} />
+      <CodeBlock name="pkc-crack" file="eve.js" code={code.crack} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="real" title={t.realTitle} muted={t.realMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.message}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="r-input" placeholder={t.messagePlaceholder} maxlength="40" autocomplete="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="pkc-buttons">
+          <ui-button id="r-encrypt"><button type="button" class="btn btn-primary">{t.encrypt}</button></ui-button>
+          <ui-button id="r-decrypt"><button type="button" class="btn btn-secondary">{t.decrypt}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.browserKey}</div>
+          <div class="compare" style="margin-top:0" id="r-key"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.ciphertexts}</div>
+          <ol class="pkc-log" id="r-log"></ol>
+          <div class="pkc-result"><span class="status" id="r-status" aria-live="polite"></span></div>
+        </div>
+        <p class="note"><Icon name="warning" />{t.realNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pkc-real" file="webcrypto.js" code={code.real} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/public-key-crypto/main";
+</script>

@@ -1,0 +1,104 @@
+---
+import "../../../lessons/graph-search/graph-search.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/graph-search/code";
+import { copy } from "../../../lessons/graph-search/copy";
+import { COLS, EDGES, GOAL, NODES, POS, ROWS, START } from "../../../lessons/graph-search/graph";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => i);
+---
+
+<Lesson locale={locale} slug="graph-search" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="flow-graph">
+      <svg class="gs-graph" id="walk-graph" viewBox="0 0 440 200" aria-hidden="true">
+        {
+          EDGES.map(([a, b]) => (
+            <g class="gs-edge" data-edge={`${a}${b}`}>
+              <line class="base" x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} />
+              <line class="tree" x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} pathLength="1" />
+            </g>
+          ))
+        }
+        {
+          NODES.map((n) => (
+            <g class="gs-node" data-node={n} transform={`translate(${POS[n][0]} ${POS[n][1]})`}>
+              <circle r="17" />
+              <text dy="0.35em">{n}</text>
+              <text class="gs-order" y="-24" />
+            </g>
+          ))
+        }
+      </svg>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="bfs" file="bfs.js" code={code.bfs} />
+      <CodeBlock name="dfs" file="dfs.js" code={code.dfs} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="maze" title={t.mazeTitle} muted={t.mazeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.algo}</ui-field-label>
+          <ui-segmented-control id="maze-algo" default-value="bfs">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="bfs">{t.bfs}</ui-segmented-control-item>
+            <ui-segmented-control-item value="dfs">{t.dfs}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.grid} <span class="gs-hint">{t.gridHint}</span></div>
+          <div class="gs-grid" id="maze-grid" style={`--cols:${COLS}`}>
+            {
+              cells.map((i) =>
+                i === START ? (
+                  <span class="gs-cell" data-cell={i} data-start title={t.start}>
+                    <Icon name="map-pin" />
+                  </span>
+                ) : i === GOAL ? (
+                  <span class="gs-cell" data-cell={i} data-goal title={t.goal}>
+                    <Icon name="check" />
+                  </span>
+                ) : (
+                  <button type="button" class="gs-cell" data-cell={i} aria-pressed="false" aria-label={`${(i % COLS) + 1}, ${Math.floor(i / COLS) + 1}`} />
+                ),
+              )
+            }
+          </div>
+        </div>
+        <div class="compare gs-wide">
+          <div><span class="lab">{t.path}</span><span class="val" id="maze-path"></span></div>
+          <div><span class="lab">{t.explored}</span><span class="val" id="maze-seen"></span></div>
+        </div>
+        <div class="gs-result">
+          <span class="status" id="maze-status" aria-live="polite"></span>
+          <div class="gs-buttons">
+            <ui-button id="maze-clear"><button type="button" class="btn btn-secondary">{t.clear}</button></ui-button>
+            <ui-button id="maze-go"><button type="button" class="btn btn-primary">{t.search}</button></ui-button>
+          </div>
+        </div>
+        <p class="note"><Icon name="warning" />{t.mazeNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="path" file="path.js" code={code.path} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/graph-search/main";
+</script>

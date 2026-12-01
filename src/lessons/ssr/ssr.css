@@ -1,0 +1,64 @@
+/* Shared bits */
+.sr-wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 12.5px/1.6 var(--mono); color: var(--text-2); }
+.sr-wire .hl { color: #99ffe4; }
+.sr-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.sr-result .status { min-width: 0; line-height: 1.4; }
+.status.sr-warn { color: var(--amber); }
+
+/* A phone-sized preview of what the visitor sees */
+.sr-preview-wrap { margin-top: 16px; }
+.sr-preview-wrap:first-child { margin-top: 0; }
+.sr-preview {
+  display: grid; align-content: center; min-height: 112px; padding: 16px 18px; border-radius: 10px;
+  background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.sr-empty { justify-self: center; font: 400 12px/1 var(--mono); color: var(--muted); }
+.sr-p-name { font: 590 20px/1.2 var(--sans); color: var(--text); letter-spacing: -0.02em; }
+.sr-p-price { margin-top: 4px; font: 400 14px/1.4 var(--mono); color: var(--text-2); }
+.sr-p-btn { display: inline-flex; align-items: center; height: 28px; margin-top: 12px; padding: 0 12px; border-radius: 9999px; background: #e6e6e6; color: var(--bg); font: 510 12px/1 var(--sans); }
+
+/* Sliders */
+.sr-slider { display: block; margin-top: 16px; }
+.sr-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sr-now { font: 500 13px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* Waterfall */
+.sr-chart { position: relative; margin-top: 20px; }
+.sr-rows { display: grid; gap: 8px; padding: 22px 0; }
+.sr-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: center; }
+.sr-row-lab { font: 500 11.5px/1 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-track { position: relative; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.02); }
+.sr-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; min-width: 2px; overflow: hidden; }
+.sr-bar.net { background: var(--line-3); }
+.sr-bar.cpu { background: var(--text-2); }
+.sr-srv { position: absolute; top: 0; bottom: 0; background: var(--amber); opacity: 0.85; }
+.sr-overlay { position: absolute; top: 0; bottom: 0; left: 94px; right: 0; pointer-events: none; }
+.sr-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--green); }
+.sr-mark span { position: absolute; top: 0; left: 0; transform: translateX(-50%); white-space: nowrap; font: 500 10.5px/1 var(--mono); color: var(--green); }
+.sr-mark.inter { border-left-color: var(--text-2); }
+.sr-mark.inter span { top: auto; bottom: 0; color: var(--text-2); }
+.sr-overlay .sr-mark:last-child span { transform: translateX(-100%); }
+.sr-overlay .sr-mark:first-child:not(:last-child) span { transform: translateX(-50%); }
+.sr-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.sr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sr-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.sr-legend i.net { background: var(--line-3); }
+.sr-legend i.server { background: var(--amber); }
+.sr-legend i.cpu { background: var(--text-2); }
+.sr-figures > div { grid-template-columns: 120px minmax(0, 1fr); }
+.sr-figures .val { font-variant-numeric: tabular-nums; }
+
+/* Freshness slider: a tick where the price drops */
+.sr-drop { position: absolute; top: -5px; bottom: -5px; left: calc(var(--at) * 100%); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--amber); pointer-events: none; }
+.sr-scale { position: relative; height: 14px; margin-top: 2px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.sr-scale span { position: absolute; top: 0; }
+.sr-scale span:first-child { left: 0; }
+.sr-scale span:last-child { right: 0; }
+.sr-scale .sr-scale-drop { transform: translateX(-50%); color: var(--amber); }
+#fresh .compare .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#fresh .compare .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+@media (max-width: 640px) {
+  .sr-row { grid-template-columns: 68px minmax(0, 1fr); }
+  .sr-overlay { left: 78px; }
+}

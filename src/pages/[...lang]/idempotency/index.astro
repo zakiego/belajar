@@ -1,0 +1,129 @@
+---
+import "../../../lessons/idempotency/idempotency.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/idempotency/code";
+import { copy } from "../../../lessons/idempotency/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const m = copy[locale].methods;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="idempotency" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-idem">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "smartphone", label: t.app },
+          { id: "api", icon: "server", label: t.api },
+          { id: "keys", icon: "database", label: t.keys },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="checkout.js" code={code.client} />
+      <CodeBlock name="server" file="server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="store" title={t.storeTitle} muted={t.storeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.keyLabel}</ui-field-label>
+          <div class="ip-key-row">
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="ip-key" placeholder="5f0c2a9e-…" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+            <ui-button id="ip-new"><button type="button" class="btn btn-secondary"><Icon name="dice" />{t.newKey}</button></ui-button>
+          </div>
+        </ui-field>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.amount}</ui-field-label>
+          <ui-segmented-control id="ip-amount" default-value="20">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="20">$20</ui-segmented-control-item>
+            <ui-segmented-control-item value="50">$50</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="ip-result">
+          <span class="status" id="ip-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="ip-race"><button type="button" class="btn btn-secondary">{t.sendTwice}</button></ui-button>
+            <ui-button id="ip-send"><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.response}</div>
+          <div id="ip-res"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.keyStore}</div>
+          <div class="ip-list" id="ip-keys"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.charges} <b id="ip-total"></b></div>
+          <div class="ip-list" id="ip-ledger"></div>
+        </div>
+        <p class="note"><Icon name="clock" />{t.expiryNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="handle" file="idempotency.js" code={code.handle} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="methods" title={t.methodsTitle} muted={t.methodsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.request}</ui-field-label>
+          <ui-segmented-control id="op-input" default-value="put">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="put">{m.labels.put}</ui-segmented-control-item>
+            <ui-segmented-control-item value="post">{m.labels.post}</ui-segmented-control-item>
+            <ui-segmented-control-item value="delete">{m.labels.delete}</ui-segmented-control-item>
+            <ui-segmented-control-item value="keyed">{m.labels.keyed}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="field" style="margin-top:20px">
+          <div class="ip-knob-head">
+            <ui-field-label>{t.times}</ui-field-label>
+            <span class="ip-knob-val" id="op-times-val">1×</span>
+          </div>
+          <ui-slider id="op-times" default-value="1" min="1" max="5" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.cartAfter}</div>
+          <ol class="ip-sends" id="op-sends"></ol>
+        </div>
+        <div class="ip-result">
+          <span class="status" id="op-status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="op-note" hidden><Icon name="warning" />{m.deleteNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="methods" file="cart.http" code={code.methods} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/idempotency/main";
+</script>
