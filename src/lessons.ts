@@ -13,6 +13,15 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "database-indexes",
+    title: "How database indexes work",
+    summary: "Search a table row by row, then jump straight to the row with a B-tree",
+    topic: "Databases",
+    minutes: 9,
+    icon: "search",
+    published: "2026-12-02",
+  },
+  {
     slug: "event-loop",
     title: "How the JavaScript event loop works",
     summary: "Step through the call stack, task queue and microtasks to see what runs first",
