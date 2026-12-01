@@ -1,7 +1,7 @@
 :root {
   --t-h: #fc8a5b;
   --t-p: #f79ce0;
-  --t-s: #3fd0e0;
+  --t-s: var(--accent);
 }
 
 .token-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 24px; font: 500 12px/1 var(--mono); color: var(--muted); }

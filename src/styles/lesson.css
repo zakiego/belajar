@@ -51,7 +51,7 @@ section.demo.first { border-top: 0; padding-top: 16px; }
   opacity: 0;
   will-change: transform;
 }
-.packet.token { color: var(--cyan); }
+.packet.token { color: var(--accent); }
 .packet.bad { color: var(--red); }
 .packet.ok { color: var(--green); }
 
