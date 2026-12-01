@@ -91,8 +91,9 @@ footer.site a:hover { color: var(--text); }
 
 /* Fields (ui-sdk) */
 .field { display: grid; gap: 6px; }
-[data-slot="field-label"] { font: 510 13px/1 var(--sans); color: var(--muted); }
-[data-slot="input"] {
+/* plain tag selectors too, so fields look right before ui-sdk upgrades them and sets data-slot */
+:is([data-slot="field-label"], ui-field-label) { font: 510 13px/1 var(--sans); color: var(--muted); }
+:is([data-slot="input"], ui-input > input) {
   width: 100%; height: 36px; padding: 0 12px;
   border-radius: 8px; border: 1px solid var(--line-3);
   background: var(--l2); color: var(--text);
@@ -100,11 +101,11 @@ footer.site a:hover { color: var(--text); }
   outline: none;
   transition: border-color 150ms var(--ease-out);
 }
-[data-slot="input"]::placeholder { color: #6b7078; }
-[data-slot="input"]:focus-visible { border-color: #8a8f98; }
+:is([data-slot="input"], ui-input > input)::placeholder { color: #6b7078; }
+:is([data-slot="input"], ui-input > input):focus-visible { border-color: #8a8f98; }
 /* a text field drawn as dots, so password managers and iOS keychain never offer to fill or save it */
 .masked { -webkit-text-security: disc; }
-@media (pointer: coarse) { [data-slot="input"] { font-size: 16px; } }
+@media (pointer: coarse) { :is([data-slot="input"], ui-input > input) { font-size: 16px; } }
 
 [data-slot="segmented-control"] {
   position: relative; display: inline-flex; isolation: isolate;
