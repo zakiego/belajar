@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
-import { ICONS } from "../kit/icons";
+import { inkSvg, tileSvg } from "../brand";
 
 const require = createRequire(import.meta.url);
 const font = (path: string) => readFile(require.resolve(path));
@@ -21,9 +21,7 @@ const h = (type: string, style: Record<string, unknown>, ...children: (Node | st
   props: { style, children: children.length === 1 ? children[0] : children },
 });
 
-const capIcon = `data:image/svg+xml;base64,${Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3fd0e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.cap}</svg>`,
-).toString("base64")}`;
+const markIcon = `data:image/svg+xml;base64,${Buffer.from(inkSvg()).toString("base64")}`;
 
 // 1200x630 share card in the site's dark palette: mark, kicker, title, one line, domain.
 export async function renderCard({ kicker, title, line }: { kicker: string; title: string; line: string }) {
@@ -39,7 +37,7 @@ export async function renderCard({ kicker, title, line }: { kicker: string; titl
         h(
           "div",
           { width: 48, height: 48, borderRadius: 12, background: "#141516", border: "1px solid #34343a", display: "flex", alignItems: "center", justifyContent: "center" },
-          { type: "img", props: { src: capIcon, width: 26, height: 26 } },
+          { type: "img", props: { src: markIcon, width: 34, height: 34 } },
         ),
         kicker,
       ),
@@ -62,6 +60,5 @@ export async function renderCard({ kicker, title, line }: { kicker: string; titl
 }
 
 export function renderIcon(size: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" fill="#141516"/><g transform="translate(6.5 6.5) scale(0.79)" fill="none" stroke="#3fd0e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.cap}</g></svg>`;
-  return new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng();
+  return new Resvg(tileSvg({ size }), { fitTo: { mode: "width", value: size } }).render().asPng();
 }
