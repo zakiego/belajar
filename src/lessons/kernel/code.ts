@@ -1,13 +1,17 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { KernelCopy } from "./copy";
 
-export const app = `// 1. talk to the disk controller yourself
+export const samples = (c: KernelCopy["code"]) => {
+
+const app = `// ${c.talkYourself}
 outsb(0x1f0, note, len);         // ring 3: fault //#direct
 
-// 2. ask the kernel to do it
+// ${c.askKernel}
 int fd = open("note.txt", O_WRONLY | O_CREAT, 0644);
 ssize_t n = write(fd, note, len);                //#call,ret
 
-// inside libc, write() is a thin wrapper
+// ${c.thinWrapper}
 ssize_t write(int fd, const void *buf, size_t len) { //#call
   long ret;
   asm volatile ("syscall"                        //#trap
@@ -17,17 +21,17 @@ ssize_t write(int fd, const void *buf, size_t len) { //#call
   return ret;                                    //#ret
 }`;
 
-export const kern = `// ring 0. sys_call_table[1] points here
+const kern = `// ${c.tablePoints}
 long sys_write(unsigned int fd, const char __user *buf, size_t n) { //#trap
   struct file *f = fget(fd);                     //#check
   if (!f) return -EBADF;                         //#check
   if (!(f->f_mode & FMODE_WRITE)) return -EBADF; //#check
   if (!access_ok(buf, n)) return -EFAULT;        //#check
   long ret = vfs_write(f, buf, n, &f->f_pos);    //#driver
-  return ret;            // sysret, back to ring 3 //#ret
+  return ret;            // ${c.backToRing3} //#ret
 }`;
 
-export const rings = `int main(void) {
+const rings = `int main(void) {
   int sum = a + b;                         //#add
   char *buf = malloc(64);                  //#own
   buf[0] = 'h';                            //#own
@@ -37,35 +41,38 @@ export const rings = `int main(void) {
   return 0;
 }`;
 
-export const programs = `// music, process A
+const programs = `// ${c.musicA}
 for (;;) { frame++; play(frame); }       //#runA
 
-// zip, process B
+// ${c.zipB}
 for (;;) { block++; pack(block); }       //#runB
 
-// neither one ever gives the CPU back`;
+// ${c.neverGives}`;
 
-export const sched = `// the timer interrupts the CPU every 4 ms
+const sched = `// ${c.timerEvery}
 void timer_interrupt(void) {                    //#tick
   struct task *prev = current;                  //#tick
   struct task *next = pick_next_task();         //#pick
   save_regs(&prev->regs);  // pc, sp, rbx, ...  //#save
   load_regs(&next->regs);                       //#load
   current = next;                               //#load
-  iret();                  // back to ring 3     //#resume
+  iret();                  // ${c.backRing3}     //#resume
 }`;
 
-export const permApp = `int fd = open(path, flags);   // O_RDONLY or O_WRONLY //#open
+const permApp = `int fd = open(path, flags);   // O_RDONLY or O_WRONLY //#open
 if (fd == -1) {                                       //#fail
   perror(path);              // Permission denied     //#fail
   return 1;                                           //#fail
 }
 read(fd, buf, sizeof buf);                            //#ok`;
 
-export const permKern = `// inside open(), before you get an fd
-if (uid == 0) return 0;          // root skips the bits //#root
+const permKern = `// ${c.beforeFd}
+if (uid == 0) return 0;          // ${c.rootSkips} //#root
 if (uid == inode->uid) bits = mode >> 6;    // owner    //#owner
 else if (in_group(inode->gid)) bits = mode >> 3; // group //#group
 else bits = mode;                           // other    //#other
 if ((bits & want) != want) return -EACCES;              //#deny
 return 0;                                               //#allow`;
+
+  return { app, kern, rings, programs, sched, permApp, permKern };
+};
