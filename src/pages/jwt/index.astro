@@ -1,0 +1,132 @@
+---
+import "../../lessons/jwt/jwt.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/jwt/code";
+---
+
+<Lesson slug="jwt" description="Click through a JWT login one step at a time. See how bcrypt stores your password, how the token is signed, and why a forged token fails.">
+  <div class="token-legend" slot="intro" aria-label="Token colors">
+    <span><i style="background:var(--t-h)"></i>header</span>
+    <span><i style="background:var(--t-p)"></i>payload</span>
+    <span><i style="background:var(--t-s)"></i>signature</span>
+  </div>
+
+  <Demo id="login" title="Log in and use the token" first>
+    <StepStage id="flow-login">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: "Browser", note: "token saved" },
+          { id: "server", icon: "server", label: "Server" },
+          { id: "db", icon: "database", label: "Database", note: "skipped", noteClass: "skip" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client1" file="browser.js" code={code.client1} />
+      <CodeBlock name="server1" file="server.js" code={code.server1} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="bcrypt" num="02" title="Passwords are stored as bcrypt hashes" muted="never as text">
+    <StepStage id="flow-bcrypt" />
+    <Fragment slot="code">
+      <CodeBlock name="signup" file="signup.js" code={code.signup} />
+      <CodeBlock name="compare" file="login.js" code={code.compare} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="inside" num="03" title="Inside the token" muted="is just readable JSON">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="builder-controls">
+          <ui-field class="field">
+            <ui-field-label>Name</ui-field-label>
+            <ui-input><input id="name-input" placeholder="Write your name" maxlength="24" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Role</ui-field-label>
+            <ui-segmented-control id="role-input" default-value="user">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="user">user</ui-segmented-control-item>
+              <ui-segmented-control-item value="admin">admin</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto">
+          <div class="panel-label">Token</div>
+          <p class="token" id="built-token"></p>
+        </div>
+        <div class="parts" id="parts">
+          <div class="part h" data-part="h"><div class="part-name">Header</div><pre class="json" data-json></pre></div>
+          <div class="part p" data-part="p"><div class="part-name">Payload</div><pre class="json" data-json></pre></div>
+          <div class="part s" data-part="s"><div class="part-name">Signature</div><pre class="json" data-json></pre></div>
+        </div>
+        <p class="note"><Icon name="warning" />Anyone can read the payload. Never put a password in it</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="sign" file="sign.js" code={code.sign} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="tamper" num="04" title="Try to cheat" muted="and the signature catches it">
+    <StepStage id="flow-tamper">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "user", label: "You" },
+          { id: "server", icon: "server", label: "Server" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="verify" file="verify.js" code={code.verify} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="expiry" num="05" title="Tokens expire" muted="so a stolen one dies fast">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field>
+          <div class="clock">
+            <ui-field-label>Time since login</ui-field-label>
+            <span class="clock-now" id="clock-now">0 <small>min</small></span>
+          </div>
+          <ui-slider id="time-slider" default-value="0" min="0" max="60" step="1">
+            <ui-slider-control>
+              <ui-slider-track id="exp-track">
+                <div class="exp-zone"></div>
+                <ui-slider-indicator></ui-slider-indicator>
+                <div class="exp-pin"></div>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="scale" aria-hidden="true"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 min</span></div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">Payload</div>
+          <pre class="json" id="exp-payload"></pre>
+        </div>
+        <div class="result">
+          <span class="status" id="exp-status" aria-live="polite"></span>
+          <ui-button id="refresh-wrap" hidden><button type="button" class="btn btn-primary">Get a new token</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="exp-server" file="server.js" code={code.expServer} />
+      <CodeBlock name="exp-client" file="browser.js" code={code.expClient} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/jwt/main";
+</script>

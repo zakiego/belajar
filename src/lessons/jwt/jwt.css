@@ -1,0 +1,58 @@
+:root {
+  --t-h: #fc8a5b;
+  --t-p: #f79ce0;
+  --t-s: #3fd0e0;
+}
+
+.token-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 24px; font: 500 12px/1 var(--mono); color: var(--muted); }
+.token-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.token-legend i { width: 8px; height: 8px; border-radius: 2px; }
+
+.token { font: 400 13px/1.6 var(--mono); word-break: break-all; margin: 0; }
+.token .h, .pipe-box .v .h, .pipe-box .v.h { color: var(--t-h); }
+.token .p, .pipe-box .v .p, .pipe-box .v.p { color: var(--t-p); }
+.token .s, .pipe-box .v.s { color: var(--t-s); }
+.token .dot { color: var(--text); }
+.token span { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.token span.flash { background: rgba(255,255,255,0.14); transition: none; }
+.token span.hover { background: rgba(255,255,255,0.08); }
+.compare .val.sig { color: var(--t-s); }
+.compare .val.sig.bad { color: var(--red); }
+
+/* bcrypt hash anatomy */
+.pipe-box .v.salt, .hash-str .salt { color: var(--green); }
+.hash-str { font: 400 13px/1.6 var(--mono); word-break: break-all; margin: 0; }
+.hash-str .alg { color: var(--muted); }
+.hash-str .cost { color: var(--amber); }
+.hash-str .sum { color: var(--text); }
+.anatomy { display: grid; gap: 8px; margin-top: 14px; }
+.anatomy > div { display: grid; grid-template-columns: 10px minmax(0,1fr); gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.5; }
+.anatomy i { width: 8px; height: 8px; border-radius: 2px; transform: translateY(-1px); }
+.anatomy b { font: 500 12px/1 var(--mono); color: var(--text); margin-right: 6px; }
+
+/* Token builder */
+.builder-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px; align-items: end; }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.part { padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.025); box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; transition: box-shadow 200ms var(--ease-out); }
+.part.hover { box-shadow: inset 0 0 0 1px var(--line-3); }
+.part-name { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.part.h .part-name { color: var(--t-h); }
+.part.p .part-name { color: var(--t-p); }
+.part.s .part-name { color: var(--t-s); }
+.part.s .json { color: var(--t-s); }
+.part .json { font-size: 12px; }
+
+/* Expiry slider */
+.clock { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.clock-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
+.clock-now small { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: -0.01em; }
+.exp-zone { position: absolute; inset: 0; border-radius: 9999px; background: repeating-linear-gradient(135deg, rgba(242,119,122,0.35) 0 3px, transparent 3px 6px); clip-path: inset(0 0 0 var(--p, 25%)); transition: clip-path 400ms var(--ease-out); pointer-events: none; }
+.exp-pin { position: absolute; inset: -8px 0; transform: translateX(var(--p, 25%)); transition: transform 400ms var(--ease-out); pointer-events: none; }
+.exp-pin::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--red); }
+.scale { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+.result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+#exp-payload .hl { color: var(--red); background: var(--red-bg); }
+
+@media (max-width: 640px) {
+  .parts, .builder-controls { grid-template-columns: minmax(0,1fr); }
+}
