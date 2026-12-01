@@ -1,0 +1,82 @@
+/* Shared bits */
+.fs-muted { color: var(--muted); }
+.compare .val.fs-muted { color: var(--muted); }
+.compare .val.fs-new, .fs-new { color: var(--green); }
+.compare .val.fs-warn, .fs-warn { color: var(--amber); }
+.fs-none { margin: 0; font: 400 13px/1.6 var(--mono); }
+.fs-path { font: 500 12.5px/1.5 var(--mono); color: var(--text); word-break: break-all; }
+.fs-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.fs-result .status { min-width: 0; line-height: 1.4; }
+#save .compare, #paths .compare { border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+#save .compare.flash, .fs-tables.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+
+/* Directory tables */
+.fs-table { display: grid; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.fs-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--line); font: 400 13px/1.5 var(--mono); color: var(--text-2); transition: background-color 300ms var(--ease-out); }
+.fs-row:first-child { border-top: 0; }
+.fs-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-row .no { text-align: right; font-variant-numeric: tabular-nums; display: flex; justify-content: flex-end; align-items: center; }
+.fs-row .no svg { width: 14px; height: 14px; }
+.fs-head { font: 500 11px/1.5 var(--mono); color: var(--muted); }
+.fs-row.lit { color: var(--green); background: var(--green-bg); }
+.fs-row.miss { color: var(--red); background: var(--red-bg); }
+#paths .check-row b { font-weight: 500; }
+
+/* Save a file: the toy disk */
+.fs-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.fs-cell { display: grid; place-items: center; height: 28px; border-radius: 5px; font: 500 11px/1 var(--mono); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); font-variant-numeric: tabular-nums; }
+.fs-cell.used { background: var(--fill); box-shadow: none; color: var(--line-3); }
+.fs-cell.mine { background: var(--text-2); box-shadow: none; color: var(--bg); }
+.fs-key { display: flex; gap: 16px; margin-top: 10px; font: 400 11px/1 var(--mono); color: var(--muted); }
+.fs-key span { display: inline-flex; align-items: center; gap: 6px; }
+.fs-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.fs-key i.used { background: var(--line-3); }
+.fs-key i.mine { background: var(--text-2); }
+.fs-chunks { display: grid; gap: 6px; margin-top: 16px; }
+.fs-chunk { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 400 13px/1.5 var(--mono); }
+.fs-chunk .bn { color: var(--muted); font-size: 11px; text-align: right; }
+.fs-chunk .tx { color: var(--text); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.fs-chunk .sl { color: var(--muted); font-size: 11px; }
+.fs-text { margin: 0; font: 400 14px/1.6 var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
+/* Directories are tables */
+.fs-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.fs-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.fs-tries-lab { font: 510 13px/1 var(--sans); color: var(--muted); margin-right: 4px; }
+.btn.fs-try { font: 400 12px/1 var(--mono); }
+.fs-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; border-radius: 6px; transition: background-color 600ms var(--ease-out); }
+.fs-hop .panel-label { margin-bottom: 8px; font: 500 11px/1.3 var(--mono); }
+.fs-hop .check-row { align-items: flex-start; font-size: 13px; line-height: 1.5; }
+.fs-hop .check-row svg { margin-top: 2px; }
+
+/* Fragmentation */
+.fs-size-field { display: block; }
+.fs-size-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.fs-size-now { font: 510 22px/1 var(--sans); color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fs-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.fs-disk { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.fs-blk { display: grid; place-items: center; height: 26px; border-radius: 4px; font: 600 11px/1 var(--mono); font-style: normal; color: var(--bg); }
+.fs-blk.free { box-shadow: inset 0 0 0 1px var(--line-2); }
+#frag [data-f="A"] { --f: var(--accent); }
+#frag [data-f="B"] { --f: var(--green); }
+#frag [data-f="C"] { --f: var(--amber); }
+#frag [data-f="D"] { --f: var(--red); }
+#frag [data-f="E"] { --f: var(--text-2); }
+#frag [data-f="F"] { --f: var(--green); }
+#frag [data-f="G"] { --f: var(--amber); }
+#frag [data-f="H"] { --f: var(--red); }
+.fs-blk[data-f], .fs-chip[data-f] { background: var(--f); color: var(--bg); }
+/* E to H reuse the colors as outlines, and the letter tells them apart */
+.fs-blk:is([data-f="E"], [data-f="F"], [data-f="G"], [data-f="H"]),
+.fs-chip:is([data-f="E"], [data-f="F"], [data-f="G"], [data-f="H"]) { background: transparent; color: var(--f); box-shadow: inset 0 0 0 1.5px var(--f); }
+.fs-files { display: grid; gap: 8px; }
+.fs-file { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--hair); }
+.fs-chip { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; font: 600 12px/1 var(--mono); }
+.fs-file-name { flex: 1; min-width: 0; font: 510 14px/1.3 var(--sans); color: var(--text); }
+.fs-file-name small { display: block; font: 400 12px/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .fs-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .fs-disk { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .fs-tables { grid-template-columns: minmax(0, 1fr); }
+}

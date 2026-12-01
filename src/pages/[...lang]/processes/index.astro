@@ -1,0 +1,113 @@
+---
+import "../../../lessons/processes/processes.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/processes/code";
+import { copy } from "../../../lessons/processes/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="processes" description={t.description}>
+  <Demo id="fork" title={t.forkTitle} first>
+    <StepStage id="flow-fork">
+      <FlowNodes
+        nodes={[
+          { id: "shell", icon: "terminal", label: t.shell },
+          { id: "kernel", icon: "cog", label: t.kernel },
+          { id: "child", icon: "app-window", label: t.child },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="shell" file="shell.c" code={code.shell} />
+      <CodeBlock name="program" file="program.c" code={code.program} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="share" title={t.shareTitle} muted={t.shareMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.runAs}</ui-field-label>
+          <ui-segmented-control id="sh-mode" default-value="procs">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="procs">{t.procs}</ui-segmented-control-item>
+            <ui-segmented-control-item value="threads">{t.threads}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="pr-workers" id="sh-workers"></div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.memory}</div>
+          <div class="pr-mem" id="sh-mem"></div>
+        </div>
+        <div class="pr-btns">
+          <ui-button id="sh-inc-a" focusable-when-disabled><button type="button" class="btn btn-secondary">{t.incA}</button></ui-button>
+          <ui-button id="sh-inc-b" focusable-when-disabled><button type="button" class="btn btn-secondary">{t.incB}</button></ui-button>
+          <ui-button id="sh-crash" focusable-when-disabled><button type="button" class="btn btn-secondary">{t.crashB}</button></ui-button>
+          <ui-button id="sh-reset"><button type="button" class="btn btn-secondary btn-icon" aria-label={t.reset}><Icon name="rotate-ccw" /></button></ui-button>
+        </div>
+        <div class="pr-result">
+          <span class="status" id="sh-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.shareNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="procs" file="procs.c" code={code.procs} />
+      <CodeBlock name="threads" file="threads.c" code={code.threads} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="loop" title={t.loopTitle} muted={t.loopMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="pr-slider-field">
+          <div class="pr-slider-head">
+            <ui-field-label>{t.timesAround}</ui-field-label>
+            <span class="pr-now" id="loop-now">n = 0</span>
+          </div>
+          <ui-slider id="loop-slider" default-value="0" min="0" max="4" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="pr-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.tree} <b>pstree</b></div>
+          <div class="pr-tree" id="loop-tree"></div>
+        </div>
+        <div class="compare pr-tally">
+          <div><span class="lab">{t.processes}</span><span class="val" id="loop-procs"></span></div>
+          <div><span class="lab">{t.children}</span><span class="val" id="loop-kids"></span></div>
+          <div><span class="lab">{t.printed}</span><span class="val" id="loop-hi"></span></div>
+        </div>
+        <div class="pr-result">
+          <span class="status" id="loop-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.loopNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="loop" file="loop.c" code={code.loop} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/processes/main";
+</script>

@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How processes and threads work | [/processes](https://kelas.zakiego.com/processes/) |
+| How virtual memory works | [/virtual-memory](https://kelas.zakiego.com/virtual-memory/) |
+| How file systems work | [/file-systems](https://kelas.zakiego.com/file-systems/) |
+| How a CPU cache works | [/cpu-cache](https://kelas.zakiego.com/cpu-cache/) |
+| How context switching works | [/context-switching](https://kelas.zakiego.com/context-switching/) |
 | How hash tables work | [/hash-tables](https://kelas.zakiego.com/hash-tables/) |
 | How binary search works | [/binary-search](https://kelas.zakiego.com/binary-search/) |
 | How Big O notation works | [/big-o](https://kelas.zakiego.com/big-o/) |

@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "processes",
+    minutes: 9,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How processes and threads work",
+        summary: "Fork a shell, exec a program, and see why threads share memory while processes copy it",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja proses dan thread",
+        summary: "Fork sebuah shell, exec sebuah program, lalu lihat kenapa thread berbagi memori sementara proses menyalinnya",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "virtual-memory",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How virtual memory works",
+        summary: "Split an address into page and offset, walk a page table, and see malloc take RAM one page at a time",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja virtual memory",
+        summary: "Pecah alamat jadi page dan offset, telusuri page table, dan lihat malloc mengambil RAM per page",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "file-systems",
+    minutes: 10,
+    icon: "hard-drive",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How file systems work",
+        summary: "Save a file into blocks, walk a path through directory tables, then watch free space break files apart",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja file system",
+        summary: "Simpan file ke dalam blok, telusuri path lewat tabel direktori, lalu lihat ruang kosong memecah file",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
+    slug: "cpu-cache",
+    minutes: 9,
+    icon: "cpu",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How a CPU cache works",
+        summary: "Find a byte through L1, L2 and L3, grow the data past each cache, and walk a matrix the fast way",
+        topic: "Performance",
+      },
+      id: {
+        title: "Cara kerja cache CPU",
+        summary: "Cari byte lewat L1, L2 dan L3, perbesar data melewati tiap cache, lalu jelajahi matriks dengan cara yang cepat",
+        topic: "Performa",
+      },
+    },
+  },
+  {
+    slug: "context-switching",
+    minutes: 9,
+    icon: "repeat",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How context switching works",
+        summary: "Block a task on the disk, save and load its registers, then pick a time slice for one core",
+        topic: "Systems",
+      },
+      id: {
+        title: "Cara kerja context switching",
+        summary: "Buat task menunggu disk, simpan dan muat register-nya, lalu pilih time slice untuk satu core",
+        topic: "Sistem",
+      },
+    },
+  },
+  {
     slug: "hash-tables",
     minutes: 9,
     icon: "hash",
