@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How public-key cryptography works | [/public-key-crypto](https://kelas.zakiego.com/public-key-crypto/) |
+| How digital signatures work | [/digital-signatures](https://kelas.zakiego.com/digital-signatures/) |
+| How authenticator codes work | [/totp](https://kelas.zakiego.com/totp/) |
+| How Content Security Policy works | [/csp](https://kelas.zakiego.com/csp/) |
+| How SSRF works | [/ssrf](https://kelas.zakiego.com/ssrf/) |
 | How a browser renders a page | [/browser-rendering](https://kelas.zakiego.com/browser-rendering/) |
 | How service workers work | [/service-workers](https://kelas.zakiego.com/service-workers/) |
 | How server-side rendering works | [/ssr](https://kelas.zakiego.com/ssr/) |

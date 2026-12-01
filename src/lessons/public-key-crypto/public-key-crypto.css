@@ -1,0 +1,57 @@
+/* Public-key crypto lesson. Classes are prefixed pkc- so they never clash with other lessons. */
+
+.pkc-dim { color: var(--muted); }
+.pkc-c { color: var(--amber); }
+.pkc-ok, .compare .val .pkc-ok { color: var(--green); }
+.pkc-bad { color: var(--red); }
+.pkc-pub { color: var(--green); }
+.pkc-priv { color: var(--amber); }
+.pipe-box .v.pkc-plain { color: var(--green); }
+.pkc-wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--amber); }
+
+/* What Bob shares and what he keeps */
+.pkc-ledger { display: grid; gap: 8px; margin-top: 16px; }
+.pkc-ledger > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.pkc-ledger .lab { font: 500 11px/1.6 var(--mono); color: var(--green); }
+.pkc-ledger .kept .lab { color: var(--amber); }
+.pkc-ledger b { font: 500 12.5px/1.5 var(--mono); color: var(--text); margin-right: 4px; }
+
+/* Byte by byte encryption */
+.pkc-table { display: grid; gap: 4px; }
+.pkc-row { display: grid; grid-template-columns: 28px 44px minmax(0, 1fr) 56px; gap: 10px; align-items: baseline; font: 400 13px/1.6 var(--mono); color: var(--text); }
+.pkc-row > :last-child { text-align: right; }
+.pkc-th { font-size: 11px; color: var(--muted); }
+.pkc-more { margin: 6px 0 0; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+
+/* Your own key pair */
+.pkc-primes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.pkc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pkc-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+#keys .compare > div { grid-template-columns: 82px minmax(0, 1fr); }
+.pkc-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; }
+.pkc-controls > .field:first-child { flex: 1 1 200px; }
+#keys [data-slot="segmented-control-item"] { white-space: nowrap; }
+.pkc-math { margin: 0; min-height: 4.8em; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+.pkc-result { display: flex; align-items: center; margin-top: 14px; min-height: 20px; }
+.pkc-result .status { line-height: 1.4; }
+.pkc-result .status:not(.ok):not(.bad) { color: var(--muted); }
+#k-keys, .pkc-math, #r-key { transition: background-color 600ms var(--ease-out); border-radius: 4px; }
+#k-keys.flash, .pkc-math.flash, #r-key.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+
+/* Real-size RSA */
+.pkc-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pkc-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pkc-log li { display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
+.pkc-log li.new { color: var(--text-2); }
+.pkc-log li.pkc-empty { display: block; }
+.pkc-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.pkc-cipher { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--amber); }
+.pkc-log li:not(.new) .pkc-cipher { opacity: 0.6; }
+.pkc-size { font-size: 11px; }
+
+@media (max-width: 640px) {
+  .pkc-primes { grid-template-columns: minmax(0, 1fr); }
+  .pkc-row { grid-template-columns: 22px 36px minmax(0, 1fr) 48px; gap: 8px; font-size: 12px; }
+  .pkc-log li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pkc-log li .pkc-cipher { grid-column: 1 / -1; grid-row: 2; }
+}

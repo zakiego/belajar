@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "public-key-crypto",
+    minutes: 10,
+    icon: "key",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How public-key cryptography works",
+        summary: "Make an RSA key pair, encrypt with the public key, and see why only the private key opens it",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja kriptografi public key",
+        summary: "Buat key pair RSA, enkripsi dengan public key, dan lihat kenapa hanya private key yang bisa membukanya",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "digital-signatures",
+    minutes: 8,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How digital signatures work",
+        summary: "Sign a message with a private key, check it with the public key, and break it by changing one byte",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja tanda tangan digital",
+        summary: "Tanda tangani pesan dengan private key, periksa dengan public key, lalu rusak dengan mengubah satu byte",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "totp",
+    minutes: 8,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How authenticator codes work",
+        summary: "Turn a shared secret and the clock into a 6-digit code with HMAC-SHA1, then knock the clock off",
+        topic: "Auth",
+      },
+      id: {
+        title: "Cara kerja kode authenticator",
+        summary: "Ubah secret bersama dan jam jadi kode 6 digit dengan HMAC-SHA1, lalu kacaukan jamnya",
+        topic: "Autentikasi",
+      },
+    },
+  },
+  {
+    slug: "csp",
+    minutes: 9,
+    icon: "shield",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Content Security Policy works",
+        summary: "Send a CSP header, watch it block an injected script, and see why the nonce changes every time",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja Content Security Policy",
+        summary: "Kirim header CSP, lihat ia memblokir script yang disusupkan, dan kenapa nonce-nya berganti setiap kali",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
+    slug: "ssrf",
+    minutes: 9,
+    icon: "cloud",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How SSRF works",
+        summary: "Trick a link preview into fetching the cloud's keys, then try to sneak past four defenses",
+        topic: "Security",
+      },
+      id: {
+        title: "Cara kerja SSRF",
+        summary: "Kelabui preview link agar mengambil kunci cloud, lalu coba lolos dari empat pertahanan",
+        topic: "Keamanan",
+      },
+    },
+  },
+  {
     slug: "browser-rendering",
     minutes: 10,
     icon: "layers",

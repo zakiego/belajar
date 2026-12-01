@@ -1,0 +1,102 @@
+---
+import "../../../lessons/csp/csp.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/csp/code";
+import { copy } from "../../../lessons/csp/copy";
+import { PAGE_NONCE } from "../../../lessons/csp/csp";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const chips = ["'self'", "https://cdn.test", `'nonce-${PAGE_NONCE}'`, "'unsafe-inline'", "'strict-dynamic'"];
+---
+
+<Lesson locale={locale} slug="csp" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-csp">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="csp-server" file="server.js" code={code.server} />
+      <CodeBlock name="csp-page" file="post.html" code={code.page} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="policy" title={t.policyTitle} muted={t.policyMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.header}</ui-field-label>
+          <ui-segmented-control id="p-mode" default-value="enforce">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="enforce">{t.enforce}</ui-segmented-control-item>
+            <ui-segmented-control-item value="report">{t.reportOnly}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label id="p-header-name">Content-Security-Policy</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="p-input" class="csp-mono" placeholder={t.policyPlaceholder} maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="csp-chips">
+          <span>{t.add}</span>
+          {chips.map((s) => <ui-button data-source={s}><button type="button" class="btn btn-secondary">{s}</button></ui-button>)}
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.thePage}</div>
+          <ol class="csp-items" id="p-items"></ol>
+        </div>
+        <div class="csp-result"><span class="status" id="p-status" aria-live="polite"></span></div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="csp-engine" file="browser.js" code={code.engine} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="nonce" title={t.nonceTitle} muted={t.nonceMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="csp-nonce-row">
+          <ui-field class="field">
+            <ui-field-label>{t.serverNonce}</ui-field-label>
+            <ui-segmented-control id="n-mode" default-value="fresh">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="fresh">{t.fresh}</ui-segmented-control-item>
+              <ui-segmented-control-item value="fixed">{t.fixed}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-button id="n-reload"><button type="button" class="btn btn-secondary"><Icon name="rotate-ccw" />{t.reload}</button></ui-button>
+        </div>
+        <div class="csp-visits" id="n-visits">
+          <div><p class="csp-step">{t.attackerVisit}</p><pre class="csp-wire" id="n-attacker"></pre></div>
+          <div><p class="csp-step">{t.comment}</p><pre class="csp-wire" id="n-comment"></pre></div>
+          <div><p class="csp-step">{t.victimVisit}</p><pre class="csp-wire" id="n-victim"></pre></div>
+        </div>
+        <div class="csp-result"><span class="status" id="n-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.nonceNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="csp-nonce" file="server.js" code={code.nonce} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/csp/main";
+</script>
