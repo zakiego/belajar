@@ -1,0 +1,40 @@
+/* Sample comments under the input */
+.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.samples > span { font: 510 13px/1 var(--sans); color: var(--muted); margin-right: 2px; }
+.samples .btn { height: 28px; padding: 0 12px; font: 500 12px/1 var(--mono); }
+
+/* Two controls side by side */
+.xss-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; }
+.xss-controls:first-child { margin-top: 0; }
+#escape [data-slot="segmented-control-item"], #backup [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+/* The parsed DOM tree */
+.dom { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.7 var(--mono); color: var(--text-2); min-height: 1.7em; }
+.dom .el { color: var(--text-2); }
+.dom .v { color: var(--muted); }
+.dom .t { color: var(--green); }
+.dom .bad, .dom .bad .v { color: var(--red); }
+.dom .bad { background: var(--red-bg); border-radius: 3px; }
+.dom, .wire { transition: background-color 600ms var(--ease-out); border-radius: 4px; }
+.dom.flash, .wire.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+
+/* Raw HTML and headers */
+.wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.wire .hl { color: var(--red); background: var(--red-bg); border-radius: 3px; }
+.wire .ins { color: var(--amber); }
+.wire .add { color: var(--green); }
+
+/* Verdict rows */
+.check-row { align-items: flex-start; line-height: 1.45; }
+.checks .check-row { margin-top: 10px; font-size: 13.5px; }
+.checks .check-row:first-child { margin-top: 18px; }
+.check-row svg { margin-top: 2px; }
+.check-row > span { min-width: 0; overflow-wrap: anywhere; }
+.check-row.warn svg { color: var(--amber); }
+.check-row.quiet { color: var(--muted); }
+.check-row.quiet svg { color: var(--muted); }
+.check-row code { font: 400 12.5px/1.4 var(--mono); color: var(--text); }
+.check-row a { color: var(--text-2); }
+
+.result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.status.warn { color: var(--amber); }
