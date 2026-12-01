@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "message-queues",
+    minutes: 9,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How message queues work",
+        summary: "Hand work to a queue, crash a worker mid-job, and watch the message come back until it lands in a dead-letter queue",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja message queue",
+        summary: "Serahkan kerjaan ke queue, buat worker crash di tengah jalan, dan lihat pesannya kembali sampai masuk dead-letter queue",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "idempotency",
+    minutes: 8,
+    icon: "copy",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How idempotency works",
+        summary: "Send the same payment twice, race two copies, and watch a stored key keep it to one charge",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja idempotency",
+        summary: "Kirim pembayaran yang sama dua kali, adu dua salinannya, dan lihat key yang tersimpan menjaganya tetap satu tagihan",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "cache-aside",
+    minutes: 9,
+    icon: "database",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How cache-aside works",
+        summary: "Put Redis in front of a database, fill it on a miss, expire it with a TTL, and delete the key on every write",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja cache-aside",
+        summary: "Taruh Redis di depan database, isi saat miss, biarkan kedaluwarsa lewat TTL, dan hapus key-nya setiap write",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "consistent-hashing",
+    minutes: 10,
+    icon: "server",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How consistent hashing works",
+        summary: "Put servers and keys on a hash ring, add a server, and see only a few keys move where hash % N moves almost all",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja consistent hashing",
+        summary: "Taruh server dan key di hash ring, tambah satu server, dan lihat cuma sedikit key yang pindah sementara hash % N memindahkan hampir semuanya",
+        topic: "Backend",
+      },
+    },
+  },
+  {
+    slug: "circuit-breakers",
+    minutes: 9,
+    icon: "shield",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How circuit breakers work",
+        summary: "Trip a breaker on a failing service, fail fast while it's open, then let one trial call close it again",
+        topic: "Backend",
+      },
+      id: {
+        title: "Cara kerja circuit breaker",
+        summary: "Buat breaker trip saat service gagal, tolak panggilan dengan cepat selama open, lalu biarkan satu panggilan uji menutupnya lagi",
+        topic: "Backend",
+      },
+    },
+  },
+  {
     slug: "public-key-crypto",
     minutes: 10,
     icon: "key",

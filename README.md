@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How message queues work | [/message-queues](https://kelas.zakiego.com/message-queues/) |
+| How idempotency works | [/idempotency](https://kelas.zakiego.com/idempotency/) |
+| How cache-aside works | [/cache-aside](https://kelas.zakiego.com/cache-aside/) |
+| How consistent hashing works | [/consistent-hashing](https://kelas.zakiego.com/consistent-hashing/) |
+| How circuit breakers work | [/circuit-breakers](https://kelas.zakiego.com/circuit-breakers/) |
 | How public-key cryptography works | [/public-key-crypto](https://kelas.zakiego.com/public-key-crypto/) |
 | How digital signatures work | [/digital-signatures](https://kelas.zakiego.com/digital-signatures/) |
 | How authenticator codes work | [/totp](https://kelas.zakiego.com/totp/) |
