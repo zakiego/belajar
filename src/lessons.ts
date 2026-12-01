@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "promises",
+    minutes: 9,
+    icon: "clock",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How promises work",
+        summary: "Follow a promise from pending to settled, chain then and catch, and race several with all and any",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja promise",
+        summary: "Ikuti promise dari pending sampai selesai, rangkai then dan catch, lalu adu beberapa dengan all dan any",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "closures",
+    minutes: 8,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How closures work",
+        summary: "Return a function that keeps its scope alive, then see why var in a loop prints the same number",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja closure",
+        summary: "Kembalikan fungsi yang menjaga scope-nya tetap hidup, lalu lihat kenapa var di loop mencetak angka yang sama",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "garbage-collection",
+    minutes: 9,
+    icon: "rotate-ccw",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How garbage collection works",
+        summary: "Mark what the roots can reach, sweep the rest, and leak memory through a forgotten listener",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja garbage collection",
+        summary: "Tandai yang terjangkau dari root, sapu sisanya, lalu bikin memory leak lewat listener yang lupa dilepas",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "debounce",
+    minutes: 8,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How debounce and throttle work",
+        summary: "Hold back a burst of keystrokes and scroll events, then count the calls you save",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja debounce dan throttle",
+        summary: "Tahan rentetan ketikan dan event scroll, lalu hitung panggilan yang berhasil dihemat",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
+    slug: "web-workers",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How Web Workers work",
+        summary: "Move heavy work off the main thread, pass messages, and keep the page smooth",
+        topic: "JavaScript",
+      },
+      id: {
+        title: "Cara kerja Web Worker",
+        summary: "Pindahkan kerja berat dari main thread, kirim pesan, dan jaga halaman tetap mulus",
+        topic: "JavaScript",
+      },
+    },
+  },
+  {
     slug: "git",
     minutes: 10,
     icon: "hash",

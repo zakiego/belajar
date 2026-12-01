@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How promises work | [/promises](https://kelas.zakiego.com/promises/) |
+| How closures work | [/closures](https://kelas.zakiego.com/closures/) |
+| How garbage collection works | [/garbage-collection](https://kelas.zakiego.com/garbage-collection/) |
+| How debounce and throttle work | [/debounce](https://kelas.zakiego.com/debounce/) |
+| How Web Workers work | [/web-workers](https://kelas.zakiego.com/web-workers/) |
 | How Git works | [/git](https://kelas.zakiego.com/git/) |
 | How containers work | [/containers](https://kelas.zakiego.com/containers/) |
 | How CI/CD works | [/ci-cd](https://kelas.zakiego.com/ci-cd/) |

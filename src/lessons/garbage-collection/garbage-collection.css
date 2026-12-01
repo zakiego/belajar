@@ -1,0 +1,70 @@
+/* Shared bits */
+.gc-muted { color: var(--muted); }
+.compare .val.gc-ok, .gc-ok { color: var(--green); }
+.compare .val.gc-warn, .gc-warn { color: var(--amber); }
+.compare .val.gc-muted { color: var(--muted); }
+.compare .val .gc-muted { margin-left: 6px; }
+
+/* Heap graph: boxes for objects, dashed boxes for roots, arrows for references */
+.gc-graph { display: block; width: 100%; height: auto; overflow: visible; }
+.gc-graph ~ .panel { margin-top: 28px; }
+.gc-node { transition: opacity 500ms var(--ease-out); }
+.gc-node rect { fill: var(--l2); stroke: var(--line-3); stroke-width: 1; transition: stroke 300ms var(--ease-out), fill 300ms var(--ease-out); }
+.gc-node text { font: 500 11px var(--mono); fill: var(--text); text-anchor: middle; dominant-baseline: central; transition: fill 300ms var(--ease-out); }
+.gc-node.gc-root rect { fill: var(--l1); stroke-dasharray: 3 3; }
+.gc-node.gc-root text { fill: var(--muted); }
+.gc-node[data-state="hidden"] { opacity: 0; }
+.gc-node[data-state="lost"] rect { stroke: var(--amber); }
+.gc-node[data-state="lost"] text { fill: var(--amber); }
+.gc-node[data-state="marked"] rect { stroke: var(--green); fill: var(--green-bg); }
+.gc-node[data-state="marked"] text { fill: var(--green); }
+.gc-node[data-state="freed"] { opacity: 0.16; }
+.gc-node[data-state="freed"] rect { stroke-dasharray: 3 3; }
+
+/* An arrow draws in when a reference is made, and fades when it's cut */
+.gc-line {
+  fill: none; stroke: var(--line-3); stroke-width: 1.5; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms var(--ease-in-out), opacity 400ms var(--ease-out), stroke 300ms var(--ease-out);
+}
+.gc-head { fill: var(--line-3); opacity: 0; transition: opacity 300ms var(--ease-out), fill 300ms var(--ease-out); }
+.gc-edge:not([data-state="hidden"]) .gc-line { stroke-dashoffset: 0; }
+.gc-edge:is([data-state="on"], [data-state="live"]) .gc-head { opacity: 1; transition-delay: 400ms; }
+.gc-edge[data-state="cut"] .gc-line { opacity: 0.2; }
+.gc-edge[data-state="cut"] .gc-head { opacity: 0.2; }
+.gc-edge[data-state="live"] .gc-line { stroke: var(--green); }
+.gc-edge[data-state="live"] .gc-head { fill: var(--green); }
+
+/* Reference chips: pressed means cut */
+.gc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gc-chip { font: 500 12px/1 var(--mono); }
+.gc-chip[aria-pressed="true"] { color: var(--red); text-decoration: line-through; }
+.gc-why > div { grid-template-columns: 64px minmax(0, 1fr); }
+#gc-heap-kb, #gc-mb { border-radius: 3px; font-variant-numeric: tabular-nums; transition: background-color 600ms var(--ease-out); }
+#gc-heap-kb.flash, #gc-mb.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+.gc-result {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px;
+}
+.gc-result .status { min-width: 0; line-height: 1.4; }
+.gc-result .actions { margin-left: auto; }
+
+/* Leak: one cell per closed panel still in memory */
+#leak [data-slot="segmented-control-item"] { white-space: nowrap; }
+.gc-bar { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.gc-cell { height: 28px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line); }
+.gc-cell.held { background: var(--red-bg); box-shadow: inset 0 0 0 1px var(--red); }
+.gc-cell.loose { background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line-3); }
+#gc-holds .check-row { align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.5; }
+#gc-holds .check-row:first-child { margin-top: 0; }
+#gc-holds .check-row svg { margin-top: 2px; }
+#gc-holds .check-row.bad svg { color: var(--amber); }
+.gc-name { font: 500 12.5px/1.5 var(--mono); color: var(--text); margin-right: 4px; }
+.gc-empty { margin: 0; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+
+@media (max-width: 640px) {
+  #leak [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #leak [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  .gc-bar { gap: 3px; }
+  .gc-cell { height: 22px; }
+}

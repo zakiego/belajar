@@ -1,0 +1,101 @@
+---
+import "../../../lessons/closures/closures.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/closures/code";
+import { copy } from "../../../lessons/closures/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="closures" description={t.description}>
+  <Demo id="remember" title={t.flowTitle} first>
+    <StepStage id="flow-closure" />
+    <Fragment slot="code">
+      <CodeBlock name="counter" file="counter.js" code={code.counter} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="factory" title={t.factoryTitle} muted={t.factoryMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.countLives}</ui-field-label>
+          <ui-segmented-control id="cf-mode" default-value="own">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="own">{t.inside}</ui-segmented-control-item>
+            <ui-segmented-control-item value="shared">{t.outside}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.counters} <b id="cf-count">0 / 4</b></div>
+          <div class="cl-list" id="cf-list"></div>
+        </div>
+        <div class="cl-result">
+          <span class="status" id="cf-status" aria-live="polite"></span>
+          <ui-button id="cf-new" focusable-when-disabled><button type="button" class="btn btn-primary">{t.newCounter}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <div data-variant="own"><CodeBlock name="own" file="counter.js" code={code.own} /></div>
+      <div data-variant="shared" hidden><CodeBlock name="shared" file="counter.js" code={code.shared} /></div>
+    </Fragment>
+  </Demo>
+
+  <Demo id="loop" title={t.loopTitle} muted={t.loopMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.declareWith}</ui-field-label>
+          <ui-segmented-control id="lp-decl" default-value="var">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="var">var</ui-segmented-control-item>
+            <ui-segmented-control-item value="let">let</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="field cl-len">
+          <div class="cl-len-head">
+            <ui-field-label>{t.loopLength}</ui-field-label>
+            <span class="cl-len-now" id="lp-n">n = 3</span>
+          </div>
+          <ui-slider id="lp-len" default-value="3" min="3" max="6" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.callbacks}</div>
+          <div id="lp-diagram"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.console}</div>
+          <div class="cl-out" id="lp-out"></div>
+        </div>
+        <div class="cl-result">
+          <span class="status" id="lp-status" aria-live="polite"></span>
+          <ui-button id="lp-run" focusable-when-disabled><button type="button" class="btn btn-primary">{t.runLoop}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="loop" file="loop.js" code={code.loop} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/closures/main";
+</script>
