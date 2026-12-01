@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How a browser renders a page | [/browser-rendering](https://kelas.zakiego.com/browser-rendering/) |
+| How service workers work | [/service-workers](https://kelas.zakiego.com/service-workers/) |
+| How server-side rendering works | [/ssr](https://kelas.zakiego.com/ssr/) |
+| How hydration works | [/hydration](https://kelas.zakiego.com/hydration/) |
+| How lazy loading works | [/lazy-loading](https://kelas.zakiego.com/lazy-loading/) |
 | How promises work | [/promises](https://kelas.zakiego.com/promises/) |
 | How closures work | [/closures](https://kelas.zakiego.com/closures/) |
 | How garbage collection works | [/garbage-collection](https://kelas.zakiego.com/garbage-collection/) |

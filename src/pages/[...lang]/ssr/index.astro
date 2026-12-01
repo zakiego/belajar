@@ -1,0 +1,138 @@
+---
+import "../../../lessons/ssr/ssr.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/ssr/code";
+import { copy } from "../../../lessons/ssr/copy";
+import { PRICE_CHANGE } from "../../../lessons/ssr/timing";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const l = copy[locale].load;
+const code = samples(copy[locale].code);
+const MAX_MIN = 40;
+---
+
+<Lesson locale={locale} slug="ssr" description={t.description}>
+  <Demo id="who" title={t.flowTitle} first>
+    <StepStage id="flow-ssr">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: t.server },
+          { id: "db", icon: "database", label: t.database },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="client.js" code={code.client} />
+      <CodeBlock name="server" file="server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="race" title={t.loadTitle} muted={t.loadMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.mode}</ui-field-label>
+          <ui-segmented-control id="ld-mode" default-value="csr">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="csr">CSR</ui-segmented-control-item>
+            <ui-segmented-control-item value="ssr">SSR</ui-segmented-control-item>
+            <ui-segmented-control-item value="ssg">SSG</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="sr-slider">
+          <div class="sr-slider-head"><ui-field-label>{t.rtt}</ui-field-label><span class="sr-now" id="ld-rtt-now"></span></div>
+          <ui-slider id="ld-rtt" default-value="100" min="20" max="400" step="20">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="sr-slider">
+          <div class="sr-slider-head"><ui-field-label>{t.data}</ui-field-label><span class="sr-now" id="ld-data-now"></span></div>
+          <ui-slider id="ld-data" default-value="200" min="20" max="800" step="20">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="sr-chart" id="ld-chart" aria-hidden="true"></div>
+        <div class="sr-legend" aria-hidden="true">
+          <span><i class="net"></i>{l.legendNet}</span>
+          <span><i class="server"></i>{l.legendServer}</span>
+          <span><i class="cpu"></i>{l.legendCpu}</span>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare sr-figures" style="margin-top:0">
+            <div><span class="lab">{t.ttfb}</span><span class="val" id="ld-ttfb"></span></div>
+            <div><span class="lab">{t.content}</span><span class="val" id="ld-content"></span></div>
+            <div><span class="lab">{t.interactive}</span><span class="val" id="ld-interactive"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.received} <b id="ld-note"></b></div>
+          <pre class="sr-wire" id="ld-html"></pre>
+        </div>
+        <div class="sr-result">
+          <span class="status" id="ld-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="modes" file="server.js" code={code.modes} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="fresh" title={t.freshTitle} muted={t.freshMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.mode}</ui-field-label>
+          <ui-segmented-control id="fr-mode" default-value="ssg">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="ssr">SSR</ui-segmented-control-item>
+            <ui-segmented-control-item value="ssg">SSG</ui-segmented-control-item>
+            <ui-segmented-control-item value="isr">ISR</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="sr-slider">
+          <div class="sr-slider-head"><ui-field-label>{t.minute}</ui-field-label><span class="sr-now" id="fr-now"></span></div>
+          <ui-slider id="fr-slider" default-value="0" min="0" max={MAX_MIN} step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <div class="sr-drop" style={`--at:${PRICE_CHANGE / MAX_MIN}`}></div>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="sr-scale" aria-hidden="true">
+          <span>0</span><span class="sr-scale-drop" style={`left:${(PRICE_CHANGE / MAX_MIN) * 100}%`}>{t.priceDrop}</span><span>{MAX_MIN}</span>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.pageShows}</span><span class="val" id="fr-shows"></span></div>
+            <div><span class="lab">{t.realPrice}</span><span class="val" id="fr-real"></span></div>
+            <div><span class="lab">{t.renderedAt}</span><span class="val" id="fr-at"></span></div>
+          </div>
+        </div>
+        <div class="sr-result">
+          <span class="status" id="fr-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="fresh" file="product.js" code={code.fresh} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/ssr/main";
+</script>

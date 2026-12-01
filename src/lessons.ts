@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "browser-rendering",
+    minutes: 10,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How a browser renders a page",
+        summary: "Turn HTML and CSS into trees, boxes and pixels, then see what a reflow really costs",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara browser merender halaman",
+        summary: "Ubah HTML dan CSS jadi pohon, kotak, lalu piksel, dan lihat seberapa mahal sebuah reflow",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "service-workers",
+    minutes: 10,
+    icon: "cog",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How service workers work",
+        summary: "Put a worker between the page and the network, cache what matters, then keep working offline",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja service worker",
+        summary: "Taruh worker di antara halaman dan jaringan, cache yang penting, lalu tetap jalan saat offline",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "ssr",
+    minutes: 9,
+    icon: "server",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How server-side rendering works",
+        summary: "Compare CSR, SSR and static pages by what the browser gets and when the content shows up",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja server-side rendering",
+        summary: "Bandingkan CSR, SSR, dan halaman statis dari apa yang diterima browser dan kapan kontennya muncul",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "hydration",
+    minutes: 9,
+    icon: "mouse-pointer-click",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How hydration works",
+        summary: "Paint server HTML, load the JavaScript, then attach handlers to a button that only looked ready",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja hydration",
+        summary: "Tampilkan HTML dari server, muat JavaScript, lalu pasang handler ke tombol yang tadinya cuma terlihat siap",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "lazy-loading",
+    minutes: 9,
+    icon: "timer",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How lazy loading works",
+        summary: "Load images as they near the screen, split code with import(), and count the bytes you save",
+        topic: "Performance",
+      },
+      id: {
+        title: "Cara kerja lazy loading",
+        summary: "Muat gambar saat mendekati layar, pecah kode dengan import(), lalu hitung byte yang dihemat",
+        topic: "Performa",
+      },
+    },
+  },
+  {
     slug: "promises",
     minutes: 9,
     icon: "clock",
