@@ -1,0 +1,42 @@
+.side-hint { color: var(--muted); font-weight: 400; }
+
+/* Handshake */
+.tcp-states { margin-top: 14px; }
+.tcp-states .val { color: var(--text-2); }
+
+/* Segments: sequence number on top, bytes below */
+.segs { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 6px; }
+.seg {
+  min-width: 0; padding: 8px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background-color 600ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.seg .sq { display: block; font: 400 11px/1 var(--mono); color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.seg .d { display: block; min-height: 1.4em; font: 400 12px/1.4 var(--mono); color: var(--text); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.sp { color: var(--muted); }
+.seg.lost { box-shadow: inset 0 0 0 1px var(--red); background: var(--red-bg); }
+.seg.lost .d { color: var(--red); }
+.seg.slot { background: transparent; box-shadow: none; outline: 1px dashed var(--line-3); outline-offset: -1px; }
+.seg.got { box-shadow: inset 0 0 0 1px var(--line-3); }
+.seg.resent { box-shadow: inset 0 0 0 1px var(--amber); }
+.seg.resent .d { color: var(--amber); }
+.seg.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+/* ACKs the receiver sent */
+.acks { display: flex; flex-wrap: wrap; gap: 6px; }
+.ack { font: 500 11px/1 var(--mono); padding: 6px 9px; border-radius: 9999px; color: var(--green); box-shadow: inset 0 0 0 1px var(--line-2); font-variant-numeric: tabular-nums; }
+.ack.dup { color: var(--red); background: var(--red-bg); }
+
+/* Out of order */
+.arrivals { display: flex; flex-wrap: wrap; gap: 8px; min-height: 32px; }
+.arrivals .btn { font: 400 12px/1 var(--mono); gap: 8px; }
+.arrivals .btn .sq { color: var(--muted); font-size: 11px; }
+#reorder .compare .lab { white-space: nowrap; }
+.tcp-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+#ro-status { min-width: 0; line-height: 1.4; }
+
+@media (max-width: 640px) {
+  .seg { padding: 6px; }
+  .seg .d { font-size: 11px; }
+}
