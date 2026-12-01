@@ -1,0 +1,128 @@
+---
+import "../../lessons/dns/dns.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/dns/code";
+---
+
+<Lesson slug="dns" description="Type a domain and follow the lookup from your resolver to the root, the TLD and the domain's own name server. Then see how the cache answers instantly until the TTL runs out.">
+  <Demo id="lookup" title="Follow one lookup" first>
+    <StepStage id="flow-lookup">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "resolver", icon: "router", label: "Resolver" },
+          { id: "root", icon: "globe", label: "Root" },
+          { id: "tld", icon: "layers", label: ".com" },
+          { id: "auth", icon: "server", label: "Name server" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="stub" file="device.js" code={code.stub} />
+      <CodeBlock name="resolver" file="resolver.js" code={code.resolver} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="records" title="One name, many records" muted="each type answers a different question">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="dns-controls">
+          <ui-field class="field">
+            <ui-field-label>Name</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="rr-name" placeholder="Try www.shop.com" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Type</ui-field-label>
+            <ui-segmented-control id="rr-type" default-value="A">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="A">A</ui-segmented-control-item>
+              <ui-segmented-control-item value="AAAA">AAAA</ui-segmented-control-item>
+              <ui-segmented-control-item value="CNAME">CNAME</ui-segmented-control-item>
+              <ui-segmented-control-item value="MX">MX</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <p class="dns-hint" id="rr-hint"></p>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">Answer</div>
+          <div class="dns-rrs" id="rr-out"></div>
+        </div>
+        <div class="dns-result">
+          <span class="status" id="rr-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="zone" file="shop.com.zone" code={code.zoneFile} />
+      <CodeBlock name="lookup" file="nameserver.js" code={code.lookup} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cache" title="The cache skips it all" muted="for as long as the TTL says">
+    <StepStage id="flow-cache">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "resolver", icon: "router", label: "Resolver" },
+          { id: "servers", icon: "layers", label: "Name servers" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="cache" file="resolver.js" code={code.cache} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="ttl" title="Pick a TTL" muted="and live with stale answers">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="dns-controls">
+          <ui-field class="field">
+            <ui-field-label>TTL on the record</ui-field-label>
+            <ui-segmented-control id="ttl-input" default-value="300">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="60">1 min</ui-segmented-control-item>
+              <ui-segmented-control-item value="300">5 min</ui-segmented-control-item>
+              <ui-segmented-control-item value="3600">1 hour</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <div class="dns-clock">
+            <span class="dns-clock-label">Clock</span>
+            <span class="dns-clock-now" id="ttl-clock">0:00</span>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">name server</span><span class="val" id="ttl-origin"></span></div>
+            <div><span class="lab">cache</span><span class="val" id="ttl-cached"></span></div>
+          </div>
+          <div class="dns-ttl" aria-hidden="true"><i id="ttl-bar"></i></div>
+        </div>
+        <div class="dns-actions">
+          <ui-button id="ttl-lookup"><button type="button" class="btn btn-primary">Look up shop.com</button></ui-button>
+          <ui-button id="ttl-wait1"><button type="button" class="btn btn-secondary">Wait 1 min</button></ui-button>
+          <ui-button id="ttl-wait10"><button type="button" class="btn btn-secondary">Wait 10 min</button></ui-button>
+          <ui-button id="ttl-move"><button type="button" class="btn btn-secondary">Move the site</button></ui-button>
+        </div>
+        <div class="dns-result">
+          <span class="status" id="ttl-status" aria-live="polite"></span>
+        </div>
+        <div class="dns-log" id="ttl-log"></div>
+        <p class="note"><Icon name="warning" />A long TTL means fewer lookups, but a move takes that long to reach everyone</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ttl" file="dns.js" code={code.ttl} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/dns/main";
+</script>
