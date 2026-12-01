@@ -1,0 +1,106 @@
+---
+import "../../../lessons/transactions/transactions.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/transactions/code";
+import { copy } from "../../../lessons/transactions/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="transactions" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-transfer">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "monitor", label: t.app },
+          { id: "db", icon: "database", label: t.database },
+          { id: "wal", icon: "hard-drive", label: t.wal },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="transfer" file="transfer.js" code={code.transfer} />
+      <CodeBlock name="database" file="database.js" code={code.database} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="console" title={t.consoleTitle} muted={t.consoleMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <div class="tx-amount-head">
+            <ui-field-label>{t.amount}</ui-field-label>
+            <span class="tx-amount" id="tx-amount">300</span>
+          </div>
+          <ui-slider id="tx-slider" default-value="300" min="100" max="700" step="100">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="tx-buttons">
+          <ui-button data-stmt="begin"><button type="button" class="btn btn-secondary">BEGIN</button></ui-button>
+          <ui-button data-stmt="debit"><button type="button" class="btn btn-secondary">{t.debit}</button></ui-button>
+          <ui-button data-stmt="credit"><button type="button" class="btn btn-secondary">{t.credit}</button></ui-button>
+          <ui-button data-stmt="commit"><button type="button" class="btn btn-secondary">COMMIT</button></ui-button>
+          <ui-button data-stmt="rollback"><button type="button" class="btn btn-secondary">ROLLBACK</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.session}</div>
+          <pre class="tx-term" id="tx-term" aria-live="polite"></pre>
+        </div>
+        <div class="tx-views">
+          <div class="panel auto">
+            <div class="panel-label">{t.committedView}</div>
+            <div id="tx-committed"></div>
+          </div>
+          <div class="panel auto">
+            <div class="panel-label">{t.ownView}</div>
+            <div id="tx-own"></div>
+          </div>
+        </div>
+        <div class="tx-result">
+          <span class="status" id="tx-status" aria-live="polite"></span>
+          <ui-button id="tx-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="warning" />{t.checkNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="session" file="transfer.sql" code={code.session} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="race" title={t.raceTitle} muted={t.raceMuted}>
+    <StepStage id="flow-race">
+      <FlowNodes
+        nodes={[
+          { id: "a", icon: "user", label: t.sessionA },
+          { id: "db", icon: "database", label: t.database },
+          { id: "b", icon: "user", label: t.sessionB },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="withdraw" file="withdraw.js" code={code.withdraw} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/transactions/main";
+</script>

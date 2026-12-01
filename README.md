@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How database transactions work | [/transactions](https://kelas.zakiego.com/transactions/) |
+| How SQL joins work | [/sql-joins](https://kelas.zakiego.com/sql-joins/) |
+| How database replication works | [/replication](https://kelas.zakiego.com/replication/) |
+| How database sharding works | [/sharding](https://kelas.zakiego.com/sharding/) |
+| How connection pooling works | [/connection-pooling](https://kelas.zakiego.com/connection-pooling/) |
 | How message queues work | [/message-queues](https://kelas.zakiego.com/message-queues/) |
 | How idempotency works | [/idempotency](https://kelas.zakiego.com/idempotency/) |
 | How cache-aside works | [/cache-aside](https://kelas.zakiego.com/cache-aside/) |

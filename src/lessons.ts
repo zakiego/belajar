@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "transactions",
+    minutes: 10,
+    icon: "list-checks",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database transactions work",
+        summary: "Move money in a transaction, crash it halfway, and catch two withdrawals losing an update",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja transaction database",
+        summary: "Pindahkan uang dalam transaction, buat crash di tengah jalan, lalu tangkap dua penarikan yang kehilangan update",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "sql-joins",
+    minutes: 8,
+    icon: "arrow-left-right",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How SQL joins work",
+        summary: "Match rows across two tables, then switch between INNER, LEFT, RIGHT and FULL joins",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja SQL join",
+        summary: "Cocokkan baris di dua tabel, lalu ganti antara INNER, LEFT, RIGHT, dan FULL join",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "replication",
+    minutes: 10,
+    icon: "copy",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database replication works",
+        summary: "Ship the WAL to a replica, read before it catches up, then crash the primary",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja replikasi database",
+        summary: "Kirim WAL ke replica, baca sebelum ia menyusul, lalu matikan primary-nya",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "sharding",
+    minutes: 10,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How database sharding works",
+        summary: "Route rows to shards by key, find the hot shard, and see which queries hit them all",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja sharding database",
+        summary: "Arahkan row ke shard berdasarkan key, temukan hot shard, dan lihat query mana yang mengenai semuanya",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
+    slug: "connection-pooling",
+    minutes: 9,
+    icon: "cable",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How connection pooling works",
+        summary: "Count what a new connection costs, then flood a pool until requests start waiting",
+        topic: "Databases",
+      },
+      id: {
+        title: "Cara kerja connection pooling",
+        summary: "Hitung harga sebuah koneksi baru, lalu banjiri pool sampai request mulai menunggu",
+        topic: "Basis data",
+      },
+    },
+  },
+  {
     slug: "message-queues",
     minutes: 9,
     icon: "list-checks",
