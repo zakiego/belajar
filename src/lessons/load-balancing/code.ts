@@ -1,6 +1,10 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { LoadBalancingCopy } from "./copy";
 
-export const proxy = `const servers = ["10.0.0.11", "10.0.0.12", "10.0.0.13"];
+export const samples = (c: LoadBalancingCopy["code"]) => {
+
+const proxy = `const servers = ["10.0.0.11", "10.0.0.12", "10.0.0.13"];
 let next = 0;
 
 http.createServer((req, res) => {               //#listen
@@ -16,22 +20,22 @@ http.createServer((req, res) => {               //#listen
   req.pipe(upstream);                             //#forward
 }).listen(80);                                    //#listen`;
 
-export const algorithms = `// take turns, one after another
+const algorithms = `// ${c.takeTurns}
 function roundRobin(servers) {                 //#rr
   return servers[count++ % servers.length];    //#rr
 }
 
-// the server with the fewest open requests
+// ${c.fewestOpen}
 function leastConnections(servers) {           //#lc
   return servers.reduce((a, b) => (b.open < a.open ? b : a)); //#lc
 }
 
-// the same visitor always lands on the same server
+// ${c.sameVisitor}
 function ipHash(servers, ip) {                 //#hash
   return servers[fnv1a(ip) % servers.length];  //#hash
 }`;
 
-export const health = `setInterval(async () => {
+const health = `setInterval(async () => {
   for (const s of servers) {                     //#check
     const res = await fetch(\`http://\${s.host}/health\`).catch(() => null); //#check
     s.healthy = res?.ok ?? false;                //#mark
@@ -44,10 +48,10 @@ function pick() {
   return pool[count++ % pool.length];            //#pool
 }
 
-// a server that died since the last check
+// ${c.diedSince}
 const reply = await forward(pick(), req).catch(() => 502); //#fail`;
 
-export const memory = `const sessions = new Map(); // in this server's memory
+const memory = `const sessions = new Map(); // ${c.inMemory}
 
 app.post("/cart", (req, res) => {
   const cart = sessions.get(req.cookies.sid) ?? []; //#add
@@ -58,11 +62,14 @@ app.get("/cart", (req, res) => {
   res.json(sessions.get(req.cookies.sid) ?? []); //#miss,sticky,crash
 });`;
 
-export const sticky = `// sticky sessions: the load balancer pins you to one server
+const sticky = `// ${c.sticky}
 const host = req.cookies.lb ?? pick();            //#sticky
 res.setHeader("Set-Cookie", \`lb=\${host}\`);       //#sticky`;
 
-export const store = `// a shared store: every server reads the same Redis
+const store = `// ${c.shared}
 const key = \`cart:\${req.cookies.sid}\`;            //#set,get
 const cart = JSON.parse(await redis.get(key)) ?? []; //#get
 await redis.set(key, JSON.stringify([...cart, item])); //#set`;
+
+  return { proxy, algorithms, health, memory, sticky, store };
+};

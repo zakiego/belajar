@@ -1,0 +1,106 @@
+---
+import "../../../lessons/sql-injection/sql-injection.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/sql-injection/code";
+import { copy } from "../../../lessons/sql-injection/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="sql-injection" description={t.description}>
+  <div class="sql-key" slot="intro" aria-label={t.legend}>
+    <span><i class="data"></i>{t.keyData}</span>
+    <span><i class="inj"></i>{t.keyInj}</span>
+    <span><i class="cmt"></i>{t.keyCmt}</span>
+  </div>
+
+  <Demo id="login" title={t.loginTitle} first>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="sql-fields">
+          <ui-field class="field">
+            <ui-field-label>{t.name}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="login-name" placeholder={t.namePlaceholder} maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.password}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="login-pass" placeholder={t.passwordPlaceholder} maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.builtQuery}</div>
+          <pre class="sql" id="login-sql"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.rowsBack}</div>
+          <div id="login-rows"></div>
+        </div>
+        <div class="sql-result">
+          <span class="status" id="login-status" aria-live="polite"></span>
+        </div>
+        <p class="sql-try">{t.tryLoginA} <code>'</code> {t.tryLoginB} <code>' OR '1'='1</code> {t.tryLoginC}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="login" file="server.js" code={code.login} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="union" title={t.unionTitle} muted={t.unionMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.searchProducts}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="sql-in" id="search-q" placeholder={t.searchPlaceholder} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.builtQuery}</div>
+          <pre class="sql" id="search-sql"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.searchResults}</div>
+          <div id="search-rows"></div>
+        </div>
+        <div class="sql-result">
+          <span class="status" id="search-status" aria-live="polite"></span>
+        </div>
+        <p class="sql-try">{t.tryUnion} <code>' UNION SELECT name, password FROM users --</code></p>
+        <p class="note"><Icon name="warning" />{t.unionNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="search" file="server.js" code={code.search} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="params" title={t.paramsTitle} muted={t.paramsMuted}>
+    <StepStage id="flow-params">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: t.appServer },
+          { id: "db", icon: "database", label: t.database },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="unsafe" file="server.js" code={code.unsafe} />
+      <CodeBlock name="safe" file="server-fixed.js" code={code.safe} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/sql-injection/main";
+</script>

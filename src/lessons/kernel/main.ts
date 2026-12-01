@@ -4,10 +4,16 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Ctx, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, label, short } from "../../kit/util";
+import { copy } from "./copy";
+
+const T = pick(copy);
+const Y = T.syscall;
+const S = T.sched;
 
 const OPS = {
   trap: (dur = 1200): PipeNode => ({ op: "syscall", icon: "zap", dur, color: "var(--amber)" }),
@@ -46,14 +52,14 @@ const hexBytes = (s: string, n = 16) => {
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write a short note, then try to put it on the disk yourself",
-      button: "Write to the disk directly",
+      caption: Y.write,
+      button: Y.writeDirect,
       validate: () => input()!.reportValidity(),
       enter() {
         light(null);
         flow.active("app");
-        panel.innerHTML = `${label("Your app")}
-          <ui-field class="field"><ui-field-label>Note</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.note)}" placeholder="Write a short note" maxlength="24" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>`;
+        panel.innerHTML = `${label(Y.yourApp)}
+          <ui-field class="field"><ui-field-label>${Y.note}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.note)}" placeholder="${Y.notePlaceholder}" maxlength="24" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => (state.note = el.value));
         el.addEventListener("keydown", (e) => {
@@ -64,19 +70,19 @@ const hexBytes = (s: string, n = 16) => {
       },
     },
     {
-      pending: "Trying…",
-      caption: "The CPU refuses. Code in ring 3 can't touch the disk, so the app dies",
-      button: "Ask the kernel instead",
+      pending: Y.trying,
+      caption: Y.refuses,
+      button: Y.askKernel,
       async enter(ctx) {
         light("direct");
         flow.active("app");
-        panel.innerHTML = `${label("The app runs")}<p class="term">outsb(0x1f0, ${cStr(short(state.note, 16))}, ${len()});</p>
-          <div class="check-row bad reveal" style="--d:400ms">${svg("x")}I/O ports are for ring 0 only, so the CPU raises a fault</div>`;
+        panel.innerHTML = `${label(Y.appRuns)}<p class="term">outsb(0x1f0, ${cStr(short(state.note, 16))}, ${len()});</p>
+          <div class="check-row bad reveal" style="--d:400ms">${svg("x")}${Y.ring0Only}</div>`;
         await ctx.wait(1400);
         await flow.move(ctx, "app", "kernel", "#GP fault", "bad");
         ring(0);
         flow.active("kernel");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("cog")}The kernel's fault handler kills the app</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("cog")}${Y.handlerKills}</div>`);
         await flow.move(ctx, "kernel", "app", "SIGSEGV", "bad");
         ring(3);
         flow.active("app");
@@ -84,48 +90,48 @@ const hexBytes = (s: string, n = 16) => {
       },
     },
     {
-      pending: "Calling write()…",
-      caption: "libc puts the call number and the arguments in CPU registers",
-      button: "Run syscall",
+      pending: Y.calling,
+      caption: Y.registers,
+      button: Y.runSyscall,
       async enter(ctx) {
         light("call");
         flow.active("app");
-        panel.innerHTML = `${label("The app calls")}<p class="term">write(3, ${cStr(state.note)}, ${len()});</p>`;
+        panel.innerHTML = `${label(Y.appCalls)}<p class="term">write(3, ${cStr(state.note)}, ${len()});</p>`;
         await flow.move(ctx, "app", "libc", `write(3, …, ${len()})`);
         flow.active("libc");
         light(["call", "regs"]);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div style="margin-top:16px">${label("CPU registers")}<div class="regs">${reg("rax", "1", "write is call 1")}${reg("rdi", "3", "the file", 250)}${reg("rsi", BUF, "your note", 500)}${reg("rdx", String(len()), "bytes", 750)}</div></div>`,
+          `<div style="margin-top:16px">${label(Y.cpuRegisters)}<div class="regs">${reg("rax", "1", Y.callOne)}${reg("rdi", "3", Y.theFile, 250)}${reg("rsi", BUF, Y.yourNote, 500)}${reg("rdx", String(len()), Y.bytes, 750)}</div></div>`,
         );
         await ctx.wait(1400);
       },
     },
     {
-      pending: "Trapping…",
-      caption: "syscall flips the CPU to ring 0 and jumps into the kernel",
-      button: "Check the request",
+      pending: Y.trapping,
+      caption: Y.flips,
+      button: Y.checkRequest,
       async enter(ctx) {
         light("trap");
         flow.active("libc");
-        const p = pipe([{ k: "mode", v: "ring 3", cls: "ring3" }, OPS.trap(1200), { k: "mode", v: "ring 0", cls: "ring0" }]);
-        panel.innerHTML = `${label("The syscall instruction")}${p.html}`;
+        const p = pipe([{ k: Y.mode, v: "ring 3", cls: "ring3" }, OPS.trap(1200), { k: Y.mode, v: "ring 0", cls: "ring0" }]);
+        panel.innerHTML = `${label(Y.instruction)}${p.html}`;
         await ctx.wait(p.end);
         ring(0);
         await flow.move(ctx, "libc", "kernel", "syscall", "token");
         flow.active("kernel");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}It lands on one fixed entry point. The app can't pick where</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${Y.entryPoint}</div>`);
       },
     },
     {
-      pending: "Checking…",
-      caption: "The kernel checks every argument. It trusts nothing from user space",
-      button: "Write the bytes",
+      pending: Y.checking,
+      caption: Y.trustsNothing,
+      button: Y.writeBytes,
       async enter(ctx) {
         light("check");
         flow.active("kernel");
-        panel.innerHTML = label("sys_write checks", ` <b>fd 3, ${BUF}, ${len()}</b>`);
-        const rows = ["fd 3 is a file this process has open", "It was opened for writing", `${BUF} is in the app's own memory`];
+        panel.innerHTML = label(Y.checks, ` <b>fd 3, ${BUF}, ${len()}</b>`);
+        const rows = [Y.fdOpen, Y.openedWriting, Y.ownMemory(BUF)];
         for (const text of rows) {
           await ctx.wait(600);
           panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${text}</div>`);
@@ -134,30 +140,30 @@ const hexBytes = (s: string, n = 16) => {
       },
     },
     {
-      pending: "Writing…",
-      caption: "The file system picks a block and the driver sends it to the disk",
-      button: "Return to the app",
+      pending: Y.writing,
+      caption: Y.picksBlock,
+      button: Y.returnApp,
       async enter(ctx) {
         light("driver");
         flow.active("kernel");
-        const p = pipe([{ k: "note.txt", v: cStr(state.note) }, OPS.driver(1400), { k: "disk block", v: "sector 20480" }]);
-        panel.innerHTML = `${label("vfs_write, then the disk driver")}${p.html}`;
+        const p = pipe([{ k: "note.txt", v: cStr(state.note) }, OPS.driver(1400), { k: Y.diskBlock, v: "sector 20480" }]);
+        panel.innerHTML = `${label(Y.vfsDriver)}${p.html}`;
         await ctx.wait(p.end);
-        await flow.move(ctx, "kernel", "disk", `${len()} bytes`, "token");
+        await flow.move(ctx, "kernel", "disk", Y.nBytes(len()), "token");
         flow.active("disk");
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("On the disk")}<p class="term">${hexBytes(state.note)}</p></div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(Y.onDisk)}<p class="term">${hexBytes(state.note)}</p></div>`);
         await ctx.wait(600);
       },
     },
     {
-      pending: "Returning…",
-      caption: "The byte count comes back and the CPU drops to ring 3",
-      button: "Start over",
+      pending: Y.returning,
+      caption: Y.countBack,
+      button: Y.startOver,
       async enter(ctx) {
         light("ret");
         flow.active("kernel");
         const n = len();
-        panel.innerHTML = `${label("Return value")}<div class="regs">${reg("rax", String(n), "bytes written")}</div>`;
+        panel.innerHTML = `${label(Y.returnValue)}<div class="regs">${reg("rax", String(n), Y.bytesWritten)}</div>`;
         await flow.move(ctx, "kernel", "libc", `rax = ${n}`, "ok");
         ring(3);
         flow.active("libc");
@@ -184,10 +190,10 @@ const hexBytes = (s: string, n = 16) => {
 {
   type Try = "add" | "own" | "kernel" | "disk";
   const TRIES: Record<Try, { ok: boolean; status: string; detail: string }> = {
-    add: { ok: true, status: "Allowed in ring 3", detail: "Plain math runs straight on the CPU. No kernel needed" },
-    own: { ok: true, status: "Allowed in ring 3", detail: "The page table maps these pages to this app, so it can read and write them" },
-    kernel: { ok: false, status: "Page fault, then SIGSEGV", detail: "Kernel pages are marked supervisor only. The CPU faults and the kernel kills the app" },
-    disk: { ok: false, status: "#GP fault, then SIGSEGV", detail: "in and out are ring 0 instructions. The CPU faults before a byte leaves" },
+    add: { ok: true, status: T.rings.allowed, detail: T.rings.addDetail },
+    own: { ok: true, status: T.rings.allowed, detail: T.rings.ownDetail },
+    kernel: { ok: false, status: T.rings.kernelStatus, detail: T.rings.kernelDetail },
+    disk: { ok: false, status: T.rings.diskStatus, detail: T.rings.diskDetail },
   };
   const picker = byId("ring-input");
   const rings = byId("rings");
@@ -226,7 +232,7 @@ const hexBytes = (s: string, n = 16) => {
   const root = byId("flow-sched");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-  const NAME: Record<Who, string> = { a: "Music", b: "Zip" };
+  const NAME: Record<Who, string> = { a: T.page.music, b: T.page.zip };
   const A = (rax: number): Regs => ({ pc: rax ? "0x40114a" : "0x401136", sp: "0x7ffd5e10", rax });
   const B = (rax: number): Regs => ({ pc: rax ? "0x4011c4" : "0x4011a8", sp: "0x7ffc9a40", rax });
   const A_RUN = 96;
@@ -248,11 +254,11 @@ const hexBytes = (s: string, n = 16) => {
     const tag = onCpu ? (s.kernel ? "interrupted" : "running") : "ready";
     const body = saved
       ? `<div class="compare"><div><span class="lab">pc</span><span class="val">${saved.pc}</span></div><div><span class="lab">sp</span><span class="val">${saved.sp}</span></div><div><span class="lab">rax</span><span class="val">${saved.rax}</span></div></div>`
-      : `<p class="on-cpu">Its registers are on the CPU</p>`;
-    return `<div class="task" data-task="${who}"><div class="task-head"><span class="task-name">${NAME[who]}</span><span class="task-state ${tag === "running" ? "run" : tag}">${tag}</span></div>${body}</div>`;
+      : `<p class="on-cpu">${S.onCpu}</p>`;
+    return `<div class="task" data-task="${who}"><div class="task-head"><span class="task-name">${NAME[who]}</span><span class="task-state ${tag === "running" ? "run" : tag}">${S.states[tag]}</span></div>${body}</div>`;
   };
   function render(s: Snap, title: string, slice = false) {
-    panel.innerHTML = `${label("CPU registers", ` <b>${title}</b>`)}${slice ? `<div class="slice"><i></i></div>` : ""}${regsHtml(s.regs)}
+    panel.innerHTML = `${label(S.cpuRegisters, ` <b>${title}</b>`)}${slice ? `<div class="slice"><i></i></div>` : ""}${regsHtml(s.regs)}
       <div class="tasks">${taskHtml("a", s)}${taskHtml("b", s)}</div><div data-extra></div>`;
   }
   const extra = () => panel.querySelector<HTMLElement>("[data-extra]")!;
@@ -274,99 +280,99 @@ const hexBytes = (s: string, n = 16) => {
   const start: Snap = { cpu: "a", regs: A(0), a: null, b: B(0) };
   const steps: Step[] = [
     {
-      caption: "Music and Zip both loop forever. Neither one gives the CPU back",
-      button: "Run Music",
+      caption: S.loopForever,
+      button: S.runMusic,
       enter() {
         light(null);
         flow.active(["a", "cpu"]);
-        render(start, "Music", true);
+        render(start, NAME.a, true);
       },
     },
     {
-      pending: "Running Music…",
-      caption: "Music runs for one 4 ms slice while Zip waits",
-      button: "Fire the timer",
+      pending: S.runningMusic,
+      caption: S.musicSlice,
+      button: S.fireTimer,
       async enter(ctx) {
         light("runA");
         flow.active(["a", "cpu"]);
-        render(start, "Music", true);
+        render(start, NAME.a, true);
         await runSlice(ctx, 0, A_RUN);
       },
     },
     {
-      pending: "Interrupting…",
-      caption: "The timer interrupts the CPU and the kernel takes over",
-      button: "Save Music",
+      pending: S.interrupting,
+      caption: S.timerInterrupts,
+      button: S.saveMusic,
       async enter(ctx) {
         light("tick");
         flow.active("cpu");
-        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(0), kernel: true }, "Music, interrupted");
-        extra().innerHTML = `<div class="check-row reveal">${svg("zap")}IRQ 0 from the timer. The CPU jumps into the kernel</div>`;
+        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(0), kernel: true }, S.interrupted(NAME.a));
+        extra().innerHTML = `<div class="check-row reveal">${svg("zap")}${S.irq}</div>`;
         await ctx.wait(1000);
         light(["tick", "pick"]);
-        extra().insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("cog")}pick_next_task() picks Zip</div>`);
+        extra().insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("cog")}${S.picksZip}</div>`);
         await ctx.wait(600);
       },
     },
     {
-      pending: "Saving…",
-      caption: "The kernel saves Music's registers into Music's task",
-      button: "Load Zip",
+      pending: S.saving,
+      caption: S.savesMusic,
+      button: S.loadZip,
       async enter(ctx) {
         light("save");
         flow.active("cpu");
-        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(0), kernel: true }, "Music, interrupted");
+        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(0), kernel: true }, S.interrupted(NAME.a));
         await flow.move(ctx, "cpu", "a", "pc sp rax");
         flow.active("a");
-        render({ cpu: null, regs: null, a: A(A_RUN), b: B(0), kernel: true }, "kernel");
+        render({ cpu: null, regs: null, a: A(A_RUN), b: B(0), kernel: true }, S.kernel);
         flash(panel.querySelector('[data-task="a"]'));
       },
     },
     {
-      pending: "Loading…",
-      caption: "Then it loads Zip's saved registers onto the CPU",
-      button: "Run Zip",
+      pending: S.loading,
+      caption: S.loadsZip,
+      button: S.runZip,
       async enter(ctx) {
         light("load");
         flow.active("b");
-        render({ cpu: null, regs: null, a: A(A_RUN), b: B(0), kernel: true }, "kernel");
+        render({ cpu: null, regs: null, a: A(A_RUN), b: B(0), kernel: true }, S.kernel);
         await flow.move(ctx, "b", "cpu", "pc sp rax");
         flow.active(["b", "cpu"]);
-        render({ cpu: "b", regs: B(0), a: A(A_RUN), b: null }, "Zip", true);
+        render({ cpu: "b", regs: B(0), a: A(A_RUN), b: null }, NAME.b, true);
         flash(panel.querySelector("[data-cpu-regs]"));
       },
     },
     {
-      pending: "Running Zip…",
-      caption: `Zip gets its 4 ms. Music stays frozen at frame ${A_RUN}`,
-      button: "Fire the timer again",
+      pending: S.runningZip,
+      caption: S.zipSlice(A_RUN),
+      button: S.fireAgain,
       async enter(ctx) {
         light("runB");
         flow.active(["b", "cpu"]);
-        render({ cpu: "b", regs: B(0), a: A(A_RUN), b: null }, "Zip", true);
+        render({ cpu: "b", regs: B(0), a: A(A_RUN), b: null }, NAME.b, true);
         await runSlice(ctx, 0, B_RUN);
       },
     },
     {
-      pending: "Switching back…",
-      caption: `Music goes on from frame ${A_RUN}, as if it never stopped`,
-      button: "Start over",
+      pending: S.switchingBack,
+      caption: S.goesOn(A_RUN),
+      button: S.startOver,
       async enter(ctx) {
         light(["tick", "pick"]);
         flow.active("cpu");
-        render({ cpu: "b", regs: B(B_RUN), a: A(A_RUN), b: null, kernel: true }, "Zip, interrupted");
+        render({ cpu: "b", regs: B(B_RUN), a: A(A_RUN), b: null, kernel: true }, S.interrupted(NAME.b));
         await ctx.wait(800);
         light("save");
         await flow.move(ctx, "cpu", "b", "pc sp rax");
-        render({ cpu: null, regs: null, a: A(A_RUN), b: B(B_RUN), kernel: true }, "kernel");
+        render({ cpu: null, regs: null, a: A(A_RUN), b: B(B_RUN), kernel: true }, S.kernel);
         flash(panel.querySelector('[data-task="b"]'));
         light("load");
         await flow.move(ctx, "a", "cpu", "pc sp rax");
         light(["load", "resume"]);
         flow.active(["a", "cpu"]);
-        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(B_RUN) }, "Music");
+        render({ cpu: "a", regs: A(A_RUN), a: null, b: B(B_RUN) }, NAME.a);
         flash(panel.querySelector("[data-cpu-regs]"));
-        extra().innerHTML = `<div class="check-row ok reveal">${svg("check")}Each program thinks it has the CPU to itself</div>`;
+        extra().innerHTML = `<div class="check-row ok reveal">${svg("check")}${S.toItself}</div>`;
       },
     },
   ];
@@ -387,9 +393,9 @@ const hexBytes = (s: string, n = 16) => {
   };
   const BITS: Record<Class, string> = { owner: "rw-", group: "r--", other: "---" };
   const WHO: Record<Class, string> = {
-    owner: "ana owns the file",
-    group: "budi is in group staff",
-    other: "guest isn't the owner or in staff",
+    owner: T.perm.ownerWho,
+    group: T.perm.groupWho,
+    other: T.perm.otherWho,
   };
   const userInput = byId("perm-user");
   const wantInput = byId("perm-want");
@@ -415,8 +421,8 @@ const hexBytes = (s: string, n = 16) => {
     why.innerHTML =
       svg(allowed ? "check" : "x") +
       (cls === "root"
-        ? "root skips the bits, so the kernel says yes"
-        : `${WHO[cls]}, so the ${cls} bits ${bits} apply. ${allowed ? `They allow ${want}` : `No ${want} bit, so EACCES`}`);
+        ? T.perm.rootSkips
+        : T.perm.why(WHO[cls], cls, String(bits), allowed, want));
     lightCode("perm-kern", cls === "root" ? "root" : [cls, allowed ? "allow" : "deny"]);
     lightCode("perm-app", allowed ? ["open", "ok"] : ["open", "fail"]);
     if (!first) flash(trace);

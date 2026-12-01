@@ -1,4 +1,8 @@
+import { pick } from "../../kit/lang";
 import { esc } from "../../kit/util";
+import { copy } from "./copy";
+
+const T = pick(copy).dom;
 
 // Visitor HTML is never put in the live page. DOMParser builds an inert document:
 // scripts don't run, handlers don't fire and images don't load. We only read its tree.
@@ -23,14 +27,14 @@ export function findHits(root: Element): Hit[] {
   for (const el of root.querySelectorAll("*")) {
     if (el.localName === "script") {
       const src = el.getAttribute("src");
-      hits.push({ kind: "script", code: src ? `load ${src}` : (el.textContent ?? "").trim(), when: "on load", el });
+      hits.push({ kind: "script", code: src ? T.loadSrc(src) : (el.textContent ?? "").trim(), when: T.onLoad, el });
     }
     for (const a of el.attributes) {
       const name = a.name.toLowerCase();
       if (name.startsWith("on")) {
-        hits.push({ kind: "handler", code: a.value.trim(), when: ON_LOAD.has(name) ? "on load" : `on ${name.slice(2)}`, el, attr: a.name });
+        hits.push({ kind: "handler", code: a.value.trim(), when: ON_LOAD.has(name) ? T.onLoad : T.onEvent(name.slice(2)), el, attr: a.name });
       } else if (URL_ATTRS.includes(name) && isJsUrl(a.value)) {
-        hits.push({ kind: "url", code: a.value.trim().replace(/^javascript:\s*/i, ""), when: "on click", el, attr: a.name });
+        hits.push({ kind: "url", code: a.value.trim().replace(/^javascript:\s*/i, ""), when: T.onClick, el, attr: a.name });
       }
     }
   }

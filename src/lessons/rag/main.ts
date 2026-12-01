@@ -5,6 +5,7 @@ import "@ui-sdk/web/segmented-control";
 import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
@@ -30,6 +31,10 @@ import {
   type Hit,
   type Vector,
 } from "./docs";
+import { copy } from "./copy";
+
+const T = pick(copy);
+const X = T.shared;
 
 const OPS = {
   embed: (dur = 1100): PipeNode => ({ op: "embed", icon: "cpu", dur, color: "var(--accent)" }),
@@ -37,7 +42,7 @@ const OPS = {
 const byId = (id: string) => document.getElementById(id)!;
 const TOP_K = 2;
 const SITE = "orbit-bikes.test/help";
-const RULES = ["Answer only from these notes and cite them like [1].", "If the notes don't say, say you don't know."];
+const RULES = T.model.rules;
 
 const fixed = (x: number) => x.toFixed(2);
 const vecText = (v: Vector, n: number = DIMS.length) => `[${v.slice(0, n).map(fixed).join(", ")}${n < v.length ? ", …" : ""}]`;
@@ -50,9 +55,9 @@ function promptHtml(question: string, hits: Hit[] | null) {
   if (hits) {
     RULES.forEach((r) => lines.push(`<span class="p-sys">${esc(r)}</span>`));
     hits.forEach((h) => lines.push(`<span class="p-note">[${h.chunk.n}] ${esc(h.chunk.text)}</span>`));
-    if (!hits.length) lines.push(`<span class="p-sys">(no notes scored above ${MIN_SCORE})</span>`);
+    if (!hits.length) lines.push(`<span class="p-sys">${X.noNotes(MIN_SCORE)}</span>`);
   }
-  lines.push(`<span class="p-q">Question: ${esc(question)}</span>`);
+  lines.push(`<span class="p-q">${T.model.question}: ${esc(question)}</span>`);
   return `<pre class="prompt">${lines.join("\n")}</pre>`;
 }
 
@@ -61,12 +66,12 @@ function grounded(question: string, hits: Hit[]) {
   const pick = pickNote(question, hits);
   return pick
     ? { pick, html: `<p class="answer">${esc(pick.chunk.answer)} <span class="cite">[${pick.chunk.n}]</span></p>` }
-    : { pick, html: `<p class="answer">The notes don't say, so I don't know. The support chat can help</p>` };
+    : { pick, html: `<p class="answer">${T.model.dontKnow}</p>` };
 }
 
 function questionStep(panel: HTMLElement, value: string, onInput: (v: string) => void, submit: () => void) {
-  panel.innerHTML = `<form novalidate><ui-field class="field"><ui-field-label>Question</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="question" type="text" value="${esc(value)}" placeholder="How long do I have to return a bike?" maxlength="80" autocomplete="off" spellcheck="false" required /></ui-input></ui-field></form>
-    <p class="hint">The page covers returns, refunds, shipping, the battery, the warranty and support</p>`;
+  panel.innerHTML = `<form novalidate><ui-field class="field"><ui-field-label>${X.question}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="question" type="text" value="${esc(value)}" placeholder="${T.model.questionPlaceholder}" maxlength="80" autocomplete="off" spellcheck="false" required /></ui-input></ui-field></form>
+    <p class="hint">${X.covers}</p>`;
   const form = panel.querySelector("form")!;
   const input = form.querySelector("input")!;
   input.addEventListener("input", () => onInput(input.value));
@@ -77,7 +82,7 @@ function questionStep(panel: HTMLElement, value: string, onInput: (v: string) =>
 }
 const validateQuestion = (panel: HTMLElement) => {
   const input = panel.querySelector<HTMLInputElement>("input[name=question]")!;
-  input.setCustomValidity(input.value.trim() ? "" : "Write a question");
+  input.setCustomValidity(input.value.trim() ? "" : X.writeQuestion);
   return input.reportValidity();
 };
 
@@ -92,58 +97,59 @@ const validateQuestion = (panel: HTMLElement) => {
     lightCode("ask", tag);
   };
 
+  const A = T.ask;
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "This is the shop's help page. The bot will answer from it",
-      button: "Split it into chunks",
+      caption: A.helpPage,
+      button: A.splitIt,
       enter() {
         flow.active("app");
-        panel.innerHTML = `${label("Help page", ` <b>${SITE}</b>`)}<p class="doc">${esc(DOC)}</p>`;
+        panel.innerHTML = `${label(A.helpLabel, ` <b>${SITE}</b>`)}<p class="doc">${esc(DOC)}</p>`;
       },
     },
     {
-      pending: "Splitting…",
-      caption: "The app cuts it into chunks, one idea each",
-      button: "Embed the chunks",
+      pending: A.splitting,
+      caption: A.cutsInto,
+      button: A.embedChunks,
       async enter(ctx) {
         light("split");
         flow.active("app");
         const rows = CHUNKS.map((c, i) => `<div class="note-row reveal" style="--d:${i * 120}ms">${cite(c.n)}<span class="txt">${esc(c.text)}</span></div>`);
-        panel.innerHTML = `${label(`${CHUNKS.length} chunks`, `<a href="#chunks">How to pick a size ↓</a>`)}<div class="notes">${rows.join("")}</div>`;
+        panel.innerHTML = `${label(A.nChunks(CHUNKS.length), `<a href="#chunks">${A.howSize}</a>`)}<div class="notes">${rows.join("")}</div>`;
         await ctx.wait(CHUNKS.length * 120 + 600);
       },
     },
     {
-      pending: "Embedding…",
-      caption: "Each chunk becomes a vector: six numbers for what it's about",
-      button: "Store them",
+      pending: A.embedding,
+      caption: A.becomesVector,
+      button: A.storeThem,
       async enter(ctx) {
         light("embed");
         flow.active("app");
-        const p = pipe([{ k: "chunk 1", v: esc(CHUNKS[0].text) }, OPS.embed(), { k: "vector", v: vecText(VECTORS[0], 3) }]);
+        const p = pipe([{ k: A.chunkOne, v: esc(CHUNKS[0].text) }, OPS.embed(), { k: A.vector, v: vecText(VECTORS[0], 3) }]);
         const rows = CHUNKS.map((c, i) => `<div class="reveal" style="--d:${p.end + i * 100}ms"><span class="lab">[${c.n}]</span><span class="val">${vecText(VECTORS[i])}</span></div>`);
-        panel.innerHTML = `${label("Embed", `<a href="#search">What the numbers mean ↓</a>`)}${p.html}<div class="compare vectors">${rows.join("")}</div>`;
+        panel.innerHTML = `${label(A.embed, `<a href="#search">${A.whatNumbers}</a>`)}${p.html}<div class="compare vectors">${rows.join("")}</div>`;
         await ctx.wait(p.end + CHUNKS.length * 100 + 600);
       },
     },
     {
-      pending: "Storing…",
-      caption: "They go into a vector database. This happens once, before anyone asks",
-      button: "Ask a question",
+      pending: A.storing,
+      caption: A.goesInto,
+      button: A.askQuestion,
       async enter(ctx) {
         light("store");
         flow.active("app");
-        panel.innerHTML = `${label("Vector DB")}<p class="mono" style="margin:0;color:var(--muted)">Saving ${CHUNKS.length} rows…</p>`;
-        await flow.move(ctx, "app", "db", `${CHUNKS.length} vectors`, "token");
+        panel.innerHTML = `${label(A.vectorDb)}<p class="mono" style="margin:0;color:var(--muted)">${A.saving(CHUNKS.length)}</p>`;
+        await flow.move(ctx, "app", "db", A.nVectors(CHUNKS.length), "token");
         flow.active("db");
         const rows = CHUNKS.map((c, i) => `<div class="reveal" style="--d:${i * 80}ms"><span class="lab">[${c.n}]</span><span class="val">${esc(short(c.text, 26))} <span class="dim">${vecText(VECTORS[i], 2)}</span></span></div>`);
-        panel.innerHTML = `${label("Vector DB", ` <b>text + vector</b>`)}<div class="compare vectors">${rows.join("")}</div>`;
+        panel.innerHTML = `${label(A.vectorDb, ` <b>${A.textVector}</b>`)}<div class="compare vectors">${rows.join("")}</div>`;
       },
     },
     {
-      caption: "Now ask the bot something",
-      button: "Send",
+      caption: A.askBot,
+      button: A.send,
       validate: () => validateQuestion(panel),
       enter() {
         light(null);
@@ -152,45 +158,45 @@ const validateQuestion = (panel: HTMLElement) => {
       },
     },
     {
-      pending: "Searching…",
-      caption: () => (state.hits.length ? "The question becomes a vector too, and the database returns the closest chunks" : "Nothing in the page is close to that question"),
-      button: "Build the prompt",
+      pending: X.searching,
+      caption: () => (state.hits.length ? A.closest : A.nothingClose),
+      button: A.buildPrompt,
       async enter(ctx) {
         light("search");
         const q = (state.question = state.question.trim());
         flow.active("you");
-        panel.innerHTML = `${label("Question")}<p class="answer">${esc(q)}</p>`;
+        panel.innerHTML = `${label(X.question)}<p class="answer">${esc(q)}</p>`;
         await flow.move(ctx, "you", "app", short(q, 18));
         flow.active("app");
-        const p = pipe([{ k: "question", v: esc(q) }, OPS.embed(), { k: "vector", v: vecText(embed(q), 3) }]);
-        panel.innerHTML = `${label("Embed the question")}${p.html}`;
+        const p = pipe([{ k: A.questionKey, v: esc(q) }, OPS.embed(), { k: A.vector, v: vecText(embed(q), 3) }]);
+        panel.innerHTML = `${label(A.embedQuestion)}${p.html}`;
         await ctx.wait(p.end);
-        await flow.move(ctx, "app", "db", "vector", "token");
+        await flow.move(ctx, "app", "db", A.vector, "token");
         flow.active("db");
         state.hits = retrieve(q, TOP_K);
-        await flow.move(ctx, "db", "app", `${state.hits.length} chunks`, state.hits.length ? "token" : "bad");
+        await flow.move(ctx, "db", "app", A.nChunks(state.hits.length), state.hits.length ? "token" : "bad");
         flow.active("app");
         panel.insertAdjacentHTML(
           "beforeend",
           state.hits.length
-            ? `<div class="reveal" style="margin-top:18px">${label(`Closest ${state.hits.length}`, `<a href="#search">How search works ↓</a>`)}<div class="notes">${state.hits.map((h) => noteRow(h, " top")).join("")}</div></div>`
-            : `<div class="check-row bad reveal">${svg("x")}No chunk scores above ${MIN_SCORE}</div>`,
+            ? `<div class="reveal" style="margin-top:18px">${label(A.closestN(state.hits.length), `<a href="#search">${A.howSearch}</a>`)}<div class="notes">${state.hits.map((h) => noteRow(h, " top")).join("")}</div></div>`
+            : `<div class="check-row bad reveal">${svg("x")}${A.noneAbove(MIN_SCORE)}</div>`,
         );
       },
     },
     {
-      caption: "The app pastes the chunks into the prompt, above the question",
-      button: "Ask the model",
+      caption: A.pastes,
+      button: A.askModel,
       enter() {
         light("prompt");
         flow.active("app");
-        panel.innerHTML = `${label("Prompt")}${promptHtml(state.question, state.hits)}`;
+        panel.innerHTML = `${label(X.prompt)}${promptHtml(state.question, state.hits)}`;
       },
     },
     {
-      pending: "Thinking…",
-      caption: () => (state.pick ? `The model answers from chunk ${state.pick.chunk.n} and says so` : "The notes don't cover it, so the model says it doesn't know"),
-      button: "Start over",
+      pending: X.thinking,
+      caption: () => (state.pick ? A.answersFrom(state.pick.chunk.n) : A.notCovered),
+      button: X.startOver,
       async enter(ctx) {
         light("answer");
         flow.active("app");
@@ -199,10 +205,10 @@ const validateQuestion = (panel: HTMLElement) => {
         await flow.move(ctx, "app", "model", "prompt", "token");
         flow.active("model");
         await ctx.wait(500);
-        await flow.move(ctx, "model", "app", "answer", out.pick ? "ok" : "");
+        await flow.move(ctx, "model", "app", X.answerPacket, out.pick ? "ok" : "");
         flow.active(["you", "app"]);
-        panel.innerHTML = `${label("Answer")}${out.html}`;
-        if (out.pick) panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Backed by chunk ${out.pick.chunk.n}, so you can check it</div>`);
+        panel.innerHTML = `${label(X.answer)}${out.html}`;
+        if (out.pick) panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${A.backedBy(out.pick.chunk.n)}</div>`);
       },
     },
   ];
@@ -228,30 +234,32 @@ const validateQuestion = (panel: HTMLElement) => {
   let overlap = false;
   let prevCount = 0;
 
+  const C = T.chunks;
+
   function paint() {
     const cuts = chunk(DOC, size, overlap);
     const topics = cuts.map((c) => [...new Set(c.pieces.map((p) => topDim(embed(p.text))).filter((d) => d !== "none"))]);
     const anyCut = cuts.some((c) => c.cut);
     const anyMixed = topics.some((t) => t.length > 1);
-    now.innerHTML = `${size} <small>chars</small>`;
-    count.textContent = `${cuts.length} chunks`;
+    now.innerHTML = `${size} <small>${C.chars}</small>`;
+    count.textContent = C.count(cuts.length);
     if (prevCount && prevCount !== cuts.length) flash(count);
     prevCount = cuts.length;
 
     list.innerHTML = cuts
       .map((c, i) => {
-        const tags = c.cut ? `<span class="tag bad">cut</span>` : topics[i].length > 1 ? `<span class="tag warn">mixed</span>` : "";
+        const tags = c.cut ? `<span class="tag bad">${C.cut}</span>` : topics[i].length > 1 ? `<span class="tag warn">${C.mixed}</span>` : "";
         const body = c.pieces.map((p) => (p.carried ? `<span class="carried">${esc(p.text)}</span>` : esc(p.text))).join(" ");
-        return `<div class="chunk${c.cut ? " cut" : ""}"><div class="chunk-head"><span>#${i + 1}</span><span>${c.text.length} chars</span><span class="topics">${topics[i].join(" · ") || "no topic"}</span>${tags}</div><p>${body}</p></div>`;
+        return `<div class="chunk${c.cut ? " cut" : ""}"><div class="chunk-head"><span>#${i + 1}</span><span>${c.text.length} ${C.chars}</span><span class="topics">${topics[i].join(" · ") || C.noTopic}</span>${tags}</div><p>${body}</p></div>`;
       })
       .join("");
 
     status.className = `status ${anyCut ? "bad" : anyMixed ? "warn" : "ok"}`;
     status.innerHTML = anyCut
-      ? `${svg("x")}Cut mid-sentence, so a piece loses its meaning`
+      ? `${svg("x")}${C.cutMid}`
       : anyMixed
-        ? `${svg("warning")}Topics mixed, so a match drags in extra text`
-        : `${svg("check")}One idea per chunk, easy to match`;
+        ? `${svg("warning")}${C.topicsMixed}`
+        : `${svg("check")}${C.oneIdea}`;
     lightCode("split", ["size", ...(overlap ? ["overlap"] : []), ...(anyCut ? ["words"] : [])]);
   }
 
@@ -336,12 +344,12 @@ const validateQuestion = (panel: HTMLElement) => {
 
     status.className = `status${empty ? "" : top.length ? " ok" : " bad"}`;
     status.innerHTML = !q
-      ? "Write a question to search the chunks"
+      ? T.search.write
       : empty
-        ? `${svg("x")}No known words, so the vector is all zeros`
+        ? `${svg("x")}${T.search.noKnown}`
         : top.length
-          ? `${svg("check")}Top ${top.length}: ${top.map((h) => `[${h.chunk.n}]`).join(" ")}`
-          : `${svg("x")}Nothing scores above ${MIN_SCORE}`;
+          ? `${svg("check")}${T.search.top(top.length)}: ${top.map((h) => `[${h.chunk.n}]`).join(" ")}`
+          : `${svg("x")}${T.search.nothingAbove(MIN_SCORE)}`;
     if (!q) lightCode("search", null);
     else if (changed === "k") lightCode("search", ["topk"]);
     else if (changed === "q") lightCode("search", ["embed", "score", "rank", "topk"]);
@@ -369,12 +377,13 @@ const validateQuestion = (panel: HTMLElement) => {
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
   const state = { question: "", guess: "", hits: [] as Hit[], pick: null as Hit | null };
   const light = (tag: string | string[] | null) => lightCode("compare", tag);
+  const G = T.grounded;
 
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Ask something the help page answers",
-      button: "Ask with no notes",
+      caption: G.askSomething,
+      button: G.askNoNotes,
       validate: () => validateQuestion(panel),
       enter() {
         light(null);
@@ -383,58 +392,58 @@ const validateQuestion = (panel: HTMLElement) => {
       },
     },
     {
-      pending: "Asking…",
-      caption: "With no notes, the model guesses. It sounds sure, and it's wrong",
-      button: "Ask with notes",
+      pending: G.asking,
+      caption: G.guesses,
+      button: G.askWithNotes,
       async enter(ctx) {
         light("plain");
         const q = (state.question = state.question.trim());
         flow.active("app");
         state.guess = GUESSES[topDim(embed(q))];
-        panel.innerHTML = `${label("Prompt")}${promptHtml(q, null)}`;
+        panel.innerHTML = `${label(X.prompt)}${promptHtml(q, null)}`;
         await flow.move(ctx, "app", "model", short(q, 18));
         flow.active("model");
         await ctx.wait(400);
-        await flow.move(ctx, "model", "app", "answer", "bad");
+        await flow.move(ctx, "model", "app", X.answerPacket, "bad");
         flow.active("app");
         const truth = pickNote(q, retrieve(q, TOP_K));
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="reveal" style="margin-top:18px">${label("Answer")}<p class="answer made-up">${esc(state.guess)}</p></div>
-          <div class="check-row bad reveal" style="--d:500ms">${svg("x")}${truth ? `Made up. The page says: ${esc(short(truth.chunk.text, 60))}` : "Made up. The page never says that"}</div>`,
+          `<div class="reveal" style="margin-top:18px">${label(X.answer)}<p class="answer made-up">${esc(state.guess)}</p></div>
+          <div class="check-row bad reveal" style="--d:500ms">${svg("x")}${truth ? G.madeUpSays(esc(short(truth.chunk.text, 60))) : G.madeUpNever}</div>`,
         );
         await ctx.wait(900);
       },
     },
     {
-      pending: "Searching…",
-      caption: () => (state.hits.length ? "With retrieval, the closest chunks ride along in the prompt" : "Nothing matched, so the prompt carries no notes"),
-      button: "Get the answer",
+      pending: X.searching,
+      caption: () => (state.hits.length ? G.rideAlong : G.noMatch),
+      button: G.getAnswer,
       async enter(ctx) {
         light("rag");
         flow.active("app");
         state.hits = retrieve(state.question, TOP_K);
-        panel.innerHTML = `${label("Prompt", `<a href="#search">Where the notes come from ↑</a>`)}${promptHtml(state.question, state.hits)}`;
-        await flow.move(ctx, "app", "model", `question + ${state.hits.length} notes`, "token");
+        panel.innerHTML = `${label(X.prompt, `<a href="#search">${G.whereNotes}</a>`)}${promptHtml(state.question, state.hits)}`;
+        await flow.move(ctx, "app", "model", G.questionNotes(state.hits.length), "token");
         flow.active("model");
       },
     },
     {
-      pending: "Thinking…",
-      caption: () => (state.pick ? "Now it answers from the notes and cites the one it used" : "The notes don't cover it, so it says it doesn't know"),
-      button: "Start over",
+      pending: X.thinking,
+      caption: () => (state.pick ? G.citesOne : G.saysDontKnow),
+      button: X.startOver,
       async enter(ctx) {
         light("grounded");
         flow.active("model");
         const out = grounded(state.question, state.hits);
         state.pick = out.pick;
-        await flow.move(ctx, "model", "app", "answer", "ok");
+        await flow.move(ctx, "model", "app", X.answerPacket, "ok");
         flow.active("app");
         panel.innerHTML = `<div class="versus">
-            <div>${label("No notes")}<p class="answer made-up">${esc(state.guess)}</p></div>
-            <div class="reveal">${label("With notes")}${out.html}</div>
+            <div>${label(G.noNotes)}<p class="answer made-up">${esc(state.guess)}</p></div>
+            <div class="reveal">${label(G.withNotes)}${out.html}</div>
           </div>
-          <div class="check-row ok reveal" style="--d:500ms">${svg("check")}${out.pick ? `Grounded in chunk ${out.pick.chunk.n}, so you can check it` : "No guess. Saying so beats making it up"}</div>`;
+          <div class="check-row ok reveal" style="--d:500ms">${svg("check")}${out.pick ? G.groundedIn(out.pick.chunk.n) : G.noGuess}</div>`;
         await ctx.wait(900);
       },
     },

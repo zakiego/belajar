@@ -5,11 +5,16 @@ import "@ui-sdk/web/segmented-control";
 import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Ctx, type Step } from "../../kit/runner";
 import { esc, flash, label, reducedMotion, short } from "../../kit/util";
 import { GUID, HOST, acceptFor, byteLength, hex, randomKey, textFrame, upgradeRequest, upgradeResponse } from "./ws";
+import { copy } from "./copy";
+
+const T = pick(copy);
+const U = T.upgrade;
 
 const OPS = {
   sha1: (dur = 1200): PipeNode => ({ op: "SHA-1", icon: "hash", dur, color: "var(--amber)" }),
@@ -34,35 +39,35 @@ const wireHtml = (text: string) =>
     lightCode("server", tag);
   };
   const frameRow = (dir: string, text: string, bytes: number, d = 0) =>
-    `<div class="reveal" style="--d:${d}ms"><span class="lab">${dir}</span><span class="val">${esc(text)} <span class="ws-dim">· ${bytes} bytes</span></span></div>`;
+    `<div class="reveal" style="--d:${d}ms"><span class="lab">${dir}</span><span class="val">${esc(text)} <span class="ws-dim">· ${U.bytes(bytes)}</span></span></div>`;
 
   const steps: Step[] = [
     {
-      caption: "A WebSocket starts as a plain HTTP request",
-      button: "Send the request",
+      caption: U.startsAs,
+      button: U.sendRequest,
       enter() {
         light(null);
         flow.active("browser");
-        panel.innerHTML = `${label("Goal")}<p style="margin:0">Turn one HTTP request into a line that stays open, so either side can talk at any time</p>`;
+        panel.innerHTML = `${label(U.goal)}<p style="margin:0">${U.goalText}</p>`;
       },
     },
     {
-      pending: "Sending…",
-      caption: "It asks to switch to WebSocket and sends a random key",
-      button: "Work out the answer",
+      pending: U.sending,
+      caption: U.asksSwitch,
+      button: U.workOut,
       async enter(ctx) {
         light("request");
         flow.active("browser");
         state.key = randomKey();
-        panel.innerHTML = `${label("Request", ` <b>GET /room</b>`)}<pre class="ws-wire">${wireHtml(upgradeRequest(state.key))}</pre>`;
+        panel.innerHTML = `${label(U.request, ` <b>GET /room</b>`)}<pre class="ws-wire">${wireHtml(upgradeRequest(state.key))}</pre>`;
         await flow.move(ctx, "browser", "server", "GET + Upgrade");
         flow.active("server");
       },
     },
     {
-      pending: "Hashing…",
-      caption: "The server adds a fixed GUID to the key and hashes it",
-      button: "Switch protocols",
+      pending: U.hashing,
+      caption: U.addsGuid,
+      button: U.switchProtocols,
       async enter(ctx) {
         light("accept");
         flow.active("server");
@@ -78,53 +83,53 @@ const wireHtml = (text: string) =>
       },
     },
     {
-      pending: "Answering…",
-      caption: "101 Switching Protocols. From here on it's not HTTP",
-      button: "Check the answer",
+      pending: U.answering,
+      caption: U.notHttp,
+      button: U.checkAnswer,
       async enter(ctx) {
         light("switch");
         flow.active("server");
-        panel.innerHTML = `${label("Response")}<pre class="ws-wire">${wireHtml(upgradeResponse(state.accept))}</pre>`;
+        panel.innerHTML = `${label(U.response)}<pre class="ws-wire">${wireHtml(upgradeResponse(state.accept))}</pre>`;
         await flow.move(ctx, "server", "browser", "101 Switching", "token");
         flow.active("browser");
       },
     },
     {
-      pending: "Checking…",
-      caption: "The browser runs the same hash. A match proves the server speaks WebSocket",
-      button: "Say hello",
+      pending: U.checking,
+      caption: U.sameHash,
+      button: U.sayHello,
       async enter(ctx) {
         light("check");
         flow.active("browser");
         const expected = await ctx.run(acceptFor(state.key));
-        const p = pipe([{ k: "my key + GUID", v: `${state.key}${GUID}` }, OPS.sha1(1000), { k: "expected", v: expected, cls: "accept" }]);
-        panel.innerHTML = `${label("Browser")}${p.html}
+        const p = pipe([{ k: U.myKey, v: `${state.key}${GUID}` }, OPS.sha1(1000), { k: U.expected, v: expected, cls: "accept" }]);
+        panel.innerHTML = `${label(U.browser)}${p.html}
           <div class="compare reveal" style="--d:${p.end}ms">
-            <div><span class="lab">got</span><span class="val ws-accept">${esc(state.accept)}</span></div>
-            <div><span class="lab">expected</span><span class="val ws-accept">${esc(expected)}</span></div>
+            <div><span class="lab">${U.got}</span><span class="val ws-accept">${esc(state.accept)}</span></div>
+            <div><span class="lab">${U.expected}</span><span class="val ws-accept">${esc(expected)}</span></div>
           </div>`;
         await ctx.wait(p.end + 600);
         const ok = expected === state.accept;
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${ok ? "Match, the connection is open" : "No match, the browser closes it"}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${ok ? U.match : U.noMatch}</div>`);
       },
     },
     {
-      pending: "Sending frames…",
-      caption: "The line stays open. Either side can send at any time",
-      button: "Start over",
+      pending: U.sendingFrames,
+      caption: U.staysOpen,
+      button: U.startOver,
       async enter(ctx) {
         light("open");
         flow.active(["browser", "server"]);
         const hello = textFrame("hello", true);
         const back = textFrame("hi Ana", false);
-        panel.innerHTML = `${label("Frames on the same connection", `<a href="#frame">Inside a frame ↓</a>`)}<div class="compare ws-log" style="margin-top:0"></div>`;
+        panel.innerHTML = `${label(U.sameConnection, `<a href="#frame">${U.insideFrame}</a>`)}<div class="compare ws-log" style="margin-top:0"></div>`;
         const log = panel.querySelector<HTMLElement>(".ws-log")!;
         await flow.move(ctx, "browser", "server", "hello");
-        log.insertAdjacentHTML("beforeend", frameRow("to server", "hello", hello.bytes.length));
+        log.insertAdjacentHTML("beforeend", frameRow(U.toServer, "hello", hello.bytes.length));
         await flow.move(ctx, "server", "browser", "hi Ana", "token");
-        log.insertAdjacentHTML("beforeend", frameRow("to browser", "hi Ana", back.bytes.length));
+        log.insertAdjacentHTML("beforeend", frameRow(U.toBrowser, "hi Ana", back.bytes.length));
         await ctx.wait(500);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}No new request, no headers. Just small frames</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${U.smallFrames}</div>`);
       },
     },
   ];
@@ -143,7 +148,7 @@ const wireHtml = (text: string) =>
   const status = byId("chat-status");
   const screens = { ana: byId("screen-ana"), ben: byId("screen-ben") };
   const NAMES = { ana: "Ana", ben: "Ben" } as const;
-  const SCORES = ["Goal! 1-0", "Goal! 1-1", "Goal! 2-1", "Goal! 2-2", "Goal! 3-2"];
+  const SCORES = ["1-0", "1-1", "2-1", "2-2", "3-2"].map((s) => `${T.chat.goal} ${s}`);
   type Who = keyof typeof NAMES;
   let from: Who = "ana";
   let pushes = 0;
@@ -174,11 +179,11 @@ const wireHtml = (text: string) =>
   const paintStatus = () => {
     if (!frames) {
       status.className = "status";
-      status.textContent = "Send a message, or let the server push one";
+      status.textContent = T.chat.sendOrPush;
       return;
     }
     status.className = "status ok";
-    status.innerHTML = `${svg("check")}${frames} frames, ${bytes} bytes, 0 new requests`;
+    status.innerHTML = `${svg("check")}${T.chat.tally(frames, bytes)}`;
     flash(status);
   };
   const syncSend = () => sendWrap.toggleAttribute("disabled", !input.value.trim());
@@ -190,7 +195,7 @@ const wireHtml = (text: string) =>
     const other: Who = who === "ana" ? "ben" : "ana";
     input.value = "";
     syncSend();
-    addLine(who, "You", text, "mine");
+    addLine(who, T.chat.you, text, "mine");
     lightCode("chat-client", "send");
     lightCode("chat-server", null);
     const up = textFrame(text, true);
@@ -213,7 +218,7 @@ const wireHtml = (text: string) =>
       (["ana", "ben"] as const).map(async (who) => {
         await flow.move(free, "server", who, text, "ok");
         count(f.bytes.length);
-        addLine(who, "Server", text, "push");
+        addLine(who, T.chat.server, text, "push");
       }),
     );
     lightCode("chat-client", "receive");
@@ -243,12 +248,13 @@ const wireHtml = (text: string) =>
   const status = byId("frame-status");
   let fromBrowser = true;
 
+  const F = T.frame;
   const group = (b: Uint8Array, cls: string) => (b.length ? `<span class="${cls}">${hex(b)}</span>` : "");
 
   function paint() {
     const text = input.value;
     if (!text) {
-      bytesEl.innerHTML = `<span class="ws-dim">Write a message to build a frame</span>`;
+      bytesEl.innerHTML = `<span class="ws-dim">${T.frame.write}</span>`;
       parts.innerHTML = "";
       status.className = "status";
       status.textContent = "";
@@ -260,15 +266,15 @@ const wireHtml = (text: string) =>
     bytesEl.innerHTML = [group(f.head, "h"), f.mask ? group(f.mask, "m") : "", group(f.payload, "p")].filter(Boolean).join(" ");
     const row = (lab: string, val: string, cls = "") => `<div><span class="lab">${lab}</span><span class="val ${cls}">${val}</span></div>`;
     parts.innerHTML =
-      row("FIN", "1, this is the whole message") +
-      row("opcode", "1, text") +
-      row("MASK", fromBrowser ? "1, masked" : "0, not masked") +
-      row("length", `${n} bytes${n >= 126 ? ", in 2 extra bytes" : ""}`) +
-      (f.mask ? row("mask key", hex(f.mask), "ws-m") : "") +
-      row("text", hex(f.text), "ws-p") +
-      (f.mask ? row("masked", hex(f.payload), "ws-p") : "");
+      row("FIN", F.fin) +
+      row("opcode", F.opcode) +
+      row("MASK", fromBrowser ? F.masked : F.notMasked) +
+      row("length", `${F.length(n)}${n >= 126 ? F.extraBytes : ""}`) +
+      (f.mask ? row(F.maskKey, hex(f.mask), "ws-m") : "") +
+      row(F.text, hex(f.text), "ws-p") +
+      (f.mask ? row(F.maskedLabel, hex(f.payload), "ws-p") : "");
     status.className = "status ok";
-    status.innerHTML = `${svg("check")}${f.bytes.length} bytes on the wire, ${f.bytes.length - n} of them header`;
+    status.innerHTML = `${svg("check")}${F.onWire(f.bytes.length, f.bytes.length - n)}`;
     flash(bytesEl);
     lightCode("frame", fromBrowser ? ["payload", "fin", "len", "mask", "client"] : ["payload", "fin", "len", "server"]);
   }
@@ -353,7 +359,7 @@ const wireHtml = (text: string) =>
       lane.querySelector("[data-track]")!.innerHTML =
         r.requests.map(([a, b]) => `<i class="req" style="left:${pct(a)};width:${pct(Math.max(b - a, 0.3))}"></i>`).join("") +
         msgs.map((t) => `<i class="msg" style="left:${pct(t)}"></i>`).join("");
-      const stats = `<span><b>${r.requests.length}</b> ${r.requests.length === 1 ? "request" : "requests"}</span><span><b>${kb(r.bytes)}</b> of headers</span>${rate ? `<span><b>${r.delay.toFixed(1)} s</b> late on average</span>` : ""}`;
+      const stats = `<span><b>${r.requests.length}</b> ${T.polling.requests(r.requests.length)}</span><span><b>${kb(r.bytes)}</b> ${T.polling.ofHeaders}</span>${rate ? `<span><b>${r.delay.toFixed(1)} s</b> ${T.polling.late}</span>` : ""}`;
       const el = lane.querySelector<HTMLElement>("[data-stats]")!;
       if (last[m] !== stats) {
         el.innerHTML = stats;

@@ -5,10 +5,14 @@ import "@ui-sdk/web/segmented-control";
 import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
 import { EVENT, RAW, SECRET, T0, hmacHex, signHeader, v1Of } from "./hmac";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${pass ? "ok" : "bad"} ${cls}">${svg(pass ? "check" : "x")}${text}</div>`;
@@ -35,33 +39,33 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
 
   const POLLS = [
     { at: "12:00:00", req: "GET /payments", res: "[ ]", ok: false },
-    { at: "12:00:30", req: "GET /payments", res: "1 payment", ok: true },
+    { at: "12:00:30", req: "GET /payments", res: T.poll.payment1, ok: true },
   ];
   const pollLog = (n: number) =>
-    `${label("Your polls", " <b>every 30 s</b>")}<div class="wh-log">${POLLS.slice(0, n)
+    `${label(T.poll.yourPolls, ` <b>${T.poll.every30}</b>`)}<div class="wh-log">${POLLS.slice(0, n)
       .map((p) => `<div class="${p.ok ? "ok" : ""}"><span class="t">${p.at}</span><span>${p.req}</span><span class="r">${p.res}</span></div>`)
-      .join("")}${n ? "" : `<div><span class="t">--:--:--</span><span class="muted">No requests yet</span><span></span></div>`}</div>`;
+      .join("")}${n ? "" : `<div><span class="t">--:--:--</span><span class="muted">${T.poll.noRequests}</span><span></span></div>`}</div>`;
 
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Your server needs to know the moment a customer pays",
-      button: "Poll the provider",
+      caption: T.poll.needsToKnow,
+      button: T.poll.pollProvider,
       enter() {
         light(null);
         flow.active("server");
-        panel.innerHTML = `${label("The job")}<p style="margin:0">Mark the order paid as soon as the payment goes through</p>`;
+        panel.innerHTML = `${label(T.poll.theJob)}<p style="margin:0">${T.poll.jobText}</p>`;
       },
     },
     {
-      pending: "Asking…",
-      caption: "Polling: you ask, and most answers are empty",
-      button: "Ask again",
+      pending: T.poll.asking,
+      caption: T.poll.mostlyEmpty,
+      button: T.poll.askAgain,
       async enter(ctx) {
         light("poll");
         flow.active("server");
         panel.innerHTML = pollLog(0);
-        await flow.move(ctx, "server", "provider", "anything new?");
+        await flow.move(ctx, "server", "provider", T.poll.anythingNew);
         flow.active("provider");
         await flow.move(ctx, "provider", "server", "[ ]");
         flow.active("server");
@@ -69,34 +73,34 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
       },
     },
     {
-      pending: "Waiting…",
-      caption: "You only find out on the next poll, not when it happened",
-      button: "Try a webhook",
+      pending: T.poll.waiting,
+      caption: T.poll.nextPoll,
+      button: T.poll.tryWebhook,
       async enter(ctx) {
         light("poll");
         flow.active("customer");
         panel.innerHTML = pollLog(1);
-        await flow.move(ctx, "customer", "provider", "pays $42", "ok");
+        await flow.move(ctx, "customer", "provider", T.poll.pays, "ok");
         flow.active("provider");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("clock")}Paid at 12:00:04. Your server doesn't know yet</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row reveal">${svg("clock")}${T.poll.paidAt}</div>`);
         await ctx.wait(900);
         flow.active("server");
-        await flow.move(ctx, "server", "provider", "anything new?");
+        await flow.move(ctx, "server", "provider", T.poll.anythingNew);
         flow.active("provider");
-        await flow.move(ctx, "provider", "server", "1 payment", "token");
+        await flow.move(ctx, "provider", "server", T.poll.payment1, "token");
         flow.active("server");
         light(["poll", "found"]);
-        panel.innerHTML = `${pollLog(2)}${row(false, "Found out 26 s late, after 2 requests", "reveal")}`;
+        panel.innerHTML = `${pollLog(2)}${row(false, T.poll.late, "reveal")}`;
       },
     },
     {
-      caption: "Give the provider a URL it can call",
-      button: "Register it",
+      caption: T.poll.giveUrl,
+      button: T.poll.registerIt,
       validate: () => input()!.reportValidity(),
       enter() {
         light(null);
         flow.active("server");
-        panel.innerHTML = `${label("Your webhook endpoint")}
+        panel.innerHTML = `${label(T.poll.endpoint)}
           <ui-field class="field"><ui-field-label>URL</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="url" inputmode="url" value="${esc(state.endpoint)}" placeholder="https://shop.test/webhooks" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => (state.endpoint = el.value.trim()));
@@ -108,54 +112,54 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
       },
     },
     {
-      pending: "Registering…",
-      caption: "The provider saves your URL and hands back a shared secret",
-      button: "A customer pays",
+      pending: T.poll.registering,
+      caption: T.poll.savesUrl,
+      button: T.poll.customerPays,
       async enter(ctx) {
         light("register");
         flow.active("server");
-        panel.innerHTML = `${label("Request", " <b>POST /webhook_endpoints</b>")}<pre class="json">${jsonHtml({ url: state.endpoint, events: ["payment.succeeded"] })}</pre>`;
-        await flow.move(ctx, "server", "provider", "register URL");
+        panel.innerHTML = `${label(T.poll.request, " <b>POST /webhook_endpoints</b>")}<pre class="json">${jsonHtml({ url: state.endpoint, events: ["payment.succeeded"] })}</pre>`;
+        await flow.move(ctx, "server", "provider", T.poll.registerUrl);
         flow.active("provider");
-        panel.innerHTML = `${label("Response")}<pre class="json">${jsonHtml({ id: "we_1", url: state.endpoint, secret: SECRET }, "secret")}</pre>`;
-        await flow.move(ctx, "provider", "server", "secret", "token");
+        panel.innerHTML = `${label(T.poll.response)}<pre class="json">${jsonHtml({ id: "we_1", url: state.endpoint, secret: SECRET }, "secret")}</pre>`;
+        await flow.move(ctx, "provider", "server", T.poll.secret, "token");
         flow.active("server");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("key")}Both sides keep the secret. It never travels again</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("key")}${T.poll.bothKeep}</div>`);
       },
     },
     {
-      pending: "Paying…",
-      caption: "The provider calls your URL the moment it happens",
-      button: "Reply 200",
+      pending: T.poll.paying,
+      caption: T.poll.callsUrl,
+      button: T.poll.reply200,
       async enter(ctx) {
         light("receive");
         flow.active("customer");
         const header = await ctx.run(signHeader(T0, RAW));
         const { host, path } = target();
-        panel.innerHTML = `${label("Customer")}<p class="mono" style="margin:0">Pays $42.00 at 12:00:04</p>`;
-        await flow.move(ctx, "customer", "provider", "pays $42", "ok");
+        panel.innerHTML = `${label(T.poll.customer)}<p class="mono" style="margin:0">${T.poll.paysAt}</p>`;
+        await flow.move(ctx, "customer", "provider", T.poll.pays, "ok");
         flow.active("provider");
         const wire = `POST ${esc(path)} HTTP/1.1\nHost: ${esc(host)}\nContent-Type: application/json\n<span class="hl">Webhook-Signature: ${esc(short(header, 30))}</span>\n\n${esc(RAW)}`;
-        panel.innerHTML = `${label("Webhook request", `<a href="#signature">Check the signature ↓</a>`)}<pre class="wh-wire">${wire}</pre>`;
+        panel.innerHTML = `${label(T.poll.webhookRequest, `<a href="#signature">${T.poll.checkSignature}</a>`)}<pre class="wh-wire">${wire}</pre>`;
         await flow.move(ctx, "provider", "server", "payment.succeeded", "token");
         flow.active("server");
       },
     },
     {
-      pending: "Replying…",
-      caption: "Reply 2xx fast and do the slow work later",
-      button: "Start over",
+      pending: T.poll.replying,
+      caption: T.poll.replyFast,
+      button: T.poll.startOver,
       async enter(ctx) {
         light("ack");
         flow.active("server");
-        panel.innerHTML = `${label("Your server")}${row(true, "Signature checked, event queued", "reveal")}`;
+        panel.innerHTML = `${label(T.poll.yourServer)}${row(true, T.poll.checkedQueued, "reveal")}`;
         await flow.move(ctx, "server", "provider", "200 OK", "ok");
         flow.active("provider");
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">polling</span><span class="val">2 requests, 26 s late</span></div>
-            <div><span class="lab">webhook</span><span class="val wh-good">1 request, 0 s late</span></div>
+            <div><span class="lab">${T.poll.polling}</span><span class="val">${T.poll.pollingVal}</span></div>
+            <div><span class="lab">${T.poll.webhook}</span><span class="val wh-good">${T.poll.webhookVal}</span></div>
           </div>`,
         );
       },
@@ -178,8 +182,8 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
   const editedRaw = RAW.replace('"amount":4200', '"amount":420000');
   const BODIES: Record<BodyKind, { raw: string; html: string; why: string }> = {
     same: { raw: RAW, html: esc(RAW), why: "" },
-    edited: { raw: editedRaw, html: esc(editedRaw).replace("420000", `<span class="hl">420000</span>`), why: "the body changed after signing" },
-    pretty: { raw: JSON.stringify(EVENT, null, 2), html: esc(JSON.stringify(EVENT, null, 2)), why: "same data, but different bytes" },
+    edited: { raw: editedRaw, html: esc(editedRaw).replace("420000", `<span class="hl">420000</span>`), why: T.signature.edited },
+    pretty: { raw: JSON.stringify(EVENT, null, 2), html: esc(JSON.stringify(EVENT, null, 2)), why: T.signature.pretty },
   };
   const headerP = signHeader(T0, RAW);
   let body: BodyKind = "same";
@@ -199,9 +203,9 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
 
     if (expected === null) {
       expEl.className = "val muted";
-      expEl.textContent = "needs your secret";
+      expEl.textContent = T.signature.needsSecret;
       status.className = "status";
-      status.textContent = "Write the secret to check this request";
+      status.textContent = T.signature.writeSecret;
       lightCode("sign", "sign");
       lightCode("verify", null);
       return;
@@ -210,9 +214,9 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
     expEl.className = `val${ok ? " wh-good" : " bad"}`;
     expEl.textContent = expected;
     if (flashIt) flash(expEl);
-    const why = secret !== SECRET ? "wrong secret, so the HMAC differs" : b.why;
+    const why = secret !== SECRET ? T.signature.wrongSecret : b.why;
     status.className = `status ${ok ? "ok" : "bad"}`;
-    status.innerHTML = ok ? `${svg("check")}200: it's from the provider, unchanged` : `${svg("x")}400: ${why}`;
+    status.innerHTML = ok ? `${svg("check")}${T.signature.fromProvider}` : `${svg("x")}400: ${why}`;
     lightCode("sign", null);
     lightCode("verify", ok ? ["parse", "hmac", "compare", "ok"] : ["parse", "hmac", "compare", "bad"]);
   }
@@ -237,29 +241,29 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
   };
   const ATTEMPTS = [
     { at: "12:00:04", res: "503", ok: false },
-    { at: "12:01:04", res: "timed out", ok: false },
+    { at: "12:01:04", res: T.retry.timedOut, ok: false },
     { at: "12:06:04", res: "200 OK", ok: true },
   ];
   const attempts = (n: number) =>
-    `${label("Delivery attempts", ` <b>${EVENT.id}</b>`)}<div class="wh-log">${ATTEMPTS.slice(0, n)
+    `${label(T.retry.attempts, ` <b>${EVENT.id}</b>`)}<div class="wh-log">${ATTEMPTS.slice(0, n)
       .map((a, i) => `<div class="${a.ok ? "ok" : "bad"}"><span class="t">#${i + 1}</span><span>${a.at}</span><span class="r">${a.res}</span></div>`)
       .join("")}</div>`;
 
   const steps: Step[] = [
     {
-      caption: "Your server is down for a deploy. The event goes out anyway",
-      button: "Deliver it",
+      caption: T.retry.downForDeploy,
+      button: T.retry.deliverIt,
       enter() {
         light(null, null);
         flow.active("provider");
-        panel.innerHTML = `${label("Event")}<pre class="json">${jsonHtml({ id: EVENT.id, type: EVENT.type, amount: EVENT.data.amount })}</pre>
-          <p class="note">${svg("warning")}Your server is restarting</p>`;
+        panel.innerHTML = `${label(T.retry.event)}<pre class="json">${jsonHtml({ id: EVENT.id, type: EVENT.type, amount: EVENT.data.amount })}</pre>
+          <p class="note">${svg("warning")}${T.retry.restarting}</p>`;
       },
     },
     {
-      pending: "Delivering…",
-      caption: "No 2xx, so the provider schedules a retry",
-      button: "Retry in 1 min",
+      pending: T.retry.delivering,
+      caption: T.retry.no2xx,
+      button: T.retry.retry1,
       async enter(ctx) {
         light(["retry", "deliver"], null);
         flow.active("provider");
@@ -270,9 +274,9 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
       },
     },
     {
-      pending: "Retrying…",
-      caption: "You did the work but replied after the timeout, so it counts as failed",
-      button: "Retry in 5 min",
+      pending: T.retry.retrying,
+      caption: T.retry.afterTimeout,
+      button: T.retry.retry5,
       async enter(ctx) {
         light(["retry", "deliver"], null);
         flow.active("provider");
@@ -280,19 +284,19 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
         await flow.move(ctx, "provider", "server", EVENT.id, "token");
         flow.active("server");
         light(["retry", "deliver"], "work");
-        panel.insertAdjacentHTML("beforeend", row(true, "Order fulfilled, receipt emailed", "reveal"));
-        await flow.move(ctx, "server", "db", `save ${EVENT.id}`);
+        panel.insertAdjacentHTML("beforeend", row(true, T.retry.fulfilled, "reveal"));
+        await flow.move(ctx, "server", "db", T.retry.save(EVENT.id));
         flow.active(["server", "db"]);
         light(["retry", "deliver"], ["work", "late"]);
-        await flow.move(ctx, "server", "provider", "200, 12 s later", "bad");
+        await flow.move(ctx, "server", "provider", T.retry.later, "bad");
         flow.active("provider");
-        panel.innerHTML = `${attempts(2)}${row(true, "Order fulfilled, receipt emailed")}${row(false, "Took 12 s. The provider stopped waiting at 10 s", "reveal")}`;
+        panel.innerHTML = `${attempts(2)}${row(true, T.retry.fulfilled)}${row(false, T.retry.took12, "reveal")}`;
       },
     },
     {
-      pending: "Retrying…",
-      caption: "Same event id again. Your database says you've handled it",
-      button: "Reply 200",
+      pending: T.retry.retrying,
+      caption: T.retry.sameId,
+      button: T.retry.reply200,
       async enter(ctx) {
         light(["retry", "deliver"], null);
         flow.active("provider");
@@ -300,24 +304,24 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
         await flow.move(ctx, "provider", "server", EVENT.id, "token");
         flow.active("server");
         light(["retry", "deliver"], "seen");
-        await flow.move(ctx, "server", "db", `seen ${EVENT.id}?`);
+        await flow.move(ctx, "server", "db", T.retry.seen(EVENT.id));
         flow.active("db");
-        await flow.move(ctx, "db", "server", "yes", "ok");
+        await flow.move(ctx, "db", "server", T.retry.yes, "ok");
         flow.active("server");
-        panel.insertAdjacentHTML("beforeend", row(true, "Already handled, so skip the work", "reveal"));
+        panel.insertAdjacentHTML("beforeend", row(true, T.retry.alreadyHandled, "reveal"));
       },
     },
     {
-      pending: "Replying…",
-      caption: "The 200 stops the retries. The customer got one email",
-      button: "Start over",
+      pending: T.retry.replying,
+      caption: T.retry.stops,
+      button: T.retry.startOver,
       async enter(ctx) {
         light("done", "skip");
         flow.active("server");
-        panel.innerHTML = `${attempts(2)}${row(true, "Already handled, so skip the work")}`;
+        panel.innerHTML = `${attempts(2)}${row(true, T.retry.alreadyHandled)}`;
         await flow.move(ctx, "server", "provider", "200 OK", "ok");
         flow.active("provider");
-        panel.innerHTML = `${attempts(3)}${row(true, "Three deliveries, one order, one email", "reveal")}`;
+        panel.innerHTML = `${attempts(3)}${row(true, T.retry.threeDeliveries, "reveal")}`;
       },
     },
   ];
@@ -332,7 +336,7 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
 /* ---------- 04 Replay window ---------- */
 {
   const slider = byId("age-slider");
-  const pick = byId("age-t");
+  const stampPick = byId("age-t");
   const clock = byId("age-now");
   const rowsEl = byId("age-rows");
   const checksEl = byId("age-checks");
@@ -356,16 +360,16 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
     const fresh = secs <= LIMIT * 60;
     const ok = sig && fresh;
 
-    clock.innerHTML = `${age} <small>min</small>`;
+    clock.innerHTML = `${age} <small>${T.replay.min}</small>`;
     rowsEl.innerHTML = `
-      <div><span class="lab">header</span><span class="val">t=<span class="${changed && age ? "wh-bad" : ""}">${t}</span>,v1=${short(v1, 16)}</span></div>
-      <div><span class="lab">now</span><span class="val">${now}</span></div>
-      <div><span class="lab">age</span><span class="val${sig && !fresh ? " bad" : ""}">${secs} s</span></div>`;
+      <div><span class="lab">${T.replay.header}</span><span class="val">t=<span class="${changed && age ? "wh-bad" : ""}">${t}</span>,v1=${short(v1, 16)}</span></div>
+      <div><span class="lab">${T.replay.now}</span><span class="val">${now}</span></div>
+      <div><span class="lab">${T.replay.age}</span><span class="val${sig && !fresh ? " bad" : ""}">${secs} s</span></div>`;
     checksEl.innerHTML =
-      row(sig, sig ? "Signature matches" : "Signature fails: t was part of what got signed") +
-      (sig ? row(fresh, fresh ? `Signed ${age} min ago, inside the ${LIMIT} min window` : `Signed ${age} min ago, older than ${LIMIT} min`) : "");
+      row(sig, sig ? T.replay.sigMatches : T.replay.sigFails) +
+      (sig ? row(fresh, fresh ? T.replay.inside(age, LIMIT) : T.replay.older(age, LIMIT)) : "");
     status.className = `status ${ok ? "ok" : "bad"}`;
-    status.innerHTML = ok ? `${svg("check")}200 accepted` : `${svg("x")}400 rejected: ${sig ? "too old" : "bad signature"}`;
+    status.innerHTML = ok ? `${svg("check")}${T.replay.accepted}` : `${svg("x")}${T.replay.rejected}: ${sig ? T.replay.tooOld : T.replay.badSignature}`;
     if (!first) flash(rowsEl);
     first = false;
     lightCode("replay", !sig ? ["sig", "sigbad"] : fresh ? ["sig", "age", "ok"] : ["sig", "age", "old"]);
@@ -375,7 +379,7 @@ const row = (pass: boolean, text: string, cls = "") => `<div class="check-row ${
     age = Number((e as CustomEvent<{ value: number }>).detail.value);
     paint();
   });
-  pick.addEventListener("valuechange", (e) => {
+  stampPick.addEventListener("valuechange", (e) => {
     changed = (e as CustomEvent<{ value: string | null }>).detail.value === "now";
     paint();
   });

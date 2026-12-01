@@ -5,8 +5,12 @@ import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg, type IconName } from "../../kit/icons";
+import { pick } from "../../kit/lang";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, label, short } from "../../kit/util";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const BANK = "bank.test";
 const EVIL = "evil.test";
@@ -23,6 +27,7 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
   const root = byId("flow-trap");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+  const P = T.trap;
   const state = { name: "", session: "" };
   const light = (tag: string | null) => {
     lightCode("trap", tag);
@@ -35,14 +40,14 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Log in to your bank first",
-      button: "Log in",
+      caption: P.logInFirst,
+      button: P.logIn,
       validate: () => input()!.reportValidity(),
       enter() {
         light(null);
         flow.active("browser");
-        panel.innerHTML = `${label("Login form", ` <b>https://${BANK}</b>`)}
-          <ui-field class="field"><ui-field-label>Your name</ui-field-label><ui-input><input ${IGNORE} type="text" value="${esc(state.name)}" placeholder="Any name" maxlength="16" required /></ui-input></ui-field>`;
+        panel.innerHTML = `${label(P.loginForm, ` <b>https://${BANK}</b>`)}
+          <ui-field class="field"><ui-field-label>${P.yourName}</ui-field-label><ui-input><input ${IGNORE} type="text" value="${esc(state.name)}" placeholder="${P.anyName}" maxlength="16" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => (state.name = el.value.trim()));
         el.addEventListener("keydown", (e) => {
@@ -53,75 +58,75 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
       },
     },
     {
-      pending: "Logging in…",
-      caption: () => `${BANK} sets a session cookie, and the browser keeps it`,
-      button: () => `Visit ${EVIL}`,
+      pending: P.loggingIn,
+      caption: () => P.setsCookie(BANK),
+      button: () => P.visit(EVIL),
       async enter(ctx) {
         light("login");
         state.session ||= randomHex(8);
         flow.active("browser");
-        panel.innerHTML = `${label("Request")}<pre class="req">POST /login HTTP/1.1\nHost: ${BANK}\n\nname=${esc(state.name)}</pre>`;
+        panel.innerHTML = `${label(P.request)}<pre class="req">POST /login HTTP/1.1\nHost: ${BANK}\n\nname=${esc(state.name)}</pre>`;
         await flow.move(ctx, "browser", "bank", "POST /login");
         flow.active("bank");
         await flow.move(ctx, "bank", "browser", "Set-Cookie: session", "token");
         flow.active("browser");
-        panel.innerHTML = `${label("Cookie jar")}
+        panel.innerHTML = `${label(P.cookieJar)}
           <div class="compare" style="margin-top:0">
-            <div><span class="lab">site</span><span class="val">${BANK}</span></div>
-            <div><span class="lab">cookie</span><span class="val">${cookie()}</span></div>
+            <div><span class="lab">${P.site}</span><span class="val">${BANK}</span></div>
+            <div><span class="lab">${P.cookie}</span><span class="val">${cookie()}</span></div>
             <div><span class="lab">SameSite</span><span class="val">None</span></div>
           </div>
-          ${row("ok", "check", `Logged in as ${esc(short(state.name, 16))}`)}`;
+          ${row("ok", "check", P.loggedIn(esc(short(state.name, 16))))}`;
       },
     },
     {
-      pending: () => `Loading ${EVIL}…`,
-      caption: "The page looks harmless, but it hides a form",
-      button: "Let the page run",
+      pending: () => P.loading(EVIL),
+      caption: P.harmless,
+      button: P.letRun,
       async enter(ctx) {
         light("form");
         flow.active("browser");
-        panel.innerHTML = `${label("Address bar", ` <b>https://${EVIL}</b>`)}`;
+        panel.innerHTML = `${label(P.addressBar, ` <b>https://${EVIL}</b>`)}`;
         await flow.move(ctx, "browser", "evil", "GET /");
         flow.active("evil");
         await flow.move(ctx, "evil", "browser", "index.html", "bad");
         flow.active("browser");
-        panel.innerHTML = `${label("What you see")}<div class="trap-card">10 cats that look like bread</div>
-          <div class="reveal" style="margin-top:16px">${label("What you don't")}<pre class="req">&lt;form action="https://${BANK}/transfer" method="POST"&gt;
+        panel.innerHTML = `${label(P.whatYouSee)}<div class="trap-card">${P.cats}</div>
+          <div class="reveal" style="margin-top:16px">${label(P.whatYouDont)}<pre class="req">&lt;form action="https://${BANK}/transfer" method="POST"&gt;
   to=<span class="hl">mallory</span>  amount=<span class="hl">1000</span>
 &lt;/form&gt;</pre></div>`;
       },
     },
     {
-      pending: "Submitting…",
-      caption: () => `The browser sends it with your ${BANK} cookie attached`,
-      button: "See what the bank does",
+      pending: P.submitting,
+      caption: () => P.sendsWith(BANK),
+      button: P.seeBank,
       async enter(ctx) {
         light("submit");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>sent by ${EVIL}</b>`)}<pre class="req">${mark(transfer(), `Cookie: ${cookie()}`)}</pre>
-          ${row("bad", "cookie", `Cookies go with every request to ${BANK}, no matter which page made it`)}`;
+        panel.innerHTML = `${label(P.request, ` <b>${P.sentBy(EVIL)}</b>`)}<pre class="req">${mark(transfer(), `Cookie: ${cookie()}`)}</pre>
+          ${row("bad", "cookie", P.everyRequest(BANK))}`;
         await flow.move(ctx, "browser", "bank", "POST /transfer + cookie", "bad");
         flow.active("bank");
       },
     },
     {
-      pending: "Checking…",
-      caption: "The cookie is valid, so the bank moves your money",
-      button: "Start over",
+      pending: P.checking,
+      caption: P.moves,
+      button: P.startOver,
       async enter(ctx) {
         light("transfer");
         flow.active("bank");
-        panel.innerHTML = `${label("bank.test checks")}
-          ${row("ok", "check", `${cookie()} belongs to ${esc(short(state.name, 16))}`)}
+        panel.innerHTML = `${label(P.bankChecks)}
+          ${row("ok", "check", P.belongs(cookie(), esc(short(state.name, 16))))}
           <div class="compare reveal" style="--d:300ms">
-            <div><span class="lab">balance</span><span class="val">$1,250 → <span class="loss">$250</span></span></div>
-            <div><span class="lab">sent to</span><span class="val">mallory</span></div>
+            <div><span class="lab">${P.balance}</span><span class="val">${P.balanceFrom} → <span class="loss">${P.balanceTo}</span></span></div>
+            <div><span class="lab">${P.sentTo}</span><span class="val">mallory</span></div>
           </div>`;
         await ctx.wait(900);
         await flow.move(ctx, "bank", "browser", "200 OK", "bad");
         flow.active("browser");
-        panel.insertAdjacentHTML("beforeend", row("bad", "x", `You never clicked anything on ${BANK}`));
+        panel.insertAdjacentHTML("beforeend", row("bad", "x", P.neverClicked(BANK)));
       },
     },
   ];
@@ -131,12 +136,13 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
 
 /* ---------- 02 Defenses ---------- */
 {
+  const D = T.defenses;
   type Attack = "form" | "img" | "link";
   type SameSite = "none" | "lax" | "strict";
   const ATTACKS: Record<Attack, { html: string; method: "GET" | "POST"; topLevel: boolean; origin: boolean }> = {
     form: { html: `<form action="https://${BANK}/transfer" method="POST">…</form>\n<script>document.forms[0].submit()</script>`, method: "POST", topLevel: true, origin: true },
     img: { html: `<img src="https://${BANK}/transfer?to=mallory&amount=1000">`, method: "GET", topLevel: false, origin: false },
-    link: { html: `<a href="https://${BANK}/transfer?to=mallory&amount=1000">\n  Claim your prize\n</a>`, method: "GET", topLevel: true, origin: false },
+    link: { html: `<a href="https://${BANK}/transfer?to=mallory&amount=1000">\n  ${D.claimPrize}\n</a>`, method: "GET", topLevel: true, origin: false },
   };
   const LABEL: Record<SameSite, string> = { none: "None", lax: "Lax", strict: "Strict" };
   const session = randomHex(8);
@@ -152,7 +158,7 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
     const a = ATTACKS[s.attack];
     const lines = [a.method === "POST" ? "POST /transfer HTTP/1.1" : "GET /transfer?to=mallory&amount=1000 HTTP/1.1", `Host: ${BANK}`];
     if (a.origin) lines.push(`Origin: https://${EVIL}`);
-    lines.push(sent ? `Cookie: session=${session}` : "Cookie: (none)");
+    lines.push(sent ? `Cookie: session=${session}` : `Cookie: ${D.none}`);
     if (a.method === "POST") lines.push("", "to=mallory&amount=1000");
     return lines.join("\n");
   }
@@ -160,14 +166,14 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
   // Plays the request through the browser's cookie rule, then the server's checks, in order.
   function judge() {
     const a = ATTACKS[s.attack];
-    const how = s.attack === "form" ? "a cross-site POST" : s.attack === "img" ? "a cross-site image" : "a link you follow";
+    const how = s.attack === "form" ? D.howForm : s.attack === "img" ? D.howImg : D.howLink;
     const sent = s.sameSite === "none" || (s.sameSite === "lax" && a.method === "GET" && a.topLevel);
     const rows: string[] = [];
     const tags = ["samesite"];
     rows.push(
       sent
-        ? row("bad", "cookie", `SameSite=${LABEL[s.sameSite]} sends the cookie on ${how}`, false)
-        : row("ok", "shield", `SameSite=${LABEL[s.sameSite]} leaves the cookie off ${how}`, false),
+        ? row("bad", "cookie", D.sends(LABEL[s.sameSite], how), false)
+        : row("ok", "shield", D.leaves(LABEL[s.sameSite], how), false),
     );
     const done = (blocked: string | null) => ({ rows, tags, sent, blocked });
 
@@ -175,24 +181,24 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
       tags.push("origin");
       if (a.origin) {
         tags.push("originbad");
-        rows.push(row("ok", "shield", `Origin is https://${EVIL}, so 403 wrong origin`, false));
+        rows.push(row("ok", "shield", D.wrongOrigin(EVIL), false));
         return done("403 wrong origin");
       }
-      rows.push(row("bad", "x", "No Origin header on a GET, so the check lets it pass", false));
+      rows.push(row("bad", "x", D.noOriginGet, false));
     }
     tags.push("session");
     if (!sent) {
       tags.push("nosession");
-      rows.push(row("ok", "shield", "No cookie, no session, so 401 log in", false));
+      rows.push(row("ok", "shield", D.noCookie, false));
       return done("401 log in");
     }
     if (s.token) {
       tags.push("token", "tokenbad");
-      rows.push(row("ok", "shield", `${EVIL} can't know the token, so 403 bad token`, false));
+      rows.push(row("ok", "shield", D.cantKnow(EVIL), false));
       return done("403 bad token");
     }
     tags.push("move");
-    rows.push(row("bad", "x", "Valid session and no other check, so $1,000 goes to mallory", false));
+    rows.push(row("bad", "x", D.validSession, false));
     return done(null);
   }
 
@@ -201,7 +207,7 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
     if (!s.visited) {
       out.hidden = true;
       status.className = "status";
-      status.textContent = "Pick your defenses, then visit the trap";
+      status.textContent = D.pick;
       lightCode("defenses", null);
       return;
     }
@@ -210,7 +216,7 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
     reqEl.innerHTML = v.sent ? mark(request(true), `Cookie: session=${session}`) : esc(request(false));
     checksEl.innerHTML = v.rows.join("");
     status.className = `status ${v.blocked ? "ok" : "bad"}`;
-    status.innerHTML = v.blocked ? `${svg("shield")}Blocked: ${v.blocked}` : `${svg("x")}Transfer went through`;
+    status.innerHTML = v.blocked ? `${svg("shield")}${D.blocked(v.blocked)}` : `${svg("x")}${D.wentThrough}`;
     lightCode("defenses", v.tags);
     flash(status);
   }
@@ -238,6 +244,7 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
   const root = byId("flow-token");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+  const K = T.token;
   const state = { token: "", amount: "", guess: "" };
   const light = (bank: string | string[] | null, evil: string | null = null) => {
     lightCode("issue", bank);
@@ -249,32 +256,32 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: () => `Open the real transfer page on ${BANK}`,
-      button: "Open the page",
+      caption: () => K.open(BANK),
+      button: K.openPage,
       enter() {
         light(null);
         flow.active("browser");
-        panel.innerHTML = `${label("Goal")}<p style="margin:0">Send money the normal way, then watch ${EVIL} try to copy the form</p>`;
+        panel.innerHTML = `${label(K.goal)}<p style="margin:0">${K.goalText(EVIL)}</p>`;
       },
     },
     {
-      pending: "Loading the form…",
-      caption: "The bank hides a fresh secret in the form. Pick an amount",
-      button: "Send",
+      pending: K.loadingForm,
+      caption: K.hidesSecret,
+      button: K.send,
       validate: () => input()!.reportValidity(),
       async enter(ctx) {
         light("issue");
         flow.active("browser");
-        panel.innerHTML = `${label("Request")}<pre class="req">GET /transfer HTTP/1.1\nHost: ${BANK}</pre>`;
+        panel.innerHTML = `${label(K.request)}<pre class="req">GET /transfer HTTP/1.1\nHost: ${BANK}</pre>`;
         await flow.move(ctx, "browser", "bank", "GET /transfer");
         flow.active("bank");
         state.token = randomHex(16);
         await flow.move(ctx, "bank", "browser", `form + ${state.token.slice(0, 6)}…`, "token");
         flow.active("browser");
-        panel.innerHTML = `${label("Transfer form", ` <b>https://${BANK}/transfer</b>`)}
+        panel.innerHTML = `${label(K.transferForm, ` <b>https://${BANK}/transfer</b>`)}
           <div class="form-stack">
-            <div class="compare" style="margin-top:0"><div><span class="lab">to</span><span class="val">alice</span></div></div>
-            <ui-field class="field"><ui-field-label>Amount in $</ui-field-label><ui-input><input ${IGNORE} type="text" inputmode="numeric" pattern="[0-9]{1,5}" value="${esc(state.amount)}" placeholder="Any amount" maxlength="5" required /></ui-input></ui-field>
+            <div class="compare" style="margin-top:0"><div><span class="lab">${K.to}</span><span class="val">alice</span></div></div>
+            <ui-field class="field"><ui-field-label>${K.amount}</ui-field-label><ui-input><input ${IGNORE} type="text" inputmode="numeric" pattern="[0-9]{1,5}" value="${esc(state.amount)}" placeholder="${K.anyAmount}" maxlength="5" required /></ui-input></ui-field>
           </div>
           <pre class="req" style="margin-top:14px">${hidden(state.token)}</pre>`;
         const el = input()!;
@@ -287,57 +294,57 @@ const mark = (text: string, find: string, cls = "hl") => esc(text).replace(esc(f
       },
     },
     {
-      pending: "Sending…",
-      caption: "The token matches your session, so the bank accepts it",
-      button: () => `Now try from ${EVIL}`,
+      pending: K.sending,
+      caption: K.matches,
+      button: () => K.nowTry(EVIL),
       async enter(ctx) {
         light(["check", "accept"]);
         flow.active("browser");
-        panel.innerHTML = `${label("Request")}<pre class="req">POST /transfer HTTP/1.1\nHost: ${BANK}\n\nto=alice&amount=${esc(state.amount)}&csrf=<span class="tok">${state.token}</span></pre>`;
+        panel.innerHTML = `${label(K.request)}<pre class="req">POST /transfer HTTP/1.1\nHost: ${BANK}\n\nto=alice&amount=${esc(state.amount)}&csrf=<span class="tok">${state.token}</span></pre>`;
         await flow.move(ctx, "browser", "bank", `csrf: ${state.token.slice(0, 6)}…`, "token");
         flow.active("bank");
-        panel.innerHTML = `${label("bank.test compares")}
+        panel.innerHTML = `${label(K.bankCompares)}
           <div class="compare" style="margin-top:0">
-            <div><span class="lab">form</span><span class="val tok">${state.token}</span></div>
-            <div><span class="lab">session</span><span class="val tok">${state.token}</span></div>
+            <div><span class="lab">${K.form}</span><span class="val tok">${state.token}</span></div>
+            <div><span class="lab">${K.session}</span><span class="val tok">${state.token}</span></div>
           </div>
-          ${row("ok", "check", `Same token, so $${esc(state.amount)} goes to alice`)}`;
+          ${row("ok", "check", K.sameToken(esc(state.amount)))}`;
       },
     },
     {
-      pending: () => `${EVIL} tries to read the form…`,
-      caption: () => `${EVIL} can send the request, but it can't read the reply`,
-      button: "Submit with a guess",
+      pending: () => K.triesRead(EVIL),
+      caption: () => K.cantRead(EVIL),
+      button: K.submitGuess,
       async enter(ctx) {
         light(null, "read");
         flow.active("evil");
-        panel.innerHTML = `${label("Script on", ` <b>https://${EVIL}</b>`)}<pre class="req">fetch("https://${BANK}/transfer")</pre>`;
+        panel.innerHTML = `${label(K.scriptOn, ` <b>https://${EVIL}</b>`)}<pre class="req">fetch("https://${BANK}/transfer")</pre>`;
         await flow.move(ctx, "evil", "browser", "fetch(bank.test)", "bad");
         flow.active("browser");
         await flow.move(ctx, "browser", "bank", "GET /transfer", "bad");
         flow.active("bank");
         await flow.move(ctx, "bank", "browser", "form + token", "token");
         flow.active("browser");
-        panel.innerHTML = `${label("What evil.test gets")}<pre class="req"><span class="hl">TypeError: Failed to fetch</span></pre>
-          ${row("ok", "shield", `No CORS header from ${BANK}, so the browser keeps the reply to itself`)}`;
+        panel.innerHTML = `${label(K.evilGets)}<pre class="req"><span class="hl">TypeError: Failed to fetch</span></pre>
+          ${row("ok", "shield", K.noCors(BANK))}`;
       },
     },
     {
-      pending: "Submitting…",
-      caption: "Wrong token, so the bank refuses. Your money stays put",
-      button: "Start over",
+      pending: K.submitting,
+      caption: K.wrong,
+      button: K.startOver,
       async enter(ctx) {
         light(["check", "reject"], "guess");
         state.guess = randomHex(16);
         flow.active("browser");
         await flow.move(ctx, "browser", "bank", `csrf: ${state.guess.slice(0, 6)}…`, "bad");
         flow.active("bank");
-        panel.innerHTML = `${label("bank.test compares")}
+        panel.innerHTML = `${label(K.bankCompares)}
           <div class="compare" style="margin-top:0">
-            <div><span class="lab">form</span><span class="val bad">${state.guess}</span></div>
-            <div><span class="lab">session</span><span class="val tok">${state.token}</span></div>
+            <div><span class="lab">${K.form}</span><span class="val bad">${state.guess}</span></div>
+            <div><span class="lab">${K.session}</span><span class="val tok">${state.token}</span></div>
           </div>
-          ${row("ok", "shield", "403 bad token. Nothing moved")}`;
+          ${row("ok", "shield", K.nothingMoved)}`;
       },
     },
   ];

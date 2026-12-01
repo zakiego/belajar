@@ -4,11 +4,14 @@ import "@ui-sdk/web/segmented-control";
 import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe } from "../../kit/pipe";
 import { runner, type Step } from "../../kit/runner";
 import { esc, flash, label } from "../../kit/util";
+import { copy } from "./copy";
 
+const T = pick(copy);
 const byId = (id: string) => document.getElementById(id)!;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -37,19 +40,19 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
   const state = { by: "key" as By };
   const ids: Record<By, string> = { key: "key:sk_live_7f3a", ip: "ip:203.0.113.7" };
   const hints: Record<By, string> = {
-    key: "Each customer gets its own bucket, wherever they call from",
-    ip: "Everyone behind one office Wi-Fi shares this bucket",
+    key: T.limiter.keyHint,
+    ip: T.limiter.ipHint,
   };
   const light = (tag: string | string[] | null) => {
     lightCode("client", tag);
     lightCode("limiter", tag);
   };
   const bucketView = (tokens: number) =>
-    `${label("Bucket", ` <b>${ids[state.by]}</b>`)}${cells(tokens, CAP)}<p class="tok-count" data-count>${tokens} / ${CAP} tokens</p>`;
+    `${label(T.limiter.bucket, ` <b>${ids[state.by]}</b>`)}${cells(tokens, CAP)}<p class="tok-count" data-count>${T.limiter.tokens(tokens, CAP)}</p>`;
   const drain = (to: number) => {
     setCells(panel.querySelector(".tokens"), to);
     const c = panel.querySelector("[data-count]");
-    if (c) c.textContent = `${to} / ${CAP} tokens`;
+    if (c) c.textContent = T.limiter.tokens(to, CAP);
   };
   const okHeaders = (left: number): [string, number][] => [
     ["X-RateLimit-Limit", CAP],
@@ -58,23 +61,23 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
 
   const steps: Step[] = [
     {
-      caption: "Every request passes the limiter first. Pick how it tells callers apart",
-      button: "Send a request",
+      caption: T.limiter.passFirst,
+      button: T.limiter.sendRequest,
       enter() {
         light("key");
         flow.active(null);
         panel.innerHTML = `
           <ui-field class="field">
-            <ui-field-label>Limit each caller by</ui-field-label>
+            <ui-field-label>${T.limiter.limitBy}</ui-field-label>
             <ui-segmented-control default-value="${state.by}" data-by>
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="key">API key</ui-segmented-control-item>
-              <ui-segmented-control-item value="ip">IP address</ui-segmented-control-item>
+              <ui-segmented-control-item value="key">${T.limiter.apiKey}</ui-segmented-control-item>
+              <ui-segmented-control-item value="ip">${T.limiter.ipAddress}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
           <div class="compare" style="margin-top:20px">
-            <div><span class="lab">bucket</span><span class="val" data-id>${ids[state.by]}</span></div>
-            <div><span class="lab">rule</span><span class="val">3 tokens, 1 back every second</span></div>
+            <div><span class="lab">${T.limiter.bucketKey}</span><span class="val" data-id>${ids[state.by]}</span></div>
+            <div><span class="lab">${T.limiter.rule}</span><span class="val">${T.limiter.ruleValue}</span></div>
           </div>
           <p class="rl-hint" data-hint>${hints[state.by]}</p>`;
         panel.querySelector("[data-by]")!.addEventListener("valuechange", (e) => {
@@ -87,9 +90,9 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
       },
     },
     {
-      pending: "Sending…",
-      caption: "The limiter finds your bucket and takes one token",
-      button: "Pass it to the API",
+      pending: T.limiter.sending,
+      caption: T.limiter.takesToken,
+      button: T.limiter.passToApi,
       async enter(ctx) {
         light("send");
         flow.active("client");
@@ -102,9 +105,9 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
       },
     },
     {
-      pending: "Forwarding…",
-      caption: "The API answers, and the limiter adds X-RateLimit headers",
-      button: "Send 2 more",
+      pending: T.limiter.forwarding,
+      caption: T.limiter.apiAnswers,
+      button: T.limiter.sendTwoMore,
       async enter(ctx) {
         light("take");
         flow.active("limiter");
@@ -114,15 +117,15 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
         await flow.move(ctx, "api", "limiter", "200 OK", "ok");
         flow.active("limiter");
         light("headers");
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Response")}${headersHtml("200 OK", okHeaders(CAP - 1))}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.limiter.response)}${headersHtml("200 OK", okHeaders(CAP - 1))}</div>`);
         await flow.move(ctx, "limiter", "client", "200 OK", "ok");
         flow.active("client");
       },
     },
     {
-      pending: "Sending…",
-      caption: "Two more pass and use up the last tokens",
-      button: "Send one more",
+      pending: T.limiter.sending,
+      caption: T.limiter.twoMore,
+      button: T.limiter.sendOneMore,
       async enter(ctx) {
         light("send");
         flow.active("client");
@@ -133,16 +136,16 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
         drain(1);
         await ctx.wait(500);
         drain(0);
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Last response")}${headersHtml("200 OK", okHeaders(0))}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.limiter.lastResponse)}${headersHtml("200 OK", okHeaders(0))}</div>`);
         await ctx.wait(500);
         await flow.move(ctx, "limiter", "client", "200 ×2", "ok");
         flow.active("client");
       },
     },
     {
-      pending: "Sending…",
-      caption: "The bucket is empty, so the limiter says 429 and the API never sees it",
-      button: "Wait and retry",
+      pending: T.limiter.sending,
+      caption: T.limiter.empty,
+      button: T.limiter.waitRetry,
       async enter(ctx) {
         light("send");
         flow.active("client");
@@ -152,29 +155,29 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
         light(["take", "reject"]);
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="reveal" style="margin-top:16px">${label("Response")}${headersHtml("429 Too Many Requests", [["Retry-After", 1], ...okHeaders(0)], true)}</div>`,
+          `<div class="reveal" style="margin-top:16px">${label(T.limiter.response)}${headersHtml("429 Too Many Requests", [["Retry-After", 1], ...okHeaders(0)], true)}</div>`,
         );
         await flow.move(ctx, "limiter", "client", "429", "bad");
         flow.active("client");
       },
     },
     {
-      pending: "Waiting…",
-      caption: "After Retry-After a token is back, so the retry goes through",
-      button: "Start over",
+      pending: T.limiter.waiting,
+      caption: T.limiter.tokenBack,
+      button: T.limiter.startOver,
       async enter(ctx) {
         light("reject");
         flow.active("client");
-        const p = pipe([{ k: "tokens", v: "0" }, { op: "1 s", icon: "timer", dur: 1000, color: "var(--green)" }, { k: "tokens", v: "1" }]);
+        const p = pipe([{ k: T.limiter.tokensKey, v: "0" }, { op: "1 s", icon: "timer", dur: 1000, color: "var(--green)" }, { k: T.limiter.tokensKey, v: "1" }]);
         panel.innerHTML = `${label("Retry-After: 1")}${p.html}`;
         await ctx.wait(p.end + 200);
         await flow.move(ctx, "client", "limiter", "GET /orders");
         flow.active("limiter");
         light(["take", "headers"]);
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Bucket", ` <b>${ids[state.by]}</b>`)}${cells(0, CAP)}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.limiter.bucket, ` <b>${ids[state.by]}</b>`)}${cells(0, CAP)}</div>`);
         await flow.move(ctx, "limiter", "api", "GET /orders");
         flow.active("api");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Allowed, 0 tokens left</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.limiter.allowed}</div>`);
       },
     },
   ];
@@ -215,7 +218,7 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
   }
   const row = (res: Res, k: number) =>
     `<li class="reveal" style="--d:${k * 50}ms"><span class="rl-n">#${res.n}</span>${
-      res.ok ? `<span class="rl-st ok">200</span><span>${res.left} left</span>` : `<span class="rl-st bad">429</span><span>Retry-After: ${res.retry}</span>`
+      res.ok ? `<span class="rl-st ok">200</span><span>${T.bucket.left(res.left)}</span>` : `<span class="rl-st bad">429</span><span>Retry-After: ${res.retry}</span>`
     }</li>`;
 
   function send(count: number) {
@@ -241,7 +244,7 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
 
   tokensEl.innerHTML = cellsInner(CAP, CAP);
   status.className = "status";
-  status.textContent = "Send a request to take a token";
+  status.textContent = T.bucket.takeToken;
   byId("tb-one").addEventListener("action", () => send(1));
   byId("tb-ten").addEventListener("action", () => send(10));
   byId("tb-rate").addEventListener("valuechange", (e) => {
@@ -249,7 +252,7 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
     // bank what the old rate earned so far, then switch
     if (b.last) settle(performance.now());
     b.rate = v;
-    rateEl.textContent = `${v} token${v === 1 ? "" : "s"} / s`;
+    rateEl.textContent = T.bucket.rate(v);
     lightCode("bucket", "refill");
   });
 }
@@ -292,69 +295,70 @@ const headersHtml = (status: string, headers: [string, string | number][], bad =
   const counter = (lab: string, count: number) =>
     `<div><span class="lab">${lab}</span><span class="val${count > LIMIT ? " bad" : ""}">${count} / ${LIMIT}</span></div>`;
   const fixedCounts = (reqs: Req[]) =>
-    `<div class="compare rl-counters">${counter("0:00 to 1:00", reqs.filter((r) => r.ok && r.t < 60).length)}${counter("1:00 to 2:00", reqs.filter((r) => r.ok && r.t >= 60).length)}</div>`;
+    `<div class="compare rl-counters">${counter(W.range("0:00", "1:00"), reqs.filter((r) => r.ok && r.t < 60).length)}${counter(W.range("1:00", "2:00"), reqs.filter((r) => r.ok && r.t >= 60).length)}</div>`;
   const slideCount = (reqs: Req[], now: number) =>
-    `<div class="compare rl-counters">${counter(`${clock(Math.max(0, now - 60))} to ${clock(now)}`, reqs.filter((r) => r.ok && r.t > now - 60 && r.t <= now).length)}</div>`;
+    `<div class="compare rl-counters">${counter(W.range(clock(Math.max(0, now - 60)), clock(now)), reqs.filter((r) => r.ok && r.t > now - 60 && r.t <= now).length)}</div>`;
+  const W = T.windows;
   const rise = (fresh: number) => 600 + (fresh - 1) * 120 + 200;
 
   const steps: Step[] = [
     {
-      caption: "The rule: 5 requests a minute. Send 5 just before 1:00",
-      button: "Send 5 at 0:55",
+      caption: W.rule,
+      button: W.sendAt055,
       enter() {
         light(null);
         draw("fixed", null, [], 0);
-        panel.innerHTML = `${label("Fixed window", ` <b>a new counter every minute</b>`)}${fixedCounts([])}`;
+        panel.innerHTML = `${label(W.fixed, ` <b>${W.newCounter}</b>`)}${fixedCounts([])}`;
       },
     },
     {
-      pending: "Sending…",
-      caption: "All 5 fit in the 0:00 window",
-      button: "Send 5 more at 1:05",
+      pending: W.sending,
+      caption: W.allFit,
+      button: W.sendAt105,
       async enter(ctx) {
         light("fixed");
         draw("fixed", 55, A, 0);
-        panel.innerHTML = `${label("Fixed window", ` <b>at 0:55</b>`)}${fixedCounts(A)}`;
+        panel.innerHTML = `${label(W.fixed, ` <b>${W.at("0:55")}</b>`)}${fixedCounts(A)}`;
         await ctx.wait(rise(LIMIT));
       },
     },
     {
-      pending: "Sending…",
-      caption: "1:00 started a fresh counter, so all 5 pass too",
-      button: "Try a sliding window",
+      pending: W.sending,
+      caption: W.freshCounter,
+      button: W.trySliding,
       async enter(ctx) {
         light("fixed");
         const reqs = [...A, ...B_OK];
         draw("fixed", 65, reqs, LIMIT);
-        panel.innerHTML = `${label("Fixed window", ` <b>at 1:05</b>`)}${fixedCounts(reqs)}`;
+        panel.innerHTML = `${label(W.fixed, ` <b>${W.at("1:05")}</b>`)}${fixedCounts(reqs)}`;
         await ctx.wait(rise(LIMIT));
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("x")}10 requests in 10 seconds, double the limit</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("x")}${W.doubleLimit}</div>`);
       },
     },
     {
-      pending: "Sending…",
-      caption: "A sliding window looks back 60 s and still sees the first 5",
-      button: "Send 5 at 1:56",
+      pending: W.sending,
+      caption: W.looksBack,
+      button: W.sendAt156,
       async enter(ctx) {
         light(["slide", "slideno"]);
         const reqs = [...A, ...B_NO];
         draw("slide", 65, reqs, LIMIT);
-        panel.innerHTML = `${label("Sliding window", ` <b>at 1:05</b>`)}${slideCount(reqs, 65)}`;
+        panel.innerHTML = `${label(W.sliding, ` <b>${W.at("1:05")}</b>`)}${slideCount(reqs, 65)}`;
         await ctx.wait(rise(LIMIT));
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}5 get a 429. Never more than 5 in any minute</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${W.neverMore}</div>`);
       },
     },
     {
-      pending: "Sending…",
-      caption: "By 1:56 the first 5 have aged out, so these pass",
-      button: "Start over",
+      pending: W.sending,
+      caption: W.agedOut,
+      button: W.startOver,
       async enter(ctx) {
         light(["slide", "slideok"]);
         const reqs = [...A, ...B_NO, ...C];
         draw("slide", 116, reqs, LIMIT * 2);
-        panel.innerHTML = `${label("Sliding window", ` <b>at 1:56</b>`)}${slideCount(reqs, 116)}`;
+        panel.innerHTML = `${label(W.sliding, ` <b>${W.at("1:56")}</b>`)}${slideCount(reqs, 116)}`;
         await ctx.wait(rise(LIMIT));
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}The 429s were never counted, so the window has room</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${W.notCounted}</div>`);
       },
     },
   ];

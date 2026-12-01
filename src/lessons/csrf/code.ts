@@ -1,30 +1,33 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { CsrfCopy } from "./copy";
 
-export const trap = `<!-- evil.test/index.html -->
+export const samples = (c: CsrfCopy["code"]) => {
+const trap = `<!-- evil.test/index.html -->
 <form action="https://bank.test/transfer" method="POST"> //#form
   <input type="hidden" name="to" value="mallory">         //#form
   <input type="hidden" name="amount" value="1000">        //#form
 </form>
 <script>
-  document.forms[0].submit(); // runs as soon as it loads //#submit
+  document.forms[0].submit(); // ${c.runsOnLoad} //#submit
 </script>`;
 
-export const bank = `app.post("/login", (req, res) => {
+const bank = `app.post("/login", (req, res) => {
   const id = newSession(req.body.name);                  //#login
-  // SameSite=None: sent to bank.test from any site       //#login
+  // ${c.anySite}       //#login
   res.cookie("session", id, { sameSite: "none", secure: true }); //#login
 });
 
 app.post("/transfer", (req, res) => {                     //#transfer
   const user = sessions.get(req.cookies.session);         //#transfer
   if (!user) return res.status(401).send("log in");       //#transfer
-  // nothing here tells your click from evil.test's       //#transfer
+  // ${c.nothingTells}       //#transfer
   move(user, req.body.to, req.body.amount);               //#transfer
 });`;
 
-export const defenses = `res.cookie("session", id, { secure: true, sameSite }); //#samesite
+const defenses = `res.cookie("session", id, { secure: true, sameSite }); //#samesite
 
-// also answers GET, which is a mistake
+// ${c.alsoGet}
 app.all("/transfer", (req, res) => {
   const origin = req.get("Origin");                       //#origin
   if (checkOrigin && origin && origin !== "https://bank.test") //#origin
@@ -37,24 +40,27 @@ app.all("/transfer", (req, res) => {
   move(session.user, form.to, form.amount);               //#move
 });`;
 
-export const issue = `// GET: a fresh secret, saved in your session
+const issue = `// ${c.getSecret}
 app.get("/transfer", (req, res) => {
   req.session.csrf = randomBytes(16).toString("hex");     //#issue
   res.render("transfer", { csrf: req.session.csrf });     //#issue
 });
 
-// POST: the form must send the same secret back
+// ${c.postSame}
 app.post("/transfer", (req, res) => {
   if (req.body.csrf !== req.session.csrf)                 //#check
     return res.status(403).send("bad token");             //#reject
   move(req.session.user, req.body.to, req.body.amount);   //#accept
 });`;
 
-export const evil = `// evil.test tries to read the bank's page first
+const evil = `// ${c.triesRead}
 const res = await fetch("https://bank.test/transfer", {  //#read
   credentials: "include",                                 //#read
 });
-// TypeError: blocked by CORS, so no token              //#read
+// ${c.blockedCors}              //#read
 
 form.csrf.value = guess;                                  //#guess
 form.submit();                                            //#guess`;
+
+  return { trap, bank, defenses, issue, evil };
+};

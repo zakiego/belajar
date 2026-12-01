@@ -1,0 +1,114 @@
+---
+import "../../../lessons/compression/compression.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/compression/code";
+import { copy } from "../../../lessons/compression/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="compression" description={t.description}>
+  <div class="lz-legend" slot="intro" aria-label={t.legend}>
+    <span><i class="lit"></i>{t.literal}</span>
+    <span><i class="ref"></i>{t.backRef}</span>
+  </div>
+
+  <Demo id="squeeze" title={t.squeezeTitle} first>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.text}</ui-field-label>
+          <ui-textarea><textarea data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="lz-input" rows="4" maxlength="600" placeholder={t.textPlaceholder} autocomplete="off" spellcheck="false"></textarea></ui-textarea>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.gzipWrites} <span class="hint" id="lz-hint"></span></div>
+          <p class="lz-out" id="lz-out"></p>
+        </div>
+        <div class="sizes" id="lz-sizes">
+          <div class="size-row"><span class="lab">{t.original}</span><span class="size-track"><i data-bar="raw"></i></span><span class="size-val" data-val="raw"></span></div>
+          <div class="size-row"><span class="lab">{t.lz77}</span><span class="size-track"><i data-bar="lz"></i></span><span class="size-val" data-val="lz"></span></div>
+          <div class="size-row"><span class="lab">{t.realGzip}</span><span class="size-track"><i data-bar="gz"></i></span><span class="size-val" data-val="gz"></span></div>
+        </div>
+        <div class="result">
+          <span class="status" id="lz-status" aria-live="polite"></span>
+          <ui-button id="lz-example"><button type="button" class="btn btn-secondary">{t.tryExample}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lz77" file="lz77.js" code={code.lz77} />
+      <CodeBlock name="gzip" file="gzip.js" code={code.gzip} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="match" title={t.matchTitle} muted={t.matchMuted}>
+    <StepStage id="flow-match" />
+    <Fragment slot="code">
+      <CodeBlock name="match" file="encode.js" code={code.match} />
+      <CodeBlock name="decode" file="decode.js" code={code.decode} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="entropy" title={t.entropyTitle} muted={t.entropyMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.gzipThis}</ui-field-label>
+          <ui-segmented-control id="ent-input" default-value="html">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="html">{t.htmlPage}</ui-segmented-control-item>
+            <ui-segmented-control-item value="random">{t.randomBytes}</ui-segmented-control-item>
+            <ui-segmented-control-item value="twice">{t.gzippedAgain}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.firstBytes}</div>
+          <p class="peek" id="ent-peek"></p>
+        </div>
+        <div class="sizes">
+          <div class="size-row"><span class="lab">{t.before}</span><span class="size-track"><i data-ent-bar="in"></i></span><span class="size-val" id="ent-in"></span></div>
+          <div class="size-row"><span class="lab">{t.after}</span><span class="size-track"><i data-ent-bar="out"></i></span><span class="size-val" id="ent-out"></span></div>
+        </div>
+        <div class="checks" id="ent-checks"></div>
+        <div class="result">
+          <span class="status" id="ent-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.alreadyCompressed}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="entropy" file="sizes.js" code={code.entropy} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="headers" title={t.headersTitle} muted={t.headersMuted}>
+    <StepStage id="flow-headers">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="browser.js" code={code.client} />
+      <CodeBlock name="server" file="server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/compression/main";
+</script>

@@ -1,0 +1,117 @@
+---
+import "../../../lessons/csrf/csrf.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/csrf/code";
+import { copy } from "../../../lessons/csrf/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="csrf" description={t.description}>
+  <Demo id="trap" title={t.trapTitle} first>
+    <StepStage id="flow-trap">
+      <FlowNodes
+        nodes={[
+          { id: "evil", icon: "globe", label: "evil.test" },
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "bank", icon: "server", label: "bank.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="trap" file="evil.test/index.html" code={code.trap} />
+      <CodeBlock name="bank" file="bank.js" code={code.bank} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="defenses" title={t.defensesTitle} muted={t.defensesMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="def-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.trapUses}</ui-field-label>
+            <ui-segmented-control id="attack-input" default-value="form">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="form">{t.formPost}</ui-segmented-control-item>
+              <ui-segmented-control-item value="img">{t.image}</ui-segmented-control-item>
+              <ui-segmented-control-item value="link">{t.link}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Cookie SameSite</ui-field-label>
+            <ui-segmented-control id="samesite-input" default-value="none">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="none">None</ui-segmented-control-item>
+              <ui-segmented-control-item value="lax">Lax</ui-segmented-control-item>
+              <ui-segmented-control-item value="strict">Strict</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>CSRF token</ui-field-label>
+            <ui-segmented-control id="token-input" default-value="off">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.on}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.originCheck}</ui-field-label>
+            <ui-segmented-control id="origin-input" default-value="off">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.on}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.evilContains}</div>
+          <pre class="req" id="def-html"></pre>
+        </div>
+        <div class="panel auto" id="def-out" style="margin-top:16px" hidden>
+          <div class="panel-label">{t.bankReceives}</div>
+          <pre class="req" id="def-req"></pre>
+          <div class="checks" id="def-checks"></div>
+        </div>
+        <div class="result">
+          <span class="status" id="def-status" aria-live="polite"></span>
+          <ui-button id="visit-wrap"><button type="button" class="btn btn-primary">{t.visitTrap}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="warning" />{t.laxNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="defenses" file="bank.js" code={code.defenses} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="token" title={t.tokenTitle} muted={t.tokenMuted}>
+    <StepStage id="flow-token">
+      <FlowNodes
+        nodes={[
+          { id: "evil", icon: "globe", label: "evil.test" },
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "bank", icon: "server", label: "bank.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="issue" file="bank.js" code={code.issue} />
+      <CodeBlock name="evil" file="evil.test/script.js" code={code.evil} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/csrf/main";
+</script>

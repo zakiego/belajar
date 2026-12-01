@@ -1,0 +1,164 @@
+---
+import "../../../lessons/retries/retries.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/retries/code";
+import { copy } from "../../../lessons/retries/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="retries" description={t.description}>
+  <Demo id="backoff" title={t.backoffTitle} first>
+    <StepStage id="flow-retry">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "client", icon: "monitor", label: t.client },
+          { id: "service", icon: "server", label: t.ordersApi },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="retry" file="retry.js" code={code.retry} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="jitter" title={t.jitterTitle} muted={t.jitterMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="rt-knobs">
+          <ui-field class="field">
+            <div class="rt-knob-head">
+              <ui-field-label>{t.failureRate}</ui-field-label>
+              <span class="rt-knob-val" id="fail-val"></span>
+            </div>
+            <ui-slider id="fail-slider" default-value="20" min="0" max="80" step="10">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <div class="rt-knob-head">
+              <ui-field-label>{t.baseDelay}</ui-field-label>
+              <span class="rt-knob-val" id="base-val"></span>
+            </div>
+            <ui-slider id="base-slider" default-value="500" min="250" max="1000" step="250">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <div class="rt-knob-head">
+              <ui-field-label>{t.maxAttempts}</ui-field-label>
+              <span class="rt-knob-val" id="max-val"></span>
+            </div>
+            <ui-slider id="max-slider" default-value="4" min="1" max="5" step="1">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.jitter}</ui-field-label>
+            <ui-segmented-control id="jitter-input" default-value="off">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.fullJitter}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.callsPerTick}</div>
+          <div class="rt-herd" id="herd" aria-hidden="true">
+            <div class="rt-cap" id="herd-cap"><span>{t.handles}</span></div>
+          </div>
+          <div class="rt-scale" aria-hidden="true"><span>0s</span><span>4s</span><span>8s</span><span>12s</span><span>16s</span></div>
+          <div class="rt-legend" aria-hidden="true"><span><i class="ok"></i>{t.answered}</span><span><i class="bad"></i>{t.failed}</span></div>
+          <div class="rt-stats" id="herd-stats"></div>
+        </div>
+        <div class="rt-result">
+          <span class="status" id="herd-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="backoff" file="backoff.js" code={code.backoff} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="which" title={t.whichTitle} muted={t.whichMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.serviceAnswers}</ui-field-label>
+          <ui-segmented-control id="err-input" default-value="503">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="503">503</ui-segmented-control-item>
+            <ui-segmented-control-item value="timeout">{t.timeout}</ui-segmented-control-item>
+            <ui-segmented-control-item value="429">429</ui-segmented-control-item>
+            <ui-segmented-control-item value="400">400</ui-segmented-control-item>
+            <ui-segmented-control-item value="401">401</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.response}</div>
+          <pre class="json" id="err-body"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.keepsTrying}</div>
+          <div class="rt-tries" id="err-tries"></div>
+        </div>
+        <div class="rt-result">
+          <span class="status" id="err-status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="err-note" hidden><Icon name="warning" />{t.timeoutNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="should" file="should-retry.js" code={code.shouldRetry} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="idempotency" title={t.idemTitle} muted={t.idemMuted}>
+    <StepStage id="flow-pay">
+      <FlowNodes
+        nodes={[
+          { id: "client", icon: "smartphone", label: t.shopApp },
+          { id: "net", icon: "wifi", label: t.network },
+          { id: "api", icon: "server", label: t.payments },
+          { id: "db", icon: "database", label: t.ledger },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pay-client" file="checkout.js" code={code.payClient} />
+      <CodeBlock name="pay-server" file="server.js" code={code.payServer} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/retries/main";
+</script>

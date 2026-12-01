@@ -1,5 +1,6 @@
 // A small made-up CDN: one origin in Virginia and a ring of edge servers.
 // Round trips come from distance, the same rough rule the code samples show.
+import { formatNumber } from "../../kit/lang";
 
 export type Place = { name: string; lat: number; lon: number };
 
@@ -44,4 +45,4 @@ export const rtt = (a: Place, b: Place) => Math.round(5 + km(a, b) / 70);
 
 export const nearest = (you: Place) => EDGES.reduce((best, e) => (km(you, e) < km(you, best) ? e : best));
 
-export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+export const fmt = (n: number) => formatNumber(Math.round(n));

@@ -1,7 +1,11 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { EmbeddedCopy } from "./copy";
 
-export const loop = `const int SENSOR = A0;  // temperature sensor
-const int FAN = 9;      // fan, through a transistor
+export const samples = (c: EmbeddedCopy["code"]) => {
+
+const loop = `const int SENSOR = A0;  // ${c.tempSensor}
+const int FAN = 9;      // ${c.fanTransistor}
 
 void setup() {
   pinMode(FAN, OUTPUT);                  //#setup
@@ -16,27 +20,27 @@ void loop() {                            //#loop
   delay(1000);                           //#delay
 }`;
 
-export const rule = `// one limit
+const rule = `// ${c.oneLimit}
 if (temp > 28) fan = HIGH;             //#s-on
 else fan = LOW;                        //#s-off
 
-// two limits, with a gap between them
+// ${c.twoLimits}
 if (temp > 29) fan = HIGH;             //#g-on
 else if (temp < 27) fan = LOW;         //#g-off
-// from 27 to 29: leave it as it was   //#g-keep
+// ${c.leaveIt}   //#g-keep
 
 digitalWrite(FAN, fan);                //#write`;
 
-export const polling = `void loop() {
+const polling = `void loop() {
   if (digitalRead(BUTTON) == LOW) {    //#p-read
     presses++;                         //#p-hit
   }
-  delay(1000);  // not looking here    //#p-busy
+  delay(1000);  // ${c.notLooking}    //#p-busy
 }`;
 
-export const interrupt = `volatile int presses = 0;
+const interrupt = `volatile int presses = 0;
 
-// runs the moment the pin falls
+// ${c.pinFalls}
 void onPress() {                       //#i-isr
   presses++;                           //#i-isr
 }
@@ -46,11 +50,11 @@ void setup() {
 }
 
 void loop() {
-  delay(1000);  // busy, and that's fine
+  delay(1000);  // ${c.busyFine}
 }`;
 
-export const ram = `// Arduino Uno: 2,048 bytes of RAM in all
-float history[N];  // 4 bytes per reading  //#array
+const ram = `// ${c.unoRam}
+float history[N];  // ${c.perReading}  //#array
 int next = 0;
 
 void loop() {
@@ -58,5 +62,8 @@ void loop() {
   next = (next + 1) % N;               //#store
 }
 
-// out of RAM? there's no error message   //#crash
-// the stack runs into history, the chip resets //#crash`;
+// ${c.noError}   //#crash
+// ${c.stackRuns} //#crash`;
+
+  return { loop, rule, polling, interrupt, ram };
+};

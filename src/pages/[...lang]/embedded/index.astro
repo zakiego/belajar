@@ -1,0 +1,189 @@
+---
+import "../../../lessons/embedded/embedded.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/embedded/code";
+import { copy } from "../../../lessons/embedded/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="embedded" description={t.description}>
+  <Demo id="loop" title={t.loopTitle} first>
+    <StepStage id="flow-loop">
+      <FlowNodes
+        nodes={[
+          { id: "sensor", icon: "thermometer", label: t.sensor },
+          { id: "chip", icon: "cpu", label: t.chip },
+          { id: "fan", icon: "cog", label: t.fan },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="loop" file="fan.ino" code={code.loop} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="threshold" title={t.thresholdTitle} muted={t.thresholdMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.chipUses}</ui-field-label>
+          <ui-segmented-control id="rule-input" default-value="single">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="single">{t.oneLimit}</ui-segmented-control-item>
+            <ui-segmented-control-item value="gap">{t.twoLimits}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field style="margin-top:20px">
+          <div class="reading">
+            <ui-field-label>{t.roomTemp}</ui-field-label>
+            <span class="readout" id="temp-now">20.0 <small>°C</small></span>
+          </div>
+          <ui-slider id="temp-slider" default-value="20" min="16" max="36" step="0.1">
+            <ui-slider-control>
+              <ui-slider-track id="temp-track">
+                <div class="hot-zone"></div>
+                <ui-slider-indicator></ui-slider-indicator>
+                <div class="limit lo"></div>
+                <div class="limit hi"></div>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="ticks" aria-hidden="true"><span>16</span><span>20</span><span>24</span><span>28</span><span>32</span><span>36 °C</span></div>
+        <div class="board">
+          <div class="board-cell"><span class="lab">analogRead(A0)</span><span class="val" id="b-raw"></span></div>
+          <div class="board-cell"><span class="lab">pin 9</span><span id="b-pin"></span></div>
+          <div class="board-cell fan" id="b-fan"><span class="lab">{t.fanLab}</span><span class="fan-val"><Icon name="cog" /><span id="b-fan-text"></span></span></div>
+        </div>
+        <div class="noise">
+          <div id="strip" aria-live="polite"></div>
+          <ui-button id="read-wrap"><button type="button" class="btn btn-secondary">{t.takeReadings}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="rule" file="fan.ino" code={code.rule} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="interrupt" title={t.interruptTitle} muted={t.interruptMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ctl-row">
+          <ui-field class="field">
+            <ui-field-label>{t.listensBy}</ui-field-label>
+            <ui-segmented-control id="listen-input" default-value="poll">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="poll">{t.polling}</ui-segmented-control-item>
+              <ui-segmented-control-item value="irq">{t.interrupt}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.you}</ui-field-label>
+            <ui-segmented-control id="press-input" default-value="tap">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="tap">{t.tap}</ui-segmented-control-item>
+              <ui-segmented-control-item value="hold">{t.hold}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <ui-field style="margin-top:20px">
+          <div class="reading">
+            <ui-field-label>{t.pressAt}</ui-field-label>
+            <span class="readout" id="press-now"></span>
+          </div>
+          <ui-slider id="press-slider" default-value="0.4" min="0.1" max="3.6" step="0.05">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.buttonPin}</div>
+          <div class="timeline" id="timeline" aria-hidden="true"></div>
+          <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 s</span></div>
+          <div class="tl-legend" aria-hidden="true"><span><i class="press"></i>{t.yourPress}</span><span><i class="check"></i>{t.loopChecks}</span><span><i class="catch"></i>{t.caught}</span></div>
+        </div>
+        <div class="outcome">
+          <span class="status" id="irq-status" aria-live="polite"></span>
+          <span class="mono count" id="irq-count"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="polling" file="polling.ino" code={code.polling} />
+      <CodeBlock name="interrupt" file="interrupt.ino" code={code.interrupt} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="memory" title={t.memoryTitle} muted={t.memoryMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field>
+          <div class="reading">
+            <ui-field-label>{t.readingsToKeep}</ui-field-label>
+            <span class="readout" id="keep-now">0 <small>{t.readings}</small></span>
+          </div>
+          <ui-slider id="keep-slider" default-value="0" min="0" max="500" step="10">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.ramOnUno} <b>{t.ramBytes}</b></div>
+          <div class="ram" id="ram" aria-hidden="true">
+            <span class="ram-arr"></span>
+            <span class="ram-core"></span>
+            <span class="ram-stack"></span>
+          </div>
+          <div class="ram-legend" aria-hidden="true">
+            <span><i class="core"></i>{t.globals}</span>
+            <span><i class="arr"></i>{t.history} <b id="arr-bytes">0 B</b></span>
+            <span><i class="stack"></i>{t.stack}</span>
+          </div>
+          <p class="build-out" id="build-out"></p>
+        </div>
+        <div class="outcome">
+          <span class="status" id="ram-status" aria-live="polite"></span>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.biggerComputers}</div>
+          <div class="sizes">
+            <div class="head"><span></span><span>RAM</span><span>Flash</span><span>{t.clock}</span></div>
+            <div class="row"><span>Arduino Uno</span><span>2 KB</span><span>32 KB</span><span>16 MHz</span></div>
+            <div class="row"><span>ESP32</span><span>520 KB</span><span>4 MB</span><span>240 MHz</span></div>
+            <div class="row"><span>{t.laptop}</span><span>16 GB</span><span>512 GB</span><span>3 GHz × 8</span></div>
+          </div>
+        </div>
+        <p class="note"><Icon name="memory-stick" />{t.millionNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ram" file="history.ino" code={code.ram} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/embedded/main";
+</script>

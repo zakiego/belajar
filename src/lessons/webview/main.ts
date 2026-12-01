@@ -4,10 +4,15 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow, type PacketKind } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { runner, type Ctx, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
 import { phone, phoneOff, toast } from "./phone";
+import { copy } from "./copy";
+
+const T = pick(copy);
+const S = T.shop;
 
 const byId = (id: string) => document.getElementById(id)!;
 const NO_FILL = `data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"`;
@@ -26,8 +31,8 @@ const rows = (items: [Kind, string, string][], start = 0) =>
     .join("")}</div>`;
 
 const CART = [
-  ["Coffee beans", "$14"],
-  ["Paper filters", "$4"],
+  [S.beans, "$14"],
+  [S.filters, "$4"],
 ];
 const cartRows = (stagger: boolean) =>
   CART.map(([name, price], k) => `<div class="pg-row${stagger ? " reveal" : ""}" style="--d:${(k + 1) * 250}ms"><span>${name}</span><span>${price}</span></div>`).join("");
@@ -46,27 +51,27 @@ const cartRows = (stagger: boolean) =>
 
   const steps: Step[] = [
     {
-      caption: "A shopping app sits closed on the phone",
-      button: "Launch the app",
+      caption: T.load.closed,
+      button: T.load.launch,
       enter() {
         light(null);
         flow.active(null);
-        split(panel, phoneOff(), `${label("Goal")}<p class="wv-p">Show a web page inside a native app, without the browser around it</p>`);
+        split(panel, phoneOff(), `${label(T.load.goal)}<p class="wv-p">${T.load.goalText}</p>`);
       },
     },
     {
-      caption: "The app draws its native parts first: a title bar and a button",
-      button: "Add a WebView",
+      caption: T.load.nativeFirst,
+      button: T.load.addWebView,
       async enter(ctx) {
         light("native");
         flow.active("app");
         split(
           panel,
-          phone({ title: "Shop", foot: "Checkout", reveal: { title: 0, foot: 250 } }),
-          `${label("Native views")}${rows(
+          phone({ title: "Shop", foot: S.checkout, reveal: { title: 0, foot: 250 } }),
+          `${label(T.load.nativeViews)}${rows(
             [
-              ["native", "Title bar:", "an Android View or a UIKit view"],
-              ["native", "Checkout:", "a native button, built into the app"],
+              ["native", T.load.titleBar, T.load.titleBarText],
+              ["native", T.load.checkout, T.load.checkoutText],
             ],
             300,
           )}`,
@@ -75,57 +80,57 @@ const cartRows = (stagger: boolean) =>
       },
     },
     {
-      caption: "Then it adds a WebView: a browser engine with no address bar and no tabs",
-      button: "Load the page",
+      caption: T.load.addsWebView,
+      button: T.load.loadPage,
       async enter(ctx) {
         light("create");
         flow.active(["app", "web"]);
         split(
           panel,
-          phone({ title: "Shop", foot: "Checkout", empty: "WebView", reveal: { web: 0 } }),
-          `${label("The WebView")}<div class="compare" style="margin-top:0">
-            <div><span class="lab">engine</span><span class="val">Chromium on Android, WebKit on iOS</span></div>
-            <div><span class="lab">address bar</span><span class="val">none</span></div>
-            <div><span class="lab">tabs</span><span class="val">none</span></div>
-            <div><span class="lab">size</span><span class="val">whatever the app gives it</span></div>
+          phone({ title: "Shop", foot: S.checkout, empty: "WebView", reveal: { web: 0 } }),
+          `${label(T.load.theWebView)}<div class="compare" style="margin-top:0">
+            <div><span class="lab">${T.load.engine}</span><span class="val">${T.load.engineVal}</span></div>
+            <div><span class="lab">${T.load.addressBar}</span><span class="val">${T.load.none}</span></div>
+            <div><span class="lab">${T.load.tabs}</span><span class="val">${T.load.none}</span></div>
+            <div><span class="lab">${T.load.size}</span><span class="val">${T.load.sizeVal}</span></div>
           </div>`,
         );
         await ctx.wait(600);
       },
     },
     {
-      pending: "Loading…",
-      caption: "loadUrl() fetches the page over the network, like any browser",
-      button: "Draw the page",
+      pending: T.load.loading,
+      caption: T.load.fetches,
+      button: T.load.drawPage,
       async enter(ctx) {
         light("load");
         flow.active("web");
         split(
           panel,
-          phone({ title: "Shop", foot: "Checkout", empty: "Loading…" }),
-          `${label("Request")}<pre class="json">${requestHtml}</pre><p class="wv-p wv-small">The <b>wv</b> tells the site it's inside a WebView</p>`,
+          phone({ title: "Shop", foot: S.checkout, empty: T.load.loading }),
+          `${label(T.load.request)}<pre class="json">${requestHtml}</pre><p class="wv-p wv-small">${T.load.wvNote}</p>`,
         );
         await flow.move(ctx, "web", "server", "GET /cart");
         flow.active("server");
         await flow.move(ctx, "server", "web", "200 HTML", "token");
         flow.active("web");
-        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, "HTML, CSS and JS arrive"));
+        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, T.load.arrive));
       },
     },
     {
-      pending: "Drawing…",
-      caption: "The page fills the middle. Everything around it stays native",
-      button: "Start over",
+      pending: T.load.drawing,
+      caption: T.load.fills,
+      button: T.load.startOver,
       async enter(ctx) {
         light("render");
         flow.active(["app", "web"]);
         split(
           panel,
-          phone({ title: "Shop", foot: "Checkout", web: `<div class="pg"><b class="pg-h reveal">Your cart</b>${cartRows(true)}</div>` }),
-          `${label("Who drew what")}${rows(
+          phone({ title: "Shop", foot: S.checkout, web: `<div class="pg"><b class="pg-h reveal">${S.cart}</b>${cartRows(true)}</div>` }),
+          `${label(T.load.whoDrew)}${rows(
             [
-              ["native", "Title bar and Checkout:", "app code. Changing them needs an app update"],
-              ["web", "The cart:", "HTML from shop.test. Change it on the server and every phone gets it"],
+              ["native", T.load.nativeWho, T.load.nativeWhoText],
+              ["web", T.load.webWho, T.load.webWhoText],
             ],
             800,
           )}`,
@@ -152,8 +157,8 @@ const cartRows = (stagger: boolean) =>
   const input = () => panel.querySelector("input");
   // The page after the visitor sent their message: the field turns into plain text
   const sentPage = (battery: string | null) =>
-    `<div class="pg"><b class="pg-h">Your cart</b><div class="pg-input filled">${esc(state.message)}</div><span class="pg-cta">Show toast</span>${
-      battery === null ? "" : `<div class="pg-row" data-battery><span>Battery</span><span>${battery}</span></div>`
+    `<div class="pg"><b class="pg-h">${S.cart}</b><div class="pg-input filled">${esc(state.message)}</div><span class="pg-cta">${S.showToast}</span>${
+      battery === null ? "" : `<div class="pg-row" data-battery><span>${S.battery}</span><span>${battery}</span></div>`
     }</div>`;
 
   // Page to native, or back, always through the bridge in the middle
@@ -169,8 +174,8 @@ const cartRows = (stagger: boolean) =>
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write a message in the web page, then send it to the app",
-      button: "Send to native",
+      caption: T.bridge.write,
+      button: T.bridge.send,
       validate: () => input()!.reportValidity(),
       enter() {
         light(null);
@@ -179,11 +184,11 @@ const cartRows = (stagger: boolean) =>
           panel,
           phone({
             title: "Shop",
-            web: `<div class="pg"><b class="pg-h">Your cart</b>
-              <ui-field class="field"><ui-field-label>Toast text</ui-field-label><ui-input><input ${NO_FILL} type="text" value="${esc(state.message)}" placeholder="Any message" maxlength="28" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
-              <ui-button data-send><button type="button" class="btn btn-secondary">Show toast</button></ui-button></div>`,
+            web: `<div class="pg"><b class="pg-h">${S.cart}</b>
+              <ui-field class="field"><ui-field-label>${T.bridge.toastText}</ui-field-label><ui-input><input ${NO_FILL} type="text" value="${esc(state.message)}" placeholder="${T.bridge.anyMessage}" maxlength="28" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
+              <ui-button data-send><button type="button" class="btn btn-secondary">${S.showToast}</button></ui-button></div>`,
           }),
-          `${label("The problem")}<p class="wv-p">A toast is native UI. The page can't draw one, so it has to ask the app</p>`,
+          `${label(T.bridge.problem)}<p class="wv-p">${T.bridge.problemText}</p>`,
         );
         const el = input()!;
         el.addEventListener("input", () => (state.message = el.value));
@@ -196,9 +201,9 @@ const cartRows = (stagger: boolean) =>
       },
     },
     {
-      pending: "Crossing the bridge…",
-      caption: "Only strings cross the bridge, so the page sends JSON",
-      button: "Handle it",
+      pending: T.bridge.crossing,
+      caption: T.bridge.onlyStrings,
+      button: T.bridge.handleIt,
       async enter(ctx) {
         light("post");
         flow.active("page");
@@ -206,31 +211,31 @@ const cartRows = (stagger: boolean) =>
         split(
           panel,
           phone({ title: "Shop", web: sentPage(null) }),
-          `${label("Object in the page")}<pre class="json">${jsonHtml(toastMsg())}</pre>
-          <div class="reveal" style="--d:500ms;margin-top:16px">${label("What crosses: one string")}<p class="mono wv-str">${esc(json)}</p></div>`,
+          `${label(T.bridge.objectInPage)}<pre class="json">${jsonHtml(toastMsg())}</pre>
+          <div class="reveal" style="--d:500ms;margin-top:16px">${label(T.bridge.whatCrosses)}<p class="mono wv-str">${esc(json)}</p></div>`,
         );
         await ctx.wait(1100);
         await cross(ctx, "in", short(json, 16));
       },
     },
     {
-      pending: "Showing the toast…",
-      caption: "Kotlin parses the string and shows a real Android toast",
-      button: "Ask for the battery",
+      pending: T.bridge.showing,
+      caption: T.bridge.kotlinParses,
+      button: T.bridge.askBattery,
       async enter(ctx) {
         light("handle");
         flow.active("native");
-        split(panel, phone({ title: "Shop", web: sentPage(null) }), `${label("Native parses it")}<pre class="json">${jsonHtml(toastMsg())}</pre>`);
+        split(panel, phone({ title: "Shop", web: sentPage(null) }), `${label(T.bridge.nativeParses)}<pre class="json">${jsonHtml(toastMsg())}</pre>`);
         await ctx.wait(500);
         panel.querySelector(".phone")!.insertAdjacentHTML("beforeend", toast(state.message));
         await ctx.wait(700);
-        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, "Drawn by Android, not by the page"));
+        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, T.bridge.drawnByAndroid));
       },
     },
     {
-      pending: "Asking…",
-      caption: "Now the page asks a question, with an id so the answer finds its way back",
-      button: "Answer it",
+      pending: T.bridge.asking,
+      caption: T.bridge.asks,
+      button: T.bridge.answerIt,
       async enter(ctx) {
         light("ask");
         flow.active("page");
@@ -239,21 +244,21 @@ const cartRows = (stagger: boolean) =>
           panel,
           phone({ title: "Shop", web: sentPage("…") }),
           `${label("askNative(\"battery\")")}<pre class="json">${jsonHtml(msg)}</pre>
-          <p class="wv-p reveal" style="--d:400ms;margin-top:12px">Its promise waits in a map under id 1</p>`,
+          <p class="wv-p reveal" style="--d:400ms;margin-top:12px">${T.bridge.promiseWaits}</p>`,
         );
         await ctx.wait(900);
         await cross(ctx, "in", short(JSON.stringify(msg), 16));
       },
     },
     {
-      pending: "Answering…",
-      caption: "Native reads the battery and calls a function inside the page",
-      button: "Start over",
+      pending: T.bridge.answering,
+      caption: T.bridge.reads,
+      button: T.bridge.startOver,
       async enter(ctx) {
         light("reply");
         flow.active("native");
         const call = `onNative(1, ${BATTERY})`;
-        split(panel, phone({ title: "Shop", web: sentPage("…") }), `${label("Native runs this in the page")}<p class="mono wv-str">${call}</p>`);
+        split(panel, phone({ title: "Shop", web: sentPage("…") }), `${label(T.bridge.nativeRuns)}<p class="mono wv-str">${call}</p>`);
         await ctx.wait(600);
         await cross(ctx, "out", call, "ok");
         const cell = panel.querySelector("[data-battery] span:last-child");
@@ -261,7 +266,7 @@ const cartRows = (stagger: boolean) =>
           cell.textContent = `${BATTERY}%`;
           flash(cell);
         }
-        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, `id 1 matches, so askNative resolves with ${BATTERY}`));
+        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(true, T.bridge.resolves(BATTERY)));
       },
     },
   ];
@@ -276,22 +281,22 @@ const cartRows = (stagger: boolean) =>
   const shot = byId("open-phone");
   const hint = byId("open-hint");
   const cells = [...byId("open-matrix").querySelectorAll<HTMLElement>("[data-col]")];
-  const signIn = `<div class="pg"><b class="pg-h">Sign in</b><div class="pg-input">Email</div><div class="pg-input">Password</div><span class="pg-cta">Continue</span></div>`;
+  const signIn = `<div class="pg"><b class="pg-h">${S.signIn}</b><div class="pg-input">${S.email}</div><div class="pg-input">${S.password}</div><span class="pg-cta">${S.continue}</span></div>`;
   const VIEW: Record<Mode, { phone: string; cap: string; hint: string }> = {
     webview: {
       phone: phone({ title: "Shop", web: signIn }),
-      cap: "Inside Shop, drawn by Shop",
-      hint: "Shop owns this page and can read what you type. Use it only for your own pages",
+      cap: T.open.webviewCap,
+      hint: T.open.webviewHint,
     },
     tab: {
       phone: phone({ url: "id.test", browser: "tab", web: signIn }),
-      cap: "Inside Shop, drawn by the browser",
-      hint: "The browser owns the page, so Shop can't look inside. Sign-in belongs here",
+      cap: T.open.tabCap,
+      hint: T.open.tabHint,
     },
     system: {
       phone: phone({ url: "id.test", browser: "system", web: signIn }),
-      cap: "In the browser app",
-      hint: "Just as private, but the visitor leaves your app",
+      cap: T.open.systemCap,
+      hint: T.open.systemHint,
     },
   };
   let first = true;
@@ -334,17 +339,17 @@ const cartRows = (stagger: boolean) =>
     }
   };
   const trusted = (host: string) => hostOf(state.host) === host;
-  const AD = "Ad: win a free grinder";
+  const AD = S.ad;
   const shopPage = (tap: boolean) =>
-    `<div class="pg"><b class="pg-h">Your cart</b>${cartRows(false)}${
+    `<div class="pg"><b class="pg-h">${S.cart}</b>${cartRows(false)}${
       tap ? `<ui-button data-ad><button type="button" class="pg-ad">${AD}</button></ui-button>` : `<span class="pg-ad">${AD}</span>`
     }</div>`;
-  const adPage = `<div class="pg"><b class="pg-h pg-bad">You won!</b><p class="pg-p">Claim your free grinder</p><span class="pg-cta">Claim</span></div>`;
+  const adPage = `<div class="pg"><b class="pg-h pg-bad">${S.won}</b><p class="pg-p">${S.claimGrinder}</p><span class="pg-cta">${S.claim}</span></div>`;
   const view = (web: string, side: string, rise = false) => split(panel, phone({ title: "Shop", web, reveal: rise ? { web: 0 } : {} }), side);
   const caller = (from: string) =>
     `<div class="compare" style="margin-top:0">
-      <div><span class="lab">from</span><span class="val${trusted(from) ? "" : " bad"}">${from}</span></div>
-      <div><span class="lab">allowed</span><span class="val">${esc(hostOf(state.host))}</span></div>
+      <div><span class="lab">${T.guard.from}</span><span class="val${trusted(from) ? "" : " bad"}">${from}</span></div>
+      <div><span class="lab">${T.guard.allowed}</span><span class="val">${esc(hostOf(state.host))}</span></div>
     </div>`;
 
   // A page asks native for the token. Native answers only if the page's host is on the list.
@@ -357,7 +362,7 @@ const cartRows = (stagger: boolean) =>
     await ctx.wait(500);
     if (checked) {
       const safe = from === "shop.test" ? ok : !ok;
-      const text = ok ? (from === "shop.test" ? "On the list, so the shop gets its token" : "On the list, so the token goes out") : from === "shop.test" ? "Not on the list. Even your own page is refused" : "Not on the list. The token stays in the app";
+      const text = ok ? (from === "shop.test" ? T.guard.okShop : T.guard.okOther) : from === "shop.test" ? T.guard.refusedShop : T.guard.refusedOther;
       sideOf(panel).insertAdjacentHTML("beforeend", checkRow(safe, text));
     }
     await flow.move(ctx, "native", "web", ok ? TOKEN : "not allowed", ok === (from === "shop.test") ? "ok" : "bad");
@@ -367,56 +372,56 @@ const cartRows = (stagger: boolean) =>
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "The shop page carries an ad. Tap it, and the WebView follows the link",
-      button: "Tap the ad",
+      caption: T.guard.adCaption,
+      button: T.guard.tapAd,
       enter() {
         light(null);
         siteLabel.textContent = "shop.test";
         flow.active("web");
         view(
           shopPage(true),
-          `${label("The bridge")}<div class="compare" style="margin-top:0">
-            <div><span class="lab">asks for</span><span class="val">${ASK}</span></div>
-            <div><span class="lab">gets</span><span class="val">the user's login token</span></div>
-          </div><p class="wv-p wv-small">Built for shop.test's own pages</p>`,
+          `${label(T.guard.theBridge)}<div class="compare" style="margin-top:0">
+            <div><span class="lab">${T.guard.asksFor}</span><span class="val">${ASK}</span></div>
+            <div><span class="lab">${T.guard.gets}</span><span class="val">${T.guard.loginToken}</span></div>
+          </div><p class="wv-p wv-small">${T.guard.builtFor}</p>`,
         );
         panel.querySelector("[data-ad]")!.addEventListener("action", () => r.advance());
       },
     },
     {
-      pending: "Following the link…",
-      caption: "Same WebView, same bridge. Only the page inside changed",
-      button: "Run its script",
+      pending: T.guard.following,
+      caption: T.guard.sameWebView,
+      button: T.guard.runScript,
       async enter(ctx) {
         light(null);
         siteLabel.textContent = "ads.test";
         flow.active("web");
-        view(shopPage(false), `${label("Loading")}<p class="mono" style="margin:0">https://ads.test/</p>`);
+        view(shopPage(false), `${label(T.guard.loading)}<p class="mono" style="margin:0">https://ads.test/</p>`);
         await flow.move(ctx, "web", "site", "GET /");
         flow.active("site");
         await flow.move(ctx, "site", "web", "HTML + JS", "bad");
         flow.active("web");
-        view(adPage, `${label("Now inside the WebView", " <b>ads.test</b>")}<p class="wv-p">The bridge doesn't know the page changed</p>`, true);
+        view(adPage, `${label(T.guard.nowInside, " <b>ads.test</b>")}<p class="wv-p">${T.guard.unaware}</p>`, true);
       },
     },
     {
-      pending: "Calling the bridge…",
-      caption: "Its script asks for the token, and native code hands it over",
-      button: "Fix it",
+      pending: T.guard.calling,
+      caption: T.guard.scriptAsks,
+      button: T.guard.fixIt,
       async enter(ctx) {
         light("attack");
         siteLabel.textContent = "ads.test";
-        view(adPage, `${label("Its script sends")}<pre class="json">${jsonHtml({ type: "token" })}</pre>`);
+        view(adPage, `${label(T.guard.scriptSends)}<pre class="json">${jsonHtml({ type: "token" })}</pre>`);
         await ask(ctx, "ads.test", false);
         light("steal");
         await flow.move(ctx, "web", "site", TOKEN, "bad");
         flow.active("site");
-        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(false, "ads.test now has the user's login token"));
+        sideOf(panel).insertAdjacentHTML("beforeend", checkRow(false, T.guard.stolen));
       },
     },
     {
-      caption: "Native can check which site sent a message. Write the one host to trust",
-      button: "Try the ad again",
+      caption: T.guard.checkCaption,
+      button: T.guard.tryAgain,
       validate: () => panel.querySelector("input")!.reportValidity(),
       enter() {
         light(["list", "check"]);
@@ -424,8 +429,8 @@ const cartRows = (stagger: boolean) =>
         flow.active("native");
         view(
           adPage,
-          `<ui-field class="field"><ui-field-label>Allowed host</ui-field-label><ui-input><input ${NO_FILL} type="text" value="${esc(state.host)}" placeholder="Your site's host" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>
-          <p class="wv-p wv-small">Each message carries the host of the page that sent it, and the page can't fake it</p>`,
+          `<ui-field class="field"><ui-field-label>${T.guard.allowedHost}</ui-field-label><ui-input><input ${NO_FILL} type="text" value="${esc(state.host)}" placeholder="${T.guard.hostPlaceholder}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>
+          <p class="wv-p wv-small">${T.guard.hostNote}</p>`,
         );
         const el = panel.querySelector("input")!;
         el.addEventListener("input", () => (state.host = el.value));
@@ -437,24 +442,24 @@ const cartRows = (stagger: boolean) =>
       },
     },
     {
-      pending: "Calling the bridge…",
-      caption: () => (trusted("ads.test") ? "ads.test is on your list, so it still gets the token" : "ads.test isn't on the list, so native refuses"),
-      button: "Back to the shop",
+      pending: T.guard.calling,
+      caption: () => (trusted("ads.test") ? T.guard.adsListed : T.guard.adsRefused),
+      button: T.guard.backToShop,
       async enter(ctx) {
         light("attack");
         siteLabel.textContent = "ads.test";
-        view(adPage, `${label("Native checks the caller")}${caller("ads.test")}`);
+        view(adPage, `${label(T.guard.checksCaller)}${caller("ads.test")}`);
         await ask(ctx, "ads.test", true);
       },
     },
     {
-      pending: "Calling the bridge…",
-      caption: () => (trusted("shop.test") ? "Back on shop.test, the same call still works" : "shop.test isn't on your list, so your own page is refused too"),
-      button: "Start over",
+      pending: T.guard.calling,
+      caption: () => (trusted("shop.test") ? T.guard.shopWorks : T.guard.shopRefused),
+      button: T.guard.startOver,
       async enter(ctx) {
         light("check");
         siteLabel.textContent = "shop.test";
-        view(shopPage(false), `${label("Native checks the caller")}${caller("shop.test")}`, true);
+        view(shopPage(false), `${label(T.guard.checksCaller)}${caller("shop.test")}`, true);
         await ask(ctx, "shop.test", true);
       },
     },

@@ -1,6 +1,10 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { RateLimitingCopy } from "./copy";
 
-export const client = `const res = await fetch("https://api.shop.test/orders", { //#send
+export const samples = (c: RateLimitingCopy["code"]) => {
+
+const client = `const res = await fetch("https://api.shop.test/orders", { //#send
   headers: { "X-API-Key": apiKey },                    //#send
 });
 res.headers.get("X-RateLimit-Remaining"); // "2"       //#headers
@@ -10,7 +14,7 @@ if (res.status === 429) {                              //#reject
   await sleep(wait * 1000);                            //#reject
 }`;
 
-export const limiter = `app.use((req, res, next) => {
+const limiter = `app.use((req, res, next) => {
   const id = req.get("X-API-Key") ?? req.ip;     //#key
   const bucket = limiter.bucket(id, { limit: 3 }); //#key
   if (!bucket.take()) {                          //#take,reject
@@ -22,7 +26,7 @@ export const limiter = `app.use((req, res, next) => {
   next();                                        //#take
 });`;
 
-export const bucket = `function take(bucket, now) {
+const bucket = `function take(bucket, now) {
   const seconds = (now - bucket.last) / 1000;              //#refill
   bucket.tokens = Math.min(bucket.capacity,                //#refill
     bucket.tokens + seconds * bucket.perSecond);           //#refill
@@ -36,17 +40,20 @@ export const bucket = `function take(bucket, now) {
   return { status: 429, retryAfter: Math.ceil(wait) };     //#reject
 }`;
 
-export const windows = `// fixed: one counter per clock minute
+const windows = `// ${c.fixedComment}
 function fixedWindow(id, now) {
   const minute = Math.floor(now / 60);              //#fixed
   const count = counters.incr(\`\${id}:\${minute}\`);  //#fixed
   return count <= 5;                                //#fixed
 }
 
-// sliding: count only the last 60 seconds
+// ${c.slidingComment}
 function slidingWindow(id, now) {
   const recent = log.get(id).filter((t) => t > now - 60); //#slide
   if (recent.length >= 5) return false;            //#slideno
   log.set(id, [...recent, now]);                   //#slideok
   return true;                                     //#slideok
 }`;
+
+  return { client, limiter, bucket, windows };
+};

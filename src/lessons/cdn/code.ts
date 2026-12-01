@@ -1,6 +1,9 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { CdnCopy } from "./copy";
 
-export const edge = `// runs on every edge server
+export const samples = (c: CdnCopy["code"]) => {
+const edge = `// ${c.everyEdge}
 async function handle(request) {
   const cached = await cache.match(request);     //#lookup,hit
   if (cached) return cached;                     //#hit
@@ -10,33 +13,33 @@ async function handle(request) {
   return res;                                    //#respond
 }`;
 
-export const origin = `app.get("/logo.png", (req, res) => {            //#miss
+const origin = `app.get("/logo.png", (req, res) => {            //#miss
   res.set("Cache-Control", "public, max-age=3600"); //#miss,store
   res.sendFile("logo.png");                        //#miss
 });`;
 
-export const nearest = `// every edge answers on the same IP (anycast),
-// so the network routes you to the closest one
+const nearest = `// ${c.anycast1}
+// ${c.anycast2}
 const edge = edges.reduce((a, b) =>                  //#nearest
   km(you, a) < km(you, b) ? a : b);                  //#nearest
 
-// light in fiber does about 200 km per ms
+// ${c.fiber}
 const rtt = (place) => 5 + km(you, place) / 70;      //#rtt
 const viaEdge = rtt(edge);                           //#edge
 const direct = rtt(origin);                          //#origin
 
-// a new HTTPS page load takes about 4 round trips
+// ${c.roundTrips}
 const pageLoad = 4 * viaEdge;                        //#load`;
 
-export const ttlOrigin = `res.set("Cache-Control", \`public, max-age=\${MAX_AGE}\`); //#header`;
+const ttlOrigin = `res.set("Cache-Control", \`public, max-age=\${MAX_AGE}\`); //#header`;
 
-export const ttlEdge = `const age = (Date.now() - copy.fetchedAt) / 1000; //#age
+const ttlEdge = `const age = (Date.now() - copy.fetchedAt) / 1000; //#age
 if (age < copy.maxAge) return copy.body;          //#fresh
 
 copy = await fetchFromOrigin(request);            //#expired
 return copy.body;                                 //#expired`;
 
-export const deploy = `// deploy.js, run by the site owner
+const deploy = `// ${c.deployRun}
 await writeFile("public/banner.txt", text);         //#deploy
 
 await fetch("https://api.cdn.test/purge", {         //#purge
@@ -44,11 +47,14 @@ await fetch("https://api.cdn.test/purge", {         //#purge
   body: JSON.stringify({ files: ["/banner.txt"] }),  //#purge
 });`;
 
-export const purgeEdge = `// a normal request
+const purgeEdge = `// ${c.normal}
 const cached = await cache.match(request);        //#stale,refill
 if (cached) return cached;                        //#stale
 const res = await fetch(ORIGIN + request.path);   //#refill
 await cache.put(request, res.clone());            //#refill
 
-// a purge request
+// ${c.purge}
 await cache.delete("/banner.txt");                //#purge`;
+
+  return { edge, origin, nearest, ttlOrigin, ttlEdge, deploy, purgeEdge };
+};

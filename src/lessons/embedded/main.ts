@@ -6,18 +6,22 @@ import "@ui-sdk/web/slider";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { formatNumber, pick } from "../../kit/lang";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { flash, label } from "../../kit/util";
 import { LIMIT, deg, rawAt, secs, tempOf, voltsAt } from "./sensor";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const OPS = {
   adc: (dur = 1100): PipeNode => ({ op: "ADC", icon: "zap", dur, color: "var(--amber)" }),
-  math: (dur = 900): PipeNode => ({ op: "math", icon: "cpu", dur, color: "var(--accent)" }),
+  math: (dur = 900): PipeNode => ({ op: T.ops.math, icon: "cpu", dur, color: "var(--accent)" }),
   wait: (dur = 1000): PipeNode => ({ op: "delay(1000)", icon: "cog", dur, color: "var(--muted)" }),
 };
 const byId = (id: string) => document.getElementById(id)!;
-const num = (n: number) => n.toLocaleString("en-US");
+const num = formatNumber;
 const pinHtml = (on: boolean) =>
   `<span class="pin-state${on ? " high" : ""}"><i></i>${on ? "HIGH" : "LOW"}<small>${on ? "5 V" : "0 V"}</small></span>`;
 
@@ -35,14 +39,14 @@ const pinHtml = (on: boolean) =>
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Pick a room temperature, then power on the board",
-      button: "Power on",
+      caption: T.loop.pickTemp,
+      button: T.loop.powerOn,
       validate: () => input()!.reportValidity(),
       enter() {
         flow.active(null);
-        panel.innerHTML = `${label("The room")}
-          <ui-field class="field"><ui-field-label>Temperature in °C</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="${Number.isNaN(state.temp) ? "" : state.temp}" placeholder="Try 24, or 31" autocomplete="off" required /></ui-input></ui-field>
-          <p class="hint">The fan should run above ${LIMIT} °C</p>`;
+        panel.innerHTML = `${label(T.loop.room)}
+          <ui-field class="field"><ui-field-label>${T.loop.tempField}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="${Number.isNaN(state.temp) ? "" : state.temp}" placeholder="${T.loop.tempPlaceholder}" autocomplete="off" required /></ui-input></ui-field>
+          <p class="hint">${T.loop.fanAbove(LIMIT)}</p>`;
         const el = input()!;
         el.addEventListener("input", () => (state.temp = el.valueAsNumber));
         el.addEventListener("keydown", (e) => {
@@ -53,64 +57,64 @@ const pinHtml = (on: boolean) =>
       },
     },
     {
-      pending: "Booting…",
-      caption: "setup() runs once and makes pin 9 an output",
-      button: "Read the sensor",
+      pending: T.loop.booting,
+      caption: T.loop.setupRuns,
+      button: T.loop.readSensor,
       async enter(ctx) {
         light("setup");
         flow.active("chip");
         state.raw = rawAt(state.temp);
         state.hot = measured() > LIMIT;
-        panel.innerHTML = `${label("Pins")}
+        panel.innerHTML = `${label(T.loop.pins)}
           <div class="compare" style="margin-top:0">
-            <div><span class="lab">A0</span><span class="val">input, wired to the sensor</span></div>
-            <div><span class="lab">9</span><span class="val">output, wired to the fan</span></div>
+            <div><span class="lab">A0</span><span class="val">${T.loop.a0}</span></div>
+            <div><span class="lab">9</span><span class="val">${T.loop.pin9}</span></div>
           </div>`;
         await ctx.wait(500);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Ready. Now loop() runs, and never stops</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.loop.ready}</div>`);
       },
     },
     {
-      pending: "Reading…",
-      caption: "The sensor turns heat into a voltage. The chip turns that into a number",
-      button: "Convert it",
+      pending: T.loop.reading,
+      caption: T.loop.heatToVolts,
+      button: T.loop.convertIt,
       async enter(ctx) {
         light("read");
         flow.active("sensor");
         const volts = voltsAt(state.temp);
-        panel.innerHTML = `${label("Sensor")}<p class="mono" style="margin:0">${deg(state.temp)} <span style="color:var(--muted)">→</span> ${volts.toFixed(3)} V</p>`;
+        panel.innerHTML = `${label(T.loop.sensor)}<p class="mono" style="margin:0">${deg(state.temp)} <span style="color:var(--muted)">→</span> ${volts.toFixed(3)} V</p>`;
         await flow.move(ctx, "sensor", "chip", `${volts.toFixed(2)} V`);
         flow.active("chip");
-        const p = pipe([{ k: "voltage", v: `${volts.toFixed(3)} V` }, OPS.adc(), { k: "analogRead", v: String(state.raw) }]);
+        const p = pipe([{ k: T.loop.voltage, v: `${volts.toFixed(3)} V` }, OPS.adc(), { k: "analogRead", v: String(state.raw) }]);
         panel.innerHTML = `${label("analogRead(A0)")}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">A 10-bit ADC splits 0 to 5 V into 1,024 steps, so you get 0 to 1023</p>`);
+        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">${T.loop.adcNote}</p>`);
       },
     },
     {
-      pending: "Converting…",
-      caption: "Two lines of math turn the number back into degrees",
-      button: "Decide",
+      pending: T.loop.converting,
+      caption: T.loop.twoLines,
+      button: T.loop.decide,
       async enter(ctx) {
         light("convert");
         flow.active("chip");
         const p = pipe([{ k: "raw", v: String(state.raw) }, OPS.math(), { k: "temp", v: deg(measured()) }]);
-        panel.innerHTML = `${label("Convert")}${p.html}`;
+        panel.innerHTML = `${label(T.loop.convert)}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">Close, not exact. One ADC step is about 0.5 °C</p>`);
+        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">${T.loop.closeNote}</p>`);
       },
     },
     {
       caption: () =>
-        state.hot ? `${deg(measured())} is above ${LIMIT} °C, so the fan should run` : `${deg(measured())} isn't above ${LIMIT} °C, so the fan stays off`,
-      button: "Write the pin",
+        state.hot ? T.loop.hot(deg(measured()), LIMIT) : T.loop.notHot(deg(measured()), LIMIT),
+      button: T.loop.writePin,
       async enter(ctx) {
         light("decide");
         flow.active("chip");
-        panel.innerHTML = `${label("Decide")}
+        panel.innerHTML = `${label(T.loop.decide)}
           <div class="compare" style="margin-top:0">
             <div><span class="lab">temp</span><span class="val">${deg(measured())}</span></div>
-            <div><span class="lab">limit</span><span class="val">${deg(LIMIT)}</span></div>
+            <div><span class="lab">${T.loop.limit}</span><span class="val">${deg(LIMIT)}</span></div>
           </div>`;
         await ctx.wait(500);
         panel.insertAdjacentHTML(
@@ -120,9 +124,9 @@ const pinHtml = (on: boolean) =>
       },
     },
     {
-      pending: "Writing…",
-      caption: () => (state.hot ? "Pin 9 goes HIGH, 5 volts flow, and the fan spins" : "Pin 9 stays LOW at 0 volts, so the fan stays still"),
-      button: "Wait for the next pass",
+      pending: T.loop.writing,
+      caption: () => (state.hot ? T.loop.goesHigh : T.loop.staysLow),
+      button: T.loop.waitNext,
       async enter(ctx) {
         light("write");
         flow.active("chip");
@@ -132,20 +136,20 @@ const pinHtml = (on: boolean) =>
         fan(state.hot);
         panel.querySelector(".pin-row")!.innerHTML = pinHtml(state.hot);
         flash(panel.querySelector(".pin-state"));
-        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">A pin is a wire the code can switch between 0 V and 5 V. That's all a GPIO is</p>`);
+        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">${T.loop.gpioNote}</p>`);
       },
     },
     {
-      pending: "Waiting…",
-      caption: "Then it waits a second and does it all again, forever",
-      button: "Start over",
+      pending: T.loop.waiting,
+      caption: T.loop.forever,
+      button: T.loop.startOver,
       async enter(ctx) {
         light(["delay", "loop"]);
         flow.active("chip");
-        const p = pipe([{ k: "pass", v: "1" }, OPS.wait(), { k: "pass", v: "2" }]);
-        panel.innerHTML = `${label("The superloop")}${p.html}`;
+        const p = pipe([{ k: T.loop.pass, v: "1" }, OPS.wait(), { k: T.loop.pass, v: "2" }]);
+        panel.innerHTML = `${label(T.loop.superloop)}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">No operating system, no other apps. Just this loop, 86,400 times a day</p>`);
+        panel.insertAdjacentHTML("beforeend", `<p class="hint reveal">${T.loop.noOs}</p>`);
       },
     },
   ];
@@ -183,7 +187,7 @@ const pinHtml = (on: boolean) =>
     rule === "single" ? [t > LIMIT ? "s-on" : "s-off", "write"] : [t > LIMIT + GAP ? "g-on" : t < LIMIT - GAP ? "g-off" : "g-keep", "write"];
 
   function clearStrip() {
-    strip.innerHTML = `<p class="hint" style="margin:0">Real sensors wobble a little. Read this one 12 times, once a second</p>`;
+    strip.innerHTML = `<p class="hint" style="margin:0">${T.threshold.wobble}</p>`;
   }
 
   function paint() {
@@ -195,7 +199,7 @@ const pinHtml = (on: boolean) =>
     rawEl.textContent = String(rawAt(temp));
     pinEl.innerHTML = pinHtml(on);
     fanEl.toggleAttribute("data-on", on);
-    fanText.textContent = on ? "on" : "off";
+    fanText.textContent = on ? T.threshold.on : T.threshold.off;
     if (on !== was) flash(pinEl.querySelector(".pin-state"));
     lightCode("rule", tags(temp));
   }
@@ -212,9 +216,9 @@ const pinHtml = (on: boolean) =>
       cells.push(`<span class="cell${pin ? " high" : ""} reveal" style="--d:${k * 120}ms" title="${t.toFixed(1)} °C">${pin ? "H" : "L"}</span>`);
     }
     const ok = flips <= 1;
-    strip.innerHTML = `${label("Pin 9, second by second")}<div class="cells">${cells.join("")}</div>
+    strip.innerHTML = `${label(T.threshold.secondBySecond)}<div class="cells">${cells.join("")}</div>
       <div class="status ${ok ? "ok" : "bad"} reveal" style="--d:${12 * 120 + 200}ms;margin-top:14px">${svg(ok ? "check" : "x")}${
-        flips === 0 ? "The fan never switched" : flips === 1 ? "The fan switched once" : `The fan switched ${flips} times in 12 seconds`
+        flips === 0 ? T.threshold.never : flips === 1 ? T.threshold.once : T.threshold.times(flips)
       }</div>`;
   }
 
@@ -267,10 +271,10 @@ const pinHtml = (on: boolean) =>
 
     status.className = `status ${caught ? "ok" : "bad"}`;
     status.innerHTML = !caught
-      ? `${svg("x")}Missed. The loop was inside delay() the whole time`
+      ? `${svg("x")}${T.irq.missed}`
       : mode === "irq"
-        ? `${svg("check")}Caught at ${secs(caughtAt * 1000)}, within microseconds`
-        : `${svg("check")}Caught at ${secs(caughtAt * 1000)}, ${secs((caughtAt - start) * 1000)} late`;
+        ? `${svg("check")}${T.irq.caughtIrq(secs(caughtAt * 1000))}`
+        : `${svg("check")}${T.irq.caughtPoll(secs(caughtAt * 1000), secs((caughtAt - start) * 1000))}`;
     count.textContent = `presses = ${caught ? 1 : 0}`;
     if (prev !== null && prev !== caught) flash(count);
     prev = caught;
@@ -315,7 +319,7 @@ const pinHtml = (on: boolean) =>
     const crash = !tooBig && globals + STACK > RAM;
     const low = !tooBig && !crash && used >= 75;
 
-    now.innerHTML = `${n} <small>readings</small>`;
+    now.innerHTML = `${n} <small>${T.memory.readings}</small>`;
     arrBytes.textContent = `${num(arr)} B`;
     ram.style.setProperty("--core", String(CORE / RAM));
     ram.style.setProperty("--used", String(Math.min(1, globals / RAM)));
@@ -330,10 +334,10 @@ const pinHtml = (on: boolean) =>
 
     status.className = `status ${tooBig || crash ? "bad" : "ok"}`;
     status.innerHTML = tooBig
-      ? `${svg("x")}Won't even compile. There's no room`
+      ? `${svg("x")}${T.memory.noCompile}`
       : crash
-        ? `${svg("x")}Compiles, then the stack runs into history and the chip resets`
-        : `${svg("check")}Fits, with ${num(RAM - globals - STACK)} bytes to spare`;
+        ? `${svg("x")}${T.memory.resets}`
+        : `${svg("check")}${T.memory.fits(num(RAM - globals - STACK))}`;
 
     lightCode("ram", n === 0 ? null : tooBig || crash ? ["array", "crash"] : ["array", "store"]);
   }

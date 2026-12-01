@@ -4,10 +4,14 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { runner, type Ctx, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
 import { APEX, DOMAIN, clock, lookup, normalize, parts, type RecordType, type Rr } from "./zone";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${esc(text)}</div>`;
@@ -19,6 +23,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
   const tldLabel = flow.node("tld").querySelector<HTMLElement>(".node-label")!;
   const state = { domain: "" };
+  const L = T.lookup;
   const light = (tag: string | null) => {
     lightCode("stub", tag);
     lightCode("resolver", tag);
@@ -31,11 +36,11 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   const trail = (n: number) => {
     const p = info();
     const hops = [
-      { who: "root", said: `ask .${p.tld} at ${p.tldServer}` },
-      { who: `.${p.tld}`, said: `ask ${p.nameServer}` },
-      { who: "name server", said: `${state.domain} is ${p.ip}` },
+      { who: L.rootWho, said: L.askTldAt(p.tld, p.tldServer) },
+      { who: `.${p.tld}`, said: L.ask(p.nameServer) },
+      { who: L.nameServerWho, said: L.resolvesTo(state.domain, p.ip) },
     ];
-    return `${label("What the resolver knows")}<div class="compare" style="margin-top:0">${hops
+    return `${label(L.resolverKnows)}<div class="compare" style="margin-top:0">${hops
       .slice(0, n)
       .map((h, k) => `<div${k === n - 1 ? ' class="reveal"' : ""}><span class="lab">${esc(h.who)}</span><span class="val">${esc(h.said)}</span></div>`)
       .join("")}</div>`;
@@ -44,7 +49,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   // One round trip from the resolver to a server and back.
   async function hop(ctx: Ctx, node: "root" | "tld" | "auth", server: string, reply: string, n: number) {
     flow.active("resolver");
-    panel.innerHTML = `${label("Resolver asks", ` <b>${esc(server)}</b>`)}<pre class="json">${jsonHtml({ name: state.domain, type: "A" })}</pre>`;
+    panel.innerHTML = `${label(L.resolverAsks, ` <b>${esc(server)}</b>`)}<pre class="json">${jsonHtml({ name: state.domain, type: "A" })}</pre>`;
     await flow.move(ctx, "resolver", node, q());
     flow.active(node);
     await flow.move(ctx, node, "resolver", reply, n === 3 ? "ok" : "token");
@@ -55,18 +60,18 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write a domain, then look it up",
-      button: "Look it up",
+      caption: L.write,
+      button: L.lookItUp,
       validate() {
         const el = input()!;
-        el.setCustomValidity(DOMAIN.test(state.domain) ? "" : "Write a domain like shop.com");
+        el.setCustomValidity(DOMAIN.test(state.domain) ? "" : L.invalid);
         return el.reportValidity();
       },
       enter() {
         light(null);
         flow.active("browser");
-        panel.innerHTML = `${label("Address bar")}
-          <ui-field class="field"><ui-field-label>Domain</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.domain)}" placeholder="shop.com" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>`;
+        panel.innerHTML = `${label(L.addressBar)}
+          <ui-field class="field"><ui-field-label>${L.domain}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.domain)}" placeholder="shop.com" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => {
           el.setCustomValidity("");
@@ -80,43 +85,43 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
       },
     },
     {
-      pending: "Asking the resolver…",
-      caption: "The browser asks its resolver, which has nothing cached yet",
-      button: "Ask the root",
+      pending: L.askingResolver,
+      caption: L.browserAsks,
+      button: L.askRoot,
       async enter(ctx) {
         light("ask");
         tldLabel.textContent = `.${info().tld}`;
         flow.active("browser");
-        panel.innerHTML = `${label("Query", " <b>to 1.1.1.1</b>")}<pre class="json">${jsonHtml({ name: state.domain, type: "A" })}</pre>`;
+        panel.innerHTML = `${label(L.query, L.toResolver)}<pre class="json">${jsonHtml({ name: state.domain, type: "A" })}</pre>`;
         await flow.move(ctx, "browser", "resolver", q());
         flow.active("resolver");
-        panel.insertAdjacentHTML("beforeend", row(false, "Not in the resolver's cache"));
+        panel.insertAdjacentHTML("beforeend", row(false, L.notCached));
       },
     },
     {
-      pending: "Asking the root…",
-      caption: () => `The root doesn't know, but it knows who runs .${info().tld}`,
-      button: () => `Ask .${info().tld}`,
+      pending: L.askingRoot,
+      caption: () => L.rootDoesntKnow(info().tld),
+      button: () => L.askTld(info().tld),
       async enter(ctx) {
         light("root");
         const p = info();
-        await hop(ctx, "root", "a.root-servers.net", `ask .${p.tld}`, 1);
+        await hop(ctx, "root", "a.root-servers.net", L.ask(`.${p.tld}`), 1);
       },
     },
     {
-      pending: () => `Asking .${info().tld}…`,
-      caption: () => `.${info().tld} points to the domain's own name server`,
-      button: "Ask the name server",
+      pending: () => L.askingTld(info().tld),
+      caption: () => L.tldPoints(info().tld),
+      button: L.askNameServer,
       async enter(ctx) {
         light("tld");
         const p = info();
-        await hop(ctx, "tld", p.tldServer, `ask ${short(p.nameServer, 14)}`, 2);
+        await hop(ctx, "tld", p.tldServer, L.ask(short(p.nameServer, 14)), 2);
       },
     },
     {
-      pending: "Asking the name server…",
-      caption: "The name server owns the domain, so it has the answer",
-      button: "Send it to the browser",
+      pending: L.askingNameServer,
+      caption: L.nameServerOwns,
+      button: L.sendToBrowser,
       async enter(ctx) {
         light("auth");
         const p = info();
@@ -124,17 +129,17 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
       },
     },
     {
-      pending: "Answering…",
-      caption: "The resolver caches the answer and hands it back",
-      button: "Start over",
+      pending: L.answering,
+      caption: L.resolverCaches,
+      button: L.startOver,
       async enter(ctx) {
         light("answer");
         const p = info();
         flow.active("resolver");
-        panel.innerHTML = `${label("Answer", `<a href="#cache">What the cache does ↓</a>`)}<pre class="json">${jsonHtml({ name: state.domain, type: "A", address: p.ip, ttl: 300 })}</pre>`;
+        panel.innerHTML = `${label(L.answer, `<a href="#cache">${L.whatCacheDoes}</a>`)}<pre class="json">${jsonHtml({ name: state.domain, type: "A", address: p.ip, ttl: 300 })}</pre>`;
         await flow.move(ctx, "resolver", "browser", p.ip, "ok");
         flow.active("browser");
-        panel.insertAdjacentHTML("beforeend", row(true, "3 servers asked. Now the browser can connect"));
+        panel.insertAdjacentHTML("beforeend", row(true, L.threeAsked));
       },
     },
   ];
@@ -149,12 +154,8 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   const out = byId("rr-out");
   const status = byId("rr-status");
   const hint = byId("rr-hint");
-  const HINTS: Record<RecordType, string> = {
-    A: "A gives an IPv4 address",
-    AAAA: "AAAA gives an IPv6 address",
-    CNAME: "CNAME says this name is an alias for another name",
-    MX: "MX says which server takes email for the domain",
-  };
+  const R = T.records;
+  const HINTS: Record<RecordType, string> = R.hints;
   let type: RecordType = "A";
   let first = true;
 
@@ -167,7 +168,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     const a = lookup(nameInput.value, type);
     const zoneTags = (rows: Rr[]) => rows.map((r) => `r${r.line}`);
     if (a.kind === "empty") {
-      out.innerHTML = `<p class="mono dns-muted">Write a name from the zone</p>`;
+      out.innerHTML = `<p class="mono dns-muted">${R.writeName}</p>`;
       status.className = "status";
       status.textContent = "";
       lightCode("zone", null);
@@ -178,25 +179,25 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
       out.innerHTML = a.rows.map(rrHtml).join("");
       const n = a.rows.length - (a.aliased ? a.rows.filter((r) => r.type === "CNAME").length : 0);
       status.className = "status ok";
-      status.innerHTML = `${svg("check")}${a.aliased ? `Followed the alias, then found ${n} ${type}` : `${n} ${type} record${n > 1 ? "s" : ""}`}`;
+      status.innerHTML = `${svg("check")}${a.aliased ? R.followedAlias(n, type) : R.found(n, type)}`;
       lightCode("zone", zoneTags(a.rows));
       lightCode("lookup", a.aliased ? ["cname", "hit"] : "hit");
     } else if (a.kind === "nodata") {
       out.innerHTML = a.via.map(rrHtml).join("") || `<p class="mono dns-muted">No records</p>`;
       status.className = "status bad";
-      status.innerHTML = `${svg("x")}${esc(name)} exists, but has no ${type} record`;
+      status.innerHTML = `${svg("x")}${esc(R.noType(name, type))}`;
       lightCode("zone", [...zoneTags(a.via), ...zoneTags(lookupRows(name))]);
       lightCode("lookup", a.via.length ? ["cname", "nodata"] : "nodata");
     } else if (a.kind === "nx") {
       out.innerHTML = `<p class="mono dns-muted">No records</p>`;
       status.className = "status bad";
-      status.innerHTML = `${svg("x")}NXDOMAIN: no such name in ${APEX}`;
+      status.innerHTML = `${svg("x")}${R.nx(APEX)}`;
       lightCode("zone", null);
       lightCode("lookup", "nx");
     } else {
       out.innerHTML = `<p class="mono dns-muted">No records</p>`;
       status.className = "status bad";
-      status.innerHTML = `${svg("x")}This server only answers for ${APEX}`;
+      status.innerHTML = `${svg("x")}${R.refused(APEX)}`;
       lightCode("zone", null);
       lightCode("lookup", null);
     }
@@ -222,18 +223,19 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   const root = byId("flow-cache");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+  const C = T.cache;
   const TTL = 300;
   const IP = "203.0.113.7";
   const light = (tag: string | string[] | null) => lightCode("cache", tag);
 
   const cachePanel = (t: number, left: number | null) =>
-    label("Resolver cache", ` <b>clock ${clock(t)}</b>`) +
+    label(C.resolverCache, ` <b>${C.clock(clock(t))}</b>`) +
     (left === null
-      ? `<p class="mono dns-muted" style="margin:0">empty</p>`
+      ? `<p class="mono dns-muted" style="margin:0">${C.empty}</p>`
       : `<div class="dns-entry">
           <div class="compare" style="margin-top:0">
             <div><span class="lab">shop.com A</span><span class="val">${IP}</span></div>
-            <div><span class="lab">TTL left</span><span class="val" data-left>${left} s</span></div>
+            <div><span class="lab">${C.ttlLeft}</span><span class="val" data-left>${left} s</span></div>
           </div>
           <div class="dns-ttl static"><i data-bar style="transform:scaleX(${left / TTL})"></i></div>
         </div>`);
@@ -244,53 +246,53 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     panel.innerHTML = cachePanel(t, null);
     await flow.move(ctx, "browser", "resolver", "A shop.com?");
     flow.active("resolver");
-    panel.insertAdjacentHTML("beforeend", row(false, "Not in the cache"));
+    panel.insertAdjacentHTML("beforeend", row(false, C.notInCache));
     await flow.move(ctx, "resolver", "servers", "root, .com, ns1");
     flow.active("servers");
     await flow.move(ctx, "servers", "resolver", `${IP} · TTL ${TTL}`, "token");
     flow.active("resolver");
-    panel.innerHTML = cachePanel(t, TTL) + row(true, `Stored for ${TTL} s`);
+    panel.innerHTML = cachePanel(t, TTL) + row(true, C.storedFor(TTL));
     await flow.move(ctx, "resolver", "browser", IP, "ok");
     flow.active("browser");
   }
 
   const steps: Step[] = [
     {
-      caption: "The resolver's cache starts empty",
-      button: "Look up shop.com",
+      caption: C.startsEmpty,
+      button: C.lookUp,
       enter() {
         flow.active(null);
         panel.innerHTML = cachePanel(0, null);
       },
     },
     {
-      pending: "Walking the tree…",
-      caption: `A miss: the resolver asks the name servers and keeps the answer ${TTL} s`,
-      button: "Ask again a minute later",
+      pending: C.walking,
+      caption: C.miss(TTL),
+      button: C.askAgainLater,
       async enter(ctx) {
         light(["check", "miss", "store"]);
         await miss(ctx, 0);
       },
     },
     {
-      pending: "Checking the cache…",
-      caption: "A hit: the resolver answers alone, nobody else is asked",
-      button: "Wait 5 minutes",
+      pending: C.checking,
+      caption: C.hit,
+      button: C.wait5,
       async enter(ctx) {
         light(["check", "hit"]);
         flow.active("browser");
         panel.innerHTML = cachePanel(60, TTL - 60);
         await flow.move(ctx, "browser", "resolver", "A shop.com?");
         flow.active("resolver");
-        panel.insertAdjacentHTML("beforeend", row(true, `Found, ${TTL - 60} s left. Answered in 1 ms`));
+        panel.insertAdjacentHTML("beforeend", row(true, C.found(TTL - 60)));
         await flow.move(ctx, "resolver", "browser", IP, "ok");
         flow.active("browser");
       },
     },
     {
-      pending: "Time passes…",
-      caption: "The TTL runs out, so the resolver drops the answer",
-      button: "Ask again",
+      pending: C.timePasses,
+      caption: C.runsOut,
+      button: C.askAgain,
       async enter(ctx) {
         light("expire");
         flow.active("resolver");
@@ -304,7 +306,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
           for (let k = 1; k <= ticks; k++) {
             await ctx.wait(dur / ticks);
             const t = 60 + (300 * k) / ticks;
-            clockEl.textContent = `clock ${clock(t)}`;
+            clockEl.textContent = C.clock(clock(t));
             leftEl.textContent = `${Math.max(0, TTL - t)} s`;
           }
         };
@@ -317,13 +319,13 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
           countdown(),
         ]);
         panel.querySelector(".dns-entry")!.classList.add("expired");
-        panel.insertAdjacentHTML("beforeend", row(false, "Expired. The next lookup starts over"));
+        panel.insertAdjacentHTML("beforeend", row(false, C.expired));
       },
     },
     {
-      pending: "Walking the tree again…",
-      caption: `A miss again: a fresh answer and a fresh ${TTL} s`,
-      button: "Start over",
+      pending: C.walkingAgain,
+      caption: C.missAgain(TTL),
+      button: C.startOver,
       async enter(ctx) {
         light(["check", "expire", "miss", "store"]);
         await miss(ctx, 360);
@@ -348,6 +350,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
   const status = byId("ttl-status");
   const logEl = byId("ttl-log");
   const moveWrap = byId("ttl-move");
+  const X = T.ttl;
   const IPS = ["203.0.113.7", "198.51.100.20"];
   const state = {
     now: 0,
@@ -356,7 +359,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     cached: null as { address: string; expires: number; ttl: number } | null,
     log: [] as { at: number; kind: "miss" | "hit" | "stale"; address: string }[],
   };
-  const span = (s: number) => (s >= 3600 ? `${s / 3600} h` : s >= 60 ? `${s / 60} min` : `${s} s`);
+  const span = (s: number) => (s >= 3600 ? X.hours(s / 3600) : s >= 60 ? X.mins(s / 60) : X.secs(s));
   const alive = () => !!state.cached && state.now < state.cached.expires;
   const say = (cls: "" | "ok" | "bad", text: string, icon?: "check" | "x" | "clock" | "warning") => {
     status.className = `status ${cls}`;
@@ -368,14 +371,14 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     originEl.textContent = `${state.origin} · TTL ${span(state.ttl)}`;
     const c = state.cached;
     if (!c) {
-      cachedEl.textContent = "empty";
+      cachedEl.textContent = X.empty;
       cachedEl.className = "val dns-muted";
     } else if (!alive()) {
-      cachedEl.textContent = `${c.address} · expired`;
+      cachedEl.textContent = `${c.address} · ${X.expired}`;
       cachedEl.className = "val dns-muted";
     } else {
       const stale = c.address !== state.origin;
-      cachedEl.textContent = `${c.address} · ${clock(c.expires - state.now)} left${stale ? " · stale" : ""}`;
+      cachedEl.textContent = `${c.address} · ${X.left(clock(c.expires - state.now))}${stale ? ` · ${X.stale}` : ""}`;
       cachedEl.className = `val${stale ? " bad" : ""}`;
     }
     bar.style.transform = `scaleX(${c && alive() ? (c.expires - state.now) / c.ttl : 0})`;
@@ -383,7 +386,7 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     logEl.innerHTML = state.log
       .map(
         (l) =>
-          `<div class="${l.kind}"><span class="at">${clock(l.at)}</span><span class="k">${l.kind}</span><span>${l.address}</span><span class="ms">${l.kind === "miss" ? "120 ms" : "1 ms"}</span></div>`,
+          `<div class="${l.kind}"><span class="at">${clock(l.at)}</span><span class="k">${X.kinds[l.kind]}</span><span>${l.address}</span><span class="ms">${l.kind === "miss" ? "120 ms" : "1 ms"}</span></div>`,
       )
       .join("");
   }
@@ -393,13 +396,13 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     if (alive()) {
       const c = state.cached!;
       kind = c.address === state.origin ? "hit" : "stale";
-      if (kind === "hit") say("ok", `Hit: from the cache in 1 ms, ${clock(c.expires - state.now)} left`, "check");
-      else say("bad", `Stale: the cache says ${c.address}, but the site is at ${state.origin}`, "x");
+      if (kind === "hit") say("ok", X.hit(clock(c.expires - state.now)), "check");
+      else say("bad", X.staleSays(c.address, state.origin), "x");
       lightCode("ttl", "hit");
     } else {
       kind = "miss";
       state.cached = { address: state.origin, expires: state.now + state.ttl, ttl: state.ttl };
-      say("", `Miss: asked the name servers, cached for ${span(state.ttl)}`, "clock");
+      say("", X.missed(span(state.ttl)), "clock");
       lightCode("ttl", "miss");
     }
     state.log = [{ at: state.now, kind, address: state.cached!.address }, ...state.log].slice(0, 5);
@@ -412,8 +415,8 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     state.now += min * 60;
     paint();
     flash(clockEl);
-    if (was && !alive()) say("", "The TTL ran out. The next lookup asks again", "clock");
-    else say("", `${min} min later`, "clock");
+    if (was && !alive()) say("", X.ranOut, "clock");
+    else say("", X.later(min), "clock");
     lightCode("ttl", null);
   };
   byId("ttl-wait1").addEventListener("action", () => wait(1));
@@ -421,11 +424,11 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
 
   moveWrap.addEventListener("action", () => {
     state.origin = state.origin === IPS[0] ? IPS[1] : IPS[0];
-    moveWrap.querySelector("button")!.textContent = state.origin === IPS[0] ? "Move the site" : "Move it back";
+    moveWrap.querySelector("button")!.textContent = state.origin === IPS[0] ? X.move : X.moveBack;
     paint();
     flash(originEl);
-    if (alive() && state.cached!.address !== state.origin) say("bad", `Moved to ${state.origin}. The cache doesn't know yet`, "warning");
-    else say("", `Moved to ${state.origin}`, "check");
+    if (alive() && state.cached!.address !== state.origin) say("bad", X.movedStale(state.origin), "warning");
+    else say("", X.moved(state.origin), "check");
     lightCode("ttl", "move");
   });
 
@@ -434,10 +437,10 @@ const row = (ok: boolean, text: string) => `<div class="check-row ${ok ? "ok" : 
     if (!v || v === state.ttl) return;
     state.ttl = v;
     paint();
-    say("", `New TTL. Resolvers get it the next time they ask`, "clock");
+    say("", X.newTtl, "clock");
     lightCode("ttl", "ttl");
   });
 
-  say("", "Look up shop.com to fill the cache");
+  say("", X.start);
   paint();
 }
