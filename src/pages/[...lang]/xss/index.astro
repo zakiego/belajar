@@ -1,31 +1,39 @@
 ---
-import "../../lessons/xss/xss.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/xss/code";
+import "../../../lessons/xss/xss.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/xss/code";
+import { copy } from "../../../lessons/xss/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="xss" description="Write a comment and see the browser turn it into code. Then follow a stored XSS attack that steals a session, and the fixes that stop it.">
-  <Demo id="comment" title="Post a comment" first>
+<Lesson locale={locale} slug="xss" description={t.description}>
+  <Demo id="comment" title={t.commentTitle} first>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
-          <ui-field-label>Comment</ui-field-label>
-          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="c-input" placeholder="Write a comment. HTML works too" maxlength="120" autocomplete="off" spellcheck="false" /></ui-input>
+          <ui-field-label>{t.comment}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="c-input" placeholder={t.commentPlaceholder} maxlength="120" autocomplete="off" spellcheck="false" /></ui-input>
         </ui-field>
         <div class="samples">
-          <span>Try</span>
-          <ui-button data-sample="<b>great</b> post"><button type="button" class="btn btn-secondary">bold text</button></ui-button>
-          <ui-button data-sample={`<img src="x" onerror="alert('hi')">`}><button type="button" class="btn btn-secondary">img onerror</button></ui-button>
-          <ui-button data-sample={`<script>alert('hi')</script>`}><button type="button" class="btn btn-secondary">script tag</button></ui-button>
+          <span>{t.try}</span>
+          <ui-button data-sample="<b>great</b> post"><button type="button" class="btn btn-secondary">{t.boldText}</button></ui-button>
+          <ui-button data-sample={`<img src="x" onerror="alert('hi')">`}><button type="button" class="btn btn-secondary">{t.imgOnerror}</button></ui-button>
+          <ui-button data-sample={`<script>alert('hi')</script>`}><button type="button" class="btn btn-secondary">{t.scriptTag}</button></ui-button>
         </div>
         <ui-field class="field" style="margin-top:20px">
-          <ui-field-label>The page shows it with</ui-field-label>
+          <ui-field-label>{t.showsWith}</ui-field-label>
           <ui-segmented-control id="c-mode" default-value="html">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
             <ui-segmented-control-item value="html">innerHTML</ui-segmented-control-item>
@@ -33,7 +41,7 @@ import * as code from "../../lessons/xss/code";
           </ui-segmented-control>
         </ui-field>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">What the browser builds</div>
+          <div class="panel-label">{t.browserBuilds}</div>
           <pre class="dom" id="c-tree"></pre>
         </div>
         <div class="checks" id="c-checks" aria-live="polite"></div>
@@ -44,13 +52,13 @@ import * as code from "../../lessons/xss/code";
     </Fragment>
   </Demo>
 
-  <Demo id="stored" title="Stored XSS steals a session" muted="from everyone who reads it">
+  <Demo id="stored" title={t.storedTitle} muted={t.storedMuted}>
     <StepStage id="flow-stored">
       <FlowNodes
         nodes={[
-          { id: "attacker", icon: "user", label: "Attacker" },
+          { id: "attacker", icon: "user", label: t.attacker },
           { id: "server", icon: "server", label: "blog.test" },
-          { id: "victim", icon: "monitor", label: "Victim" },
+          { id: "victim", icon: "monitor", label: t.victim },
           { id: "evil", icon: "cloud", label: "evil.test" },
         ]}
       />
@@ -61,38 +69,38 @@ import * as code from "../../lessons/xss/code";
     </Fragment>
   </Demo>
 
-  <Demo id="escape" title="Escape for where it lands" muted="and the script is just text">
+  <Demo id="escape" title={t.escapeTitle} muted={t.escapeMuted}>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
-          <ui-field-label>Your text</ui-field-label>
-          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="e-input" placeholder={`Try "><img src=x onerror=alert(1)>`} maxlength="120" autocomplete="off" spellcheck="false" /></ui-input>
+          <ui-field-label>{t.yourText}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="e-input" placeholder={t.yourTextPlaceholder} maxlength="120" autocomplete="off" spellcheck="false" /></ui-input>
         </ui-field>
         <div class="xss-controls">
           <ui-field class="field">
-            <ui-field-label>It lands in</ui-field-label>
+            <ui-field-label>{t.landsIn}</ui-field-label>
             <ui-segmented-control id="e-context" default-value="text">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="text">Text</ui-segmented-control-item>
-              <ui-segmented-control-item value="attr">Attribute</ui-segmented-control-item>
-              <ui-segmented-control-item value="link">Link</ui-segmented-control-item>
+              <ui-segmented-control-item value="text">{t.text}</ui-segmented-control-item>
+              <ui-segmented-control-item value="attr">{t.attribute}</ui-segmented-control-item>
+              <ui-segmented-control-item value="link">{t.link}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Escaping</ui-field-label>
+            <ui-field-label>{t.escaping}</ui-field-label>
             <ui-segmented-control id="e-escape" default-value="off">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="off">Off</ui-segmented-control-item>
-              <ui-segmented-control-item value="on">On</ui-segmented-control-item>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.on}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Page HTML</div>
+          <div class="panel-label">{t.pageHtml}</div>
           <pre class="wire" id="e-html"></pre>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">What the browser builds</div>
+          <div class="panel-label">{t.browserBuilds}</div>
           <pre class="dom" id="e-tree"></pre>
         </div>
         <div class="checks" id="e-checks" aria-live="polite"></div>
@@ -104,15 +112,15 @@ import * as code from "../../lessons/xss/code";
     </Fragment>
   </Demo>
 
-  <Demo id="backup" title="HttpOnly and CSP" muted="catch what escaping misses">
+  <Demo id="backup" title={t.backupTitle} muted={t.backupMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="xss-controls">
           <ui-field class="field">
-            <ui-field-label>Session cookie</ui-field-label>
+            <ui-field-label>{t.sessionCookie}</ui-field-label>
             <ui-segmented-control id="d-cookie" default-value="plain">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="plain">Plain</ui-segmented-control-item>
+              <ui-segmented-control-item value="plain">{t.plain}</ui-segmented-control-item>
               <ui-segmented-control-item value="httponly">HttpOnly</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
@@ -120,24 +128,24 @@ import * as code from "../../lessons/xss/code";
             <ui-field-label>Content-Security-Policy</ui-field-label>
             <ui-segmented-control id="d-csp" default-value="off">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="off">Off</ui-segmented-control-item>
-              <ui-segmented-control-item value="on">On</ui-segmented-control-item>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+              <ui-segmented-control-item value="on">{t.on}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Response headers</div>
+          <div class="panel-label">{t.responseHeaders}</div>
           <pre class="wire" id="d-headers"></pre>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">A comment slipped through unescaped</div>
+          <div class="panel-label">{t.slipped}</div>
           <pre class="dom" id="d-comment"></pre>
         </div>
         <div class="checks" id="d-checks" aria-live="polite"></div>
         <div class="result">
           <span class="status" id="d-status"></span>
         </div>
-        <p class="note"><Icon name="warning" />These are backups. Escaping the output is still the real fix</p>
+        <p class="note"><Icon name="warning" />{t.backupNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -148,5 +156,5 @@ import * as code from "../../lessons/xss/code";
 </Lesson>
 
 <script>
-  import "../../lessons/xss/main";
+  import "../../../lessons/xss/main";
 </script>
