@@ -1,0 +1,140 @@
+---
+import "../../../lessons/ram/ram.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/ram/code";
+import { copy } from "../../../lessons/ram/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const names = copy[locale].apps;
+const code = samples(copy[locale].code);
+
+const apps = [
+  { id: "browser", icon: "globe", name: names.browser, size: "3 GB" },
+  { id: "editor", icon: "file-text", name: names.editor, size: "1 GB" },
+  { id: "game", icon: "zap", name: names.game, size: "4 GB" },
+] as const;
+---
+
+<Lesson locale={locale} slug="ram" description={t.description}>
+  <Demo id="bytes" title={t.bytesTitle} first>
+    <StepStage id="flow-bytes" />
+    <Fragment slot="code">
+      <CodeBlock name="bytes" file="word.c" code={code.bytes} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cache" title={t.cacheTitle} muted={t.cacheMuted}>
+    <StepStage id="flow-cache">
+      <FlowNodes
+        nodes={[
+          { id: "cpu", icon: "cpu", label: "CPU" },
+          { id: "l1", icon: "layers", label: t.l1 },
+          { id: "l2", icon: "layers", label: t.l2 },
+          { id: "ram", icon: "memory-stick", label: "RAM" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="cache" file="read.c" code={code.cache} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="power" title={t.powerTitle} muted={t.powerMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="vol-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.note}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="note-input" placeholder={t.notePlaceholder} maxlength="16" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.power}</ui-field-label>
+            <ui-segmented-control id="power-input" default-value="on">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="on">{t.on}</ui-segmented-control-item>
+              <ui-segmented-control-item value="off">{t.off}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="dev" id="ram-dev">
+          <div class="panel-label dev-label"><Icon name="memory-stick" />RAM <b id="ram-note"></b></div>
+          <div class="bytes" id="ram-bytes"></div>
+        </div>
+        <div class="dev" id="disk-dev">
+          <div class="panel-label dev-label"><Icon name="database" />{t.disk} <b>note.txt</b></div>
+          <div class="bytes" id="disk-bytes"></div>
+        </div>
+        <div class="ram-result">
+          <span class="status" id="vol-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="save-wrap" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">{t.saveToDisk}</button></ui-button>
+            <ui-button id="load-wrap" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">{t.loadFile}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="power" file="note.c" code={code.power} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="swap" title={t.swapTitle} muted={t.swapMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="apps" id="apps">
+          {
+            apps.map((a) => (
+              <div class="app" data-app={a.id}>
+                <span class="app-icon">
+                  <Icon name={a.icon} />
+                </span>
+                <span class="app-name">
+                  {a.name}
+                  <small>
+                    {t.needs} {a.size} · <span data-state>{copy[locale].swap.closedState}</span>
+                  </small>
+                </span>
+                <div class="actions">
+                  <ui-button data-close hidden>
+                    <button type="button" class="btn btn-secondary btn-icon" aria-label={t.close(a.name)}>
+                      <Icon name="x" />
+                    </button>
+                  </ui-button>
+                  <ui-button data-open>
+                    <button type="button" class="btn btn-secondary">{copy[locale].swap.open}</button>
+                  </ui-button>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">RAM <b id="ram-used"></b><span class="pg-key"><i class="pg os"></i>{t.blockKey}</span></div>
+          <div class="pages" id="ram-pages" aria-hidden="true"></div>
+          <div class="panel-label" style="margin-top:18px">{t.swapOnDisk} <b id="swap-used"></b></div>
+          <div class="pages" id="swap-pages" aria-hidden="true"></div>
+        </div>
+        <div class="ram-result">
+          <span class="status" id="swap-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="swap" file="apps.c" code={code.swap} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/ram/main";
+</script>

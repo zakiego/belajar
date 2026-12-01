@@ -1,42 +1,49 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { RamCopy } from "./copy";
 
-export const bytes = `char word[] = "hello";  // say it lands at 0x1000 //#store
-// C adds a 0 byte after the last letter //#end
+export const samples = (c: RamCopy["code"]) => {
 
-char *p = word;         // p holds 0x1000 //#ptr
-char c = p[1];          // same as *(p + 1) //#read`;
+const bytes = `char word[] = "hello";  // ${c.landsAt} //#store
+// ${c.addsZero} //#end
 
-export const cache = `char *a = malloc(1 << 20);  // 1 MB, in no cache yet
+char *p = word;         // ${c.pHolds} //#ptr
+char c = p[1];          // ${c.sameAs} //#read`;
 
-char x = a[0];  // miss: L1, L2, then RAM //#miss
-                // RAM sends a[0] to a[63] //#line
-char y = a[1];  // hit: same line, in L1 //#hit
+const cache = `char *a = malloc(1 << 20);  // ${c.noCache}
+
+char x = a[0];  // ${c.miss} //#miss
+                // ${c.ramSends} //#line
+char y = a[1];  // ${c.hit} //#hit
 
 long sum = 0;
-for (int i = 0; i < n; i++)  // in order //#walk
-  sum += a[i];           // 1 miss per 64 reads //#walk
-for (int i = 0; i < n; i++)  // random order //#random
-  sum += a[rand() % n];  // almost every read misses //#random`;
+for (int i = 0; i < n; i++)  // ${c.inOrder} //#walk
+  sum += a[i];           // ${c.perRead} //#walk
+for (int i = 0; i < n; i++)  // ${c.randomOrder} //#random
+  sum += a[rand() % n];  // ${c.almostEvery} //#random`;
 
-export const power =`char note[16];
-strcpy(note, text);  // lives in RAM //#write
+const power = `char note[16];
+strcpy(note, text);  // ${c.livesInRam} //#write
 
 FILE *f = fopen("note.txt", "w");  //#save
 fwrite(note, 1, len, f);            //#save
-fclose(f);           // now it's on the disk //#save
+fclose(f);           // ${c.onDisk} //#save
 
-// power off: every bit in RAM is gone //#off
+// ${c.powerOff} //#off
 
 f = fopen("note.txt", "r");        //#load
-fread(note, 1, len, f);  // back in RAM //#load`;
+fread(note, 1, len, f);  // ${c.backInRam} //#load`;
 
-export const swap = `// each app asks the OS for memory
+const swap = `// ${c.asksOs}
 char *tabs = malloc(3L << 30);  // 3 GB //#open
 
-// RAM is full, so the OS moves pages //#swapout
-// nobody used lately to swap on disk //#swapout
+// ${c.ramFull} //#swapout
+// ${c.nobodyUsed} //#swapout
 
-tabs[0] = 1;  // that page is on disk: page fault //#fault
-              // ~100 µs from the SSD, not ~100 ns //#fault
+tabs[0] = 1;  // ${c.pageFault} //#fault
+              // ${c.fromSsd} //#fault
 
-free(tabs);   // the memory is free again //#close`;
+free(tabs);   // ${c.freeAgain} //#close`;
+
+  return { bytes, cache, power, swap };
+};
