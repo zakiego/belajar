@@ -6,6 +6,26 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How DNS works | [/dns](https://kelas.zakiego.com/dns/) |
+| How TCP delivers data | [/tcp](https://kelas.zakiego.com/tcp/) |
+| How HTTP caching works | [/http-caching](https://kelas.zakiego.com/http-caching/) |
+| How a CDN works | [/cdn](https://kelas.zakiego.com/cdn/) |
+| How gzip compression works | [/compression](https://kelas.zakiego.com/compression/) |
+| How CORS works | [/cors](https://kelas.zakiego.com/cors/) |
+| How cookies and sessions work | [/cookies](https://kelas.zakiego.com/cookies/) |
+| How OAuth login works | [/oauth](https://kelas.zakiego.com/oauth/) |
+| How passkeys work | [/passkeys](https://kelas.zakiego.com/passkeys/) |
+| How hashing works | [/hashing](https://kelas.zakiego.com/hashing/) |
+| How SQL injection works | [/sql-injection](https://kelas.zakiego.com/sql-injection/) |
+| How XSS works | [/xss](https://kelas.zakiego.com/xss/) |
+| How CSRF works | [/csrf](https://kelas.zakiego.com/csrf/) |
+| How rate limiting works | [/rate-limiting](https://kelas.zakiego.com/rate-limiting/) |
+| How load balancing works | [/load-balancing](https://kelas.zakiego.com/load-balancing/) |
+| How retries and backoff work | [/retries](https://kelas.zakiego.com/retries/) |
+| How webhooks work | [/webhooks](https://kelas.zakiego.com/webhooks/) |
+| How WebSockets work | [/websockets](https://kelas.zakiego.com/websockets/) |
+| How database indexes work | [/database-indexes](https://kelas.zakiego.com/database-indexes/) |
+| How the JavaScript event loop works | [/event-loop](https://kelas.zakiego.com/event-loop/) |
 | How HTTPS works | [/https](https://kelas.zakiego.com/https/) |
 | How JWT login works | [/jwt](https://kelas.zakiego.com/jwt/) |
 
