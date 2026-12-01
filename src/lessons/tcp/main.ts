@@ -4,12 +4,17 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Ctx, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label } from "../../kit/util";
 import { MSS, ackFor, byteLength, endSeq, firstMissing, randomSeq, showData, split, type Seg } from "./segments";
+import { copy } from "./copy";
 
+const T = pick(copy);
+const H = T.handshake;
+const L = T.loss;
 const byId = (id: string) => document.getElementById(id)!;
 const MIN_BYTES = 9;
 const MAX_BYTES = 24;
@@ -62,84 +67,84 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
     lightCode("handshake", tag);
   };
   const states = (client: string, server: string) =>
-    `<div class="compare tcp-states" data-states><div><span class="lab">client</span><span class="val">${client}</span></div><div><span class="lab">server</span><span class="val">${server}</span></div></div>`;
+    `<div class="compare tcp-states" data-states><div><span class="lab">${H.client}</span><span class="val">${client}</span></div><div><span class="lab">${H.server}</span><span class="val">${server}</span></div></div>`;
   const setStates = (client: string, server: string) => {
     const el = panel.querySelector("[data-states]");
     if (el) el.outerHTML = states(client, server);
   };
   const segment = (dir: string, obj: Record<string, unknown>, hl: string | null) =>
-    `${label("Segment", ` <b>${dir}</b>`)}<pre class="json">${jsonHtml(obj, hl)}</pre>`;
+    `${label(H.segment, ` <b>${dir}</b>`)}<pre class="json">${jsonHtml(obj, hl)}</pre>`;
 
   const steps: Step[] = [
     {
-      caption: "The server is listening. The client has nothing open yet",
-      button: "Send SYN",
+      caption: H.listening,
+      button: H.sendSyn,
       enter() {
         light(null);
         flow.active("server");
         state.x = randomSeq();
         state.y = randomSeq();
-        panel.innerHTML = `${label("Goal")}<p style="margin:0 0 4px">Each side picks a starting number and hears the other confirm it</p>${states("CLOSED", "LISTEN")}`;
+        panel.innerHTML = `${label(H.goal)}<p style="margin:0 0 4px">${H.goalText}</p>${states("CLOSED", "LISTEN")}`;
       },
     },
     {
-      pending: "Sending SYN…",
-      caption: "The client picks a random number x and sends it",
-      button: "Server answers",
+      pending: H.sendingSyn,
+      caption: H.picksX,
+      button: H.serverAnswers,
       async enter(ctx) {
         light("syn");
         flow.active("client");
-        panel.innerHTML = segment("client → server", { flags: "SYN", seq: state.x }, "seq") + states("SYN_SENT", "LISTEN");
+        panel.innerHTML = segment(H.clientToServer, { flags: "SYN", seq: state.x }, "seq") + states("SYN_SENT", "LISTEN");
         await flow.move(ctx, "client", "server", `SYN seq=${state.x}`);
         flow.active("server");
       },
     },
     {
-      pending: "Answering…",
-      caption: "The server confirms x + 1 and sends its own number y",
-      button: "Send ACK",
+      pending: H.answering,
+      caption: H.confirmsX,
+      button: H.sendAck,
       async enter(ctx) {
         light("synack");
         flow.active("server");
-        panel.innerHTML = segment("server → client", { flags: "SYN+ACK", seq: state.y, ack: state.x + 1 }, "ack") + states("SYN_SENT", "SYN_RECEIVED");
+        panel.innerHTML = segment(H.serverToClient, { flags: "SYN+ACK", seq: state.y, ack: state.x + 1 }, "ack") + states("SYN_SENT", "SYN_RECEIVED");
         await flow.move(ctx, "server", "client", `SYN+ACK ack=${state.x + 1}`, "token");
         flow.active("client");
       },
     },
     {
-      pending: "Confirming…",
-      caption: "The client confirms y + 1. The connection is open",
-      button: "Send data",
+      pending: H.confirming,
+      caption: H.confirmsY,
+      button: H.sendData,
       async enter(ctx) {
         light("ack");
         flow.active("client");
-        panel.innerHTML = segment("client → server", { flags: "ACK", seq: state.x + 1, ack: state.y + 1 }, "ack") + states("ESTABLISHED", "SYN_RECEIVED");
+        panel.innerHTML = segment(H.clientToServer, { flags: "ACK", seq: state.x + 1, ack: state.y + 1 }, "ack") + states("ESTABLISHED", "SYN_RECEIVED");
         await flow.move(ctx, "client", "server", `ACK ack=${state.y + 1}`, "ok");
         flow.active(["client", "server"]);
         setStates("ESTABLISHED", "ESTABLISHED");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Each side knows where the other starts counting</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${H.bothKnow}</div>`);
       },
     },
     {
-      pending: "Sending data…",
-      caption: "Data counts bytes from x + 1. The ACK names the next byte it wants",
-      button: "Start over",
+      pending: H.sendingData,
+      caption: H.dataCounts,
+      button: H.startOver,
       async enter(ctx) {
         light("data");
         flow.active("client");
         const data = "GET /";
         const seq = state.x + 1;
-        panel.innerHTML = segment("client → server", { seq, data }, "seq");
+        panel.innerHTML = segment(H.clientToServer, { seq, data }, "seq");
         await flow.move(ctx, "client", "server", `seq=${seq} "${data}"`);
         flow.active("server");
         const ack = seq + data.length;
         panel.insertAdjacentHTML(
           "beforeend",
-          `<div class="reveal" style="margin-top:16px">${segment("server → client", { flags: "ACK", ack }, "ack")}</div>`,
+          `<div class="reveal" style="margin-top:16px">${segment(H.serverToClient, { flags: "ACK", ack }, "ack")}</div>`,
         );
         await flow.move(ctx, "server", "client", `ACK ack=${ack}`, "ok");
         flow.active("client");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}x + ${1 + data.length}: all ${data.length} bytes arrived</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${H.allArrived(data.length)}</div>`);
       },
     },
   ];
@@ -175,13 +180,13 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
   const validity = (el: HTMLInputElement) => {
     const n = byteLength(el.value);
     el.setCustomValidity(
-      !n ? "" : n < MIN_BYTES ? `Write at least ${MIN_BYTES} letters so it splits into 3 segments` : n > MAX_BYTES ? `Keep it to ${MAX_BYTES} bytes` : "",
+      !n ? "" : n < MIN_BYTES ? L.atLeast(MIN_BYTES) : n > MAX_BYTES ? L.keepTo(MAX_BYTES) : "",
     );
   };
   const senderRow = (lostMark: boolean) =>
-    `${label("Sender", ` <b>seq = number of the first byte</b>`)}${segRow(state.segs, (i) => (lostMark && i === lostIndex() ? "lost" : ""))}`;
+    `${label(L.sender, ` <b>${L.seqHint}</b>`)}${segRow(state.segs, (i) => (lostMark && i === lostIndex() ? "lost" : ""))}`;
   const receiverRow = (got: Set<number>, resent = false) =>
-    `<div style="margin-top:16px">${label("Receiver")}${segRow(
+    `<div style="margin-top:16px">${label(L.receiver)}${segRow(
       state.segs,
       (i) => (got.has(i) ? (resent && i === lostIndex() ? "got resent" : "got") : "slot"),
       (i) => !got.has(i),
@@ -198,8 +203,8 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write a message for the client to send",
-      button: "Split it",
+      caption: L.write,
+      button: L.splitIt,
       validate: () => {
         const el = input()!;
         validity(el);
@@ -208,7 +213,7 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       enter() {
         light(null, null);
         flow.active("client");
-        panel.innerHTML = `<ui-field class="field"><ui-field-label>Message</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.message)}" placeholder="At least ${MIN_BYTES} letters, like hello world" maxlength="${MAX_BYTES}" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>`;
+        panel.innerHTML = `<ui-field class="field"><ui-field-label>${L.message}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" type="text" value="${esc(state.message)}" placeholder="${L.messagePlaceholder(MIN_BYTES)}" maxlength="${MAX_BYTES}" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => {
           state.message = el.value;
@@ -222,8 +227,8 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       },
     },
     {
-      caption: `TCP cuts it into ${MSS}-byte segments and numbers every byte`,
-      button: "Send",
+      caption: L.cuts(MSS),
+      button: L.send,
       enter() {
         light("split", null);
         flow.active("client");
@@ -231,7 +236,7 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
         if (state.drop > state.segs.length) state.drop = 2;
         const items = state.segs.map((s) => `<ui-segmented-control-item value="${s.n}">${s.n}</ui-segmented-control-item>`).join("");
         panel.innerHTML = `${senderRow(true)}
-          <ui-field class="field" style="margin-top:20px"><ui-field-label>Segment the network loses</ui-field-label>
+          <ui-field class="field" style="margin-top:20px"><ui-field-label>${L.networkLoses}</ui-field-label>
             <ui-segmented-control default-value="${state.drop}"><ui-segmented-control-indicator></ui-segmented-control-indicator>${items}</ui-segmented-control>
           </ui-field>`;
         panel.querySelector("ui-segmented-control")!.addEventListener("valuechange", (e) => {
@@ -243,9 +248,9 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       },
     },
     {
-      pending: "Sending…",
-      caption: () => `Segment ${state.drop} is lost. The ones after it wait in the buffer`,
-      button: "See the ACKs",
+      pending: L.sending,
+      caption: () => L.isLost(state.drop),
+      button: L.seeAcks,
       async enter(ctx) {
         light("send", "recv");
         flow.active("client");
@@ -266,10 +271,9 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       },
     },
     {
-      pending: "Answering…",
-      caption: () =>
-        dups() > 0 ? `Every ACK after the gap asks for byte ${lost().seq} again` : `The last ACK asks for byte ${lost().seq}, then nothing more comes`,
-      button: "Resend",
+      pending: L.answering,
+      caption: () => (dups() > 0 ? L.asksAgain(lost().seq) : L.lastAsks(lost().seq)),
+      button: L.resend,
       async enter(ctx) {
         light("ack", "ackout");
         flow.active("server");
@@ -278,7 +282,7 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
         const chips = list
           .map((a, k) => `<span class="ack reveal ${k >= repeatFrom && a === lost().seq ? "dup" : ""}" style="--d:${k * STAGGER}ms">ACK ${a}</span>`)
           .join("");
-        panel.innerHTML = `${receiverRow(allBut())}<div style="margin-top:16px">${label("ACKs sent", ` <b>next byte I need</b>`)}<div class="acks">${chips}</div></div>`;
+        panel.innerHTML = `${receiverRow(allBut())}<div style="margin-top:16px">${label(L.acksSent, ` <b>${L.nextByte}</b>`)}<div class="acks">${chips}</div></div>`;
         await Promise.all(
           list.map(async (a, k) => {
             await ctx.wait(k * STAGGER);
@@ -289,18 +293,18 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       },
     },
     {
-      pending: "Resending…",
-      caption: () => (fast() ? "Three repeated ACKs, so the sender resends at once" : "No new ACK before the timer runs out, so the sender resends"),
-      button: "Deliver it",
+      pending: L.resending,
+      caption: () => (fast() ? L.threeRepeats : L.timerRunsOut),
+      button: L.deliverIt,
       async enter(ctx) {
         const seq = lost().seq;
         light(fast() ? "fast" : "rto", "recv");
         flow.active("client");
         const nodes: PipeNode[] = fast()
-          ? [{ k: "repeated ACKs", v: `${seq} ×${dups()}` }, { op: "fast retransmit", icon: "repeat", dur: 1000, color: "var(--amber)" }, { k: "resend", v: `seq ${seq}` }]
-          : [{ k: "waiting for", v: `ACK past ${seq}` }, { op: "timeout", icon: "timer", dur: 1600, color: "var(--amber)" }, { k: "resend", v: `seq ${seq}` }];
+          ? [{ k: L.repeatedAcks, v: `${seq} ×${dups()}` }, { op: L.fastRetransmit, icon: "repeat", dur: 1000, color: "var(--amber)" }, { k: L.resendKey, v: `seq ${seq}` }]
+          : [{ k: L.waitingFor, v: L.ackPast(seq) }, { op: L.timeout, icon: "timer", dur: 1600, color: "var(--amber)" }, { k: L.resendKey, v: `seq ${seq}` }];
         const p = pipe(nodes);
-        panel.innerHTML = `${label("Sender")}${p.html}${receiverRow(allBut())}`;
+        panel.innerHTML = `${label(L.sender)}${p.html}${receiverRow(allBut())}`;
         await ctx.wait(p.end + 200);
         await flow.move(ctx, "client", "server", `seq ${seq}`, "token");
         ctx.check();
@@ -309,9 +313,9 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
       },
     },
     {
-      pending: "Delivering…",
-      caption: "The gap is filled, so the app reads the whole message in order",
-      button: "Start over",
+      pending: L.delivering,
+      caption: L.gapFilled,
+      button: L.startOver,
       async enter(ctx) {
         light("done", ["fill", "ackout"]);
         flow.active("server");
@@ -319,12 +323,12 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
         const end = endSeq(state.segs);
         panel.innerHTML = `${receiverRow(all, true)}
           <div class="compare reveal" style="margin-top:16px">
-            <div><span class="lab">app reads</span><span class="val">${showData(state.message)}</span></div>
+            <div><span class="lab">${L.appReads}</span><span class="val">${showData(state.message)}</span></div>
             <div><span class="lab">ACK</span><span class="val">${end}</span></div>
           </div>`;
         await flow.move(ctx, "server", "client", `ACK ${end}`, "ok");
         flow.active("client");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}All ${byteLength(state.message)} bytes, in order, none twice</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${L.allBytes(byteLength(state.message))}</div>`);
       },
     },
   ];
@@ -377,20 +381,20 @@ async function dropMove(ctx: Ctx, root: HTMLElement, from: string, at: string, t
 
     if (!segs.length) {
       status.className = "status";
-      status.textContent = "Write a message to split it into segments";
+      status.textContent = T.reorder.write;
       lightCode("reorder", null);
       return;
     }
     const held = got.size - next;
     if (next === segs.length) {
       status.className = "status ok";
-      status.innerHTML = `${svg("check")}All ${segs.length} segments read in order`;
+      status.innerHTML = `${svg("check")}${T.reorder.allRead(segs.length)}`;
     } else if (held > 0) {
       status.className = "status bad";
-      status.innerHTML = `${svg("clock")}Holding ${held} ${held === 1 ? "segment" : "segments"} until ${segs[next].seq} arrives`;
+      status.innerHTML = `${svg("clock")}${T.reorder.holding(held, segs[next].seq)}`;
     } else {
       status.className = "status";
-      status.textContent = got.size ? `In order so far, waiting for ${segs[next].seq}` : "Tap a segment to deliver it";
+      status.textContent = got.size ? T.reorder.soFar(segs[next].seq) : T.reorder.tap;
     }
     if (delivered !== null) flash(buffer.querySelector(`[data-i="${delivered}"]`));
     lightCode("reorder", delivered === null ? null : filled ? ["recv", "fill", "ackout"] : ["recv", "ackout"]);

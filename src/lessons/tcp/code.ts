@@ -1,28 +1,31 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { TcpCopy } from "./copy";
 
-export const app = `import net from "node:net";
+export const samples = (c: TcpCopy["code"]) => {
+const app = `import net from "node:net";
 
-// connect() runs the whole handshake for you
+// ${c.connectRuns}
 const sock = net.connect(80, "shop.test");       //#syn,synack,ack
 sock.on("connect", () => {                        //#ack
   sock.write("GET /");                            //#data
 });`;
 
-export const handshake = `// client
+const handshake = `// ${c.client}
 const x = randomSeq();                            //#syn
 send({ flags: "SYN", seq: x });                   //#syn
 
-// server
+// ${c.server}
 const y = randomSeq();                            //#synack
 send({ flags: "SYN+ACK", seq: y, ack: x + 1 });   //#synack
 
-// client: both sides are ESTABLISHED now
+// ${c.bothEstablished}
 send({ flags: "ACK", seq: x + 1, ack: y + 1 });   //#ack
 
-// data counts bytes from x + 1
+// ${c.dataCounts}
 send({ seq: x + 1, data: "GET /" });              //#data`;
 
-export const sender = `const MSS = 4; // bytes per segment, tiny on purpose
+const sender = `const MSS = 4; // ${c.mssTiny}
 
 for (let off = 0; off < data.length; off += MSS) { //#split
   const seq = next + off;                          //#split
@@ -44,8 +47,8 @@ const receiverCode = `on("segment", (seg) => {                   //#recv
     app.push(data);                        //#fill
     next += data.length;                   //#fill
   }
-  send({ ack: next }); // next byte I need  //#ackout
+  send({ ack: next }); // ${c.nextByte}  //#ackout
 });`;
 
-export const receiver = receiverCode;
-export const reorder = receiverCode;
+  return { app, handshake, sender, receiver: receiverCode, reorder: receiverCode };
+};
