@@ -51,7 +51,8 @@ export function makeFlow(root: HTMLElement) {
       chip.textContent = text;
       flow.append(chip);
       const at = (x: number) => `translate(${x}px, 0) translate(-50%, -50%)`;
-      const timing = { duration: 1800, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" as const };
+      // Sine-like ease-in-out: about 1.6x average speed at its peak (the old curve hit about 3x), so the chip stays readable mid-way.
+      const timing = { duration: 2400, easing: "cubic-bezier(0.37, 0, 0.63, 1)", fill: "forwards" as const };
       try {
         await ctx.animate(
           chip,
