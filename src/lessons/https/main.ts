@@ -4,6 +4,7 @@ import "@ui-sdk/web/input";
 import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
@@ -26,10 +27,13 @@ import {
   type Bytes,
   type CertKind,
 } from "./crypto";
+import { copy } from "./copy";
 
+const T = pick(copy);
+const B = T.boxes;
 const OPS = {
   aes: (op: string, icon: "lock" | "key", dur = 1200): PipeNode => ({ op, icon, dur, color: "var(--accent)" }),
-  verify: (dur = 1200): PipeNode => ({ op: "verify", icon: "shield", dur, color: "var(--green)" }),
+  verify: (dur = 1200): PipeNode => ({ op: T.ops.verify, icon: "shield", dur, color: "var(--green)" }),
   ecdh: (dur = 1200): PipeNode => ({ op: "ECDH", icon: "key", dur, color: "var(--amber)" }),
 };
 const byId = (id: string) => document.getElementById(id)!;
@@ -54,14 +58,14 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write a password, then send it over plain HTTP",
-      button: "Send over HTTP",
+      caption: T.wire.write,
+      button: T.wire.sendHttp,
       validate: () => input()!.reportValidity(),
       enter() {
         light(null);
         flow.active("browser");
-        panel.innerHTML = `${label("Login form", ` <b>http://${HOST}</b>`)}
-          <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="masked" type="text" value="${esc(state.password)}" placeholder="Any password" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>`;
+        panel.innerHTML = `${label(T.wire.loginForm, ` <b>http://${HOST}</b>`)}
+          <ui-field class="field"><ui-field-label>${T.wire.password}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="masked" type="text" value="${esc(state.password)}" placeholder="${T.wire.passwordPlaceholder}" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => (state.password = el.value));
         el.addEventListener("keydown", (e) => {
@@ -72,54 +76,54 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       },
     },
     {
-      pending: "Sending…",
-      caption: "Anyone on the Wi-Fi can read it",
-      button: "Send over HTTPS",
+      pending: T.wire.sending,
+      caption: T.wire.anyoneReads,
+      button: T.wire.sendHttps,
       async enter(ctx) {
         light("http");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>http://${HOST}/login</b>`)}<pre class="wire">${requestHtml()}</pre>`;
+        panel.innerHTML = `${label(T.wire.request, ` <b>http://${HOST}/login</b>`)}<pre class="wire">${requestHtml()}</pre>`;
         await flow.move(ctx, "browser", "wifi", `password: ${short(state.password, 10)}`, "bad");
         flow.active("wifi");
-        panel.innerHTML = `${label("What the Wi-Fi sees")}<pre class="wire">${requestHtml()}</pre>
-          <div class="check-row bad reveal">${svg("x")}Your password, in plain text</div>`;
+        panel.innerHTML = `${label(T.wire.wifiSees)}<pre class="wire">${requestHtml()}</pre>
+          <div class="check-row bad reveal">${svg("x")}${T.wire.plainText}</div>`;
         await flow.move(ctx, "wifi", "server", `password: ${short(state.password, 10)}`, "bad");
         flow.active("server");
       },
     },
     {
-      pending: "Encrypting…",
-      caption: "Over HTTPS the Wi-Fi sees the site name and noise",
-      button: "Open it on the server",
+      pending: T.wire.encrypting,
+      caption: T.wire.httpsSees,
+      button: T.wire.openOnServer,
       async enter(ctx) {
         light("https");
         flow.active("browser");
         state.key ??= await ctx.run(randomKey());
         const sealed = (state.sealed = await ctx.run(seal(state.key, request())));
-        const p = pipe([{ k: "request", v: "POST /login" }, OPS.aes("AES-GCM", "lock"), { k: "sealed", v: hex(sealed.data, 12), cls: "sealed" }]);
-        panel.innerHTML = `${label("Encrypt with the session key", `<a href="#handshake">Where the key comes from ↓</a>`)}${p.html}`;
+        const p = pipe([{ k: B.request, v: "POST /login" }, OPS.aes("AES-GCM", "lock"), { k: B.sealed, v: hex(sealed.data, 12), cls: "sealed" }]);
+        panel.innerHTML = `${label(T.wire.encryptWithKey, `<a href="#handshake">${T.wire.whereKey}</a>`)}${p.html}`;
         await ctx.wait(p.end + 300);
         await flow.move(ctx, "browser", "wifi", hex(sealed.data, 6), "token");
         flow.active("wifi");
-        panel.innerHTML = `${label("What the Wi-Fi sees")}
-          <p class="mono" style="margin:0 0 8px"><span style="color:var(--muted)">to</span> ${HOST}:443 <span style="color:var(--muted)">· ${sealed.data.length} bytes</span></p>
+        panel.innerHTML = `${label(T.wire.wifiSees)}
+          <p class="mono" style="margin:0 0 8px"><span style="color:var(--muted)">${T.wire.to}</span> ${HOST}:443 <span style="color:var(--muted)">· ${T.wire.bytes(sealed.data.length)}</span></p>
           <p class="hexdump">${hexDump(sealed.data, 64)}</p>
-          <div class="check-row ok reveal">${svg("check")}No path, no password, just bytes</div>`;
+          <div class="check-row ok reveal">${svg("check")}${T.wire.justBytes}</div>`;
         await flow.move(ctx, "wifi", "server", hex(sealed.data, 6), "token");
         flow.active("server");
       },
     },
     {
-      pending: "Decrypting…",
-      caption: "Only the server has the key, so only it can read it",
-      button: "Start over",
+      pending: T.wire.decrypting,
+      caption: T.wire.onlyServer,
+      button: T.wire.startOver,
       async enter(ctx) {
         light("decrypt");
         flow.active("server");
         const { iv, data } = state.sealed!;
         const text = await ctx.run(open(state.key!, iv, data));
-        const p = pipe([{ k: "sealed", v: hex(data, 12), cls: "sealed" }, OPS.aes("AES-GCM", "key"), { k: "request", v: "POST /login" }]);
-        panel.innerHTML = `${label("Server")}${p.html}`;
+        const p = pipe([{ k: B.sealed, v: hex(data, 12), cls: "sealed" }, OPS.aes("AES-GCM", "key"), { k: B.request, v: "POST /login" }]);
+        panel.innerHTML = `${label(T.wire.server)}${p.html}`;
         await ctx.wait(p.end);
         panel.insertAdjacentHTML("beforeend", `<pre class="wire reveal" style="margin-top:14px">${esc(text)}</pre>`);
       },
@@ -145,18 +149,18 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
 
   const steps: Step[] = [
     {
-      caption: "They've never met, and the network sees everything they send",
-      button: "Say hello",
+      caption: T.handshake.neverMet,
+      button: T.handshake.sayHello,
       enter() {
         light(null);
         flow.active(null);
-        panel.innerHTML = `${label("Goal")}<p style="margin:0">Agree on a secret key without ever sending it</p>`;
+        panel.innerHTML = `${label(T.handshake.goal)}<p style="margin:0">${T.handshake.goalText}</p>`;
       },
     },
     {
-      pending: "Saying hello…",
-      caption: "The browser sends a public key and keeps the private one",
-      button: "Server answers",
+      pending: T.handshake.sayingHello,
+      caption: T.handshake.browserSends,
+      button: T.handshake.serverAnswers,
       async enter(ctx) {
         light("hello");
         flow.active("browser");
@@ -173,9 +177,9 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       },
     },
     {
-      pending: "Answering…",
-      caption: "The server sends its own public key and its certificate",
-      button: "Check the certificate",
+      pending: T.handshake.answering,
+      caption: T.handshake.serverSends,
+      button: T.handshake.checkCert,
       async enter(ctx) {
         light("serverhello");
         flow.active("server");
@@ -184,32 +188,32 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
         panel.innerHTML = `${label("ServerHello")}<pre class="json">${jsonHtml({
           cipher: "AES_128_GCM",
           key_share: short(state.serverPub, 22),
-          certificate: `${HOST}, signed by ${CA_NAME}`,
+          certificate: T.handshake.signedBy(HOST, CA_NAME),
         })}</pre>`;
         await flow.move(ctx, "server", "browser", "ServerHello + cert", "token");
         flow.active("browser");
       },
     },
     {
-      pending: "Checking…",
-      caption: "A CA your browser trusts signed it, so this really is shop.test",
-      button: "Make the shared key",
+      pending: T.handshake.checking,
+      caption: T.handshake.trusted(HOST),
+      button: T.handshake.makeKey,
       async enter(ctx) {
         light("cert");
         flow.active("browser");
         const { certs } = await ctx.run(certificates());
         const check = await ctx.run(checkCert(certs.real));
         const ok = check.sig && check.name && check.date;
-        const p = pipe([{ k: "certificate", v: HOST }, OPS.verify(1200), { k: "signed by", v: CA_NAME }]);
-        panel.innerHTML = `${label("Certificate", `<a href="#cert">What if it's fake? ↓</a>`)}${p.html}`;
+        const p = pipe([{ k: B.certificate, v: HOST }, OPS.verify(1200), { k: B.signedBy, v: CA_NAME }]);
+        panel.innerHTML = `${label(T.handshake.certificate, `<a href="#cert">${T.handshake.whatIfFake}</a>`)}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}Signature matches ${CA_NAME}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${T.handshake.sigMatches(CA_NAME)}</div>`);
       },
     },
     {
-      pending: "Mixing keys…",
-      caption: "Each side mixes its private key with the other's public key",
-      button: "Finish",
+      pending: T.handshake.mixing,
+      caption: T.handshake.eachSide,
+      button: T.handshake.finish,
       async enter(ctx) {
         light("secret");
         flow.active(["browser", "server"]);
@@ -217,33 +221,33 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
           Promise.all([sharedSecret(state.browser!.privateKey, state.server!.publicKey), sharedSecret(state.server!.privateKey, state.browser!.publicKey)]),
         );
         state.secret = a;
-        const browserPipe = pipe([{ k: "my private", v: dots(12) }, OPS.ecdh(1100), { k: "secret", v: hex(a, 8), cls: "secret" }]);
-        const serverPipe = pipe([{ k: "my private", v: dots(12) }, OPS.ecdh(1100), { k: "secret", v: hex(b, 8), cls: "secret" }], 300);
-        panel.innerHTML = `${label("Browser", `<span class="side-hint">+ server's public key</span>`)}${browserPipe.html}
-          <div style="margin-top:16px">${label("Server", `<span class="side-hint">+ browser's public key</span>`)}${serverPipe.html}</div>`;
+        const browserPipe = pipe([{ k: B.myPrivate, v: dots(12) }, OPS.ecdh(1100), { k: B.secret, v: hex(a, 8), cls: "secret" }]);
+        const serverPipe = pipe([{ k: B.myPrivate, v: dots(12) }, OPS.ecdh(1100), { k: B.secret, v: hex(b, 8), cls: "secret" }], 300);
+        panel.innerHTML = `${label(T.handshake.browser, `<span class="side-hint">${T.handshake.plusServerPub}</span>`)}${browserPipe.html}
+          <div style="margin-top:16px">${label(T.handshake.server, `<span class="side-hint">${T.handshake.plusBrowserPub}</span>`)}${serverPipe.html}</div>`;
         await ctx.wait(serverPipe.end + 300);
         const same = hex(a) === hex(b);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}Same secret on both sides</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}${T.handshake.sameSecret}</div>`);
       },
     },
     {
-      pending: "Finishing…",
-      caption: "The secret never crossed the wire. Everything after this is encrypted",
-      button: "Start over",
+      pending: T.handshake.finishing,
+      caption: T.handshake.neverCrossed,
+      button: T.handshake.startOver,
       async enter(ctx) {
         light("finish");
         flow.active(["browser", "server"]);
         const key = await ctx.run(sessionKeyFrom(state.secret!));
         const raw = await ctx.run(rawKey(key));
-        panel.innerHTML = `${label("The network saw")}
+        panel.innerHTML = `${label(T.handshake.networkSaw)}
           <div class="ledger">
-            <div><span class="lab">sent</span><span>both public keys, the certificate</span></div>
-            <div class="kept"><span class="lab">kept</span><span>both private keys, the secret, the session key</span></div>
+            <div><span class="lab">${T.handshake.sent}</span><span>${T.handshake.sentWhat}</span></div>
+            <div class="kept"><span class="lab">${T.handshake.kept}</span><span>${T.handshake.keptWhat}</span></div>
           </div>
-          <div class="reveal" style="margin-top:16px">${label("Session key, from HKDF")}<p class="mono" style="margin:0;color:var(--accent);word-break:break-all">${hex(raw)}</p></div>`;
+          <div class="reveal" style="margin-top:16px">${label(T.handshake.sessionKey)}<p class="mono" style="margin:0;color:var(--accent);word-break:break-all">${hex(raw)}</p></div>`;
         await flow.move(ctx, "browser", "server", "Finished", "token");
         await flow.move(ctx, "server", "browser", "Finished", "token");
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("lock")}Handshake done. Records use this key now</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("lock")}${T.handshake.done}</div>`);
       },
     },
   ];
@@ -283,9 +287,9 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       ivEl.textContent = "—";
       sealedEl.textContent = "—";
       status.className = "status";
-      status.textContent = "Write a message to seal it";
+      status.textContent = T.records.empty;
       flipWrap.toggleAttribute("disabled", true);
-      flipBtn.textContent = "Flip one byte";
+      flipBtn.textContent = T.records.flip;
       lightCode("encrypt", null);
       return;
     }
@@ -295,7 +299,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
     ivEl.textContent = hex(current.iv);
     sealedEl.innerHTML = sealedHtml(data);
     flipWrap.toggleAttribute("disabled", false);
-    flipBtn.textContent = flipped ? "Undo the flip" : "Flip one byte";
+    flipBtn.textContent = flipped ? T.records.undo : T.records.flip;
     let opened: string | null = null;
     try {
       opened = await open(key, current.iv, data);
@@ -304,7 +308,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
     }
     if (id !== seq) return;
     status.className = `status ${opened === null ? "bad" : "ok"}`;
-    status.innerHTML = opened === null ? `${svg("x")}Server rejects it: the tag doesn't match` : `${svg("check")}Server opens it: ${esc(short(opened, 28))}`;
+    status.innerHTML = opened === null ? `${svg("x")}${T.records.rejects}` : `${svg("check")}${T.records.opens} ${esc(short(opened, 28))}`;
     lightCode("encrypt", flipped ? ["open", "fail"] : ["iv", "seal", "open"]);
   }
 
@@ -332,10 +336,10 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
   const bodyEl = byId("cert-body");
   const checksEl = byId("cert-checks");
   const SIG_NOTE: Record<CertKind, string> = {
-    real: `Signed by ${CA_NAME}, which your browser trusts`,
-    attacker: `Claims ${CA_NAME}, but the signature doesn't match its key`,
-    other: `Signed by ${CA_NAME}, which your browser trusts`,
-    expired: `Signed by ${CA_NAME}, which your browser trusts`,
+    real: T.cert.trusted(CA_NAME),
+    attacker: T.cert.claims(CA_NAME),
+    other: T.cert.trusted(CA_NAME),
+    expired: T.cert.trusted(CA_NAME),
   };
   let kind: CertKind = "real";
   let seq = 0;
@@ -354,12 +358,12 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
     const row = (pass: boolean, text: string) => `<div class="check-row ${pass ? "ok" : "bad"}">${svg(pass ? "check" : "x")}${text}</div>`;
     checksEl.innerHTML =
       row(c.sig, SIG_NOTE[kind]) +
-      (c.sig ? row(c.name, c.name ? `Made for ${HOST}` : `Made for ${cert.body.subject}, not ${HOST}`) : "") +
-      (c.sig && c.name ? row(c.date, c.date ? `Valid until ${cert.body.notAfter}` : `Expired on ${cert.body.notAfter}`) : "");
+      (c.sig ? row(c.name, c.name ? T.cert.madeFor(HOST) : T.cert.madeForOther(cert.body.subject, HOST)) : "") +
+      (c.sig && c.name ? row(c.date, c.date ? T.cert.validUntil(cert.body.notAfter) : T.cert.expiredOn(cert.body.notAfter)) : "");
 
     addr.classList.toggle("bad", !ok);
     addrIcon.innerHTML = svg(ok ? "lock" : "warning");
-    verdict.textContent = ok ? "Secure" : "Not private";
+    verdict.textContent = ok ? T.cert.secure : T.cert.notPrivate;
     if (!first) flash(addr);
     first = false;
 

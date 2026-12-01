@@ -6,15 +6,20 @@ import "@ui-sdk/web/slider";
 import bcrypt from "bcryptjs";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
+import { pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
 import { countUp, pipe, type PipeNode } from "../../kit/pipe";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
 import { HEADER, b64urlJson, headPayload, hmac, signJwt, tokenHtml, type Token } from "./crypto";
+import { copy } from "./copy";
+
+const T = pick(copy);
+const B = T.boxes;
 
 const OPS = {
-  bcrypt: (dur = 1600, count = false): PipeNode => ({ op: count ? "0 rounds" : "bcrypt", icon: "lock", dur, color: "var(--amber)", count }),
-  hmac: (dur = 1200): PipeNode => ({ op: "HMAC + secret", icon: "key", dur, color: "var(--t-s)" }),
+  bcrypt: (dur = 1600, count = false): PipeNode => ({ op: count ? `0 ${T.ops.rounds}` : "bcrypt", icon: "lock", dur, color: "var(--amber)", count }),
+  hmac: (dur = 1200): PipeNode => ({ op: T.ops.hmac, icon: "key", dur, color: "var(--t-s)" }),
 };
 const byId = (id: string) => document.getElementById(id)!;
 
@@ -48,15 +53,15 @@ const byId = (id: string) => document.getElementById(id)!;
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write an email and a password, then log in",
-      button: "Log in",
+      caption: T.login.write,
+      button: T.login.logIn,
       validate: () => form()!.reportValidity(),
       enter() {
         flow.active("browser");
         panel.innerHTML = `
           <form class="form-stack" novalidate>
-            <ui-field class="field"><ui-field-label>Email</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="email" type="email" value="${esc(state.email)}" placeholder="you@example.com" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
-            <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="masked" name="secret" type="text" value="${esc(state.password)}" placeholder="Any password" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>${T.login.email}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" name="email" type="email" value="${esc(state.email)}" placeholder="you@example.com" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>${T.login.password}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="masked" name="secret" type="text" value="${esc(state.password)}" placeholder="${T.login.passwordPlaceholder}" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input></ui-field>
           </form>`;
         const f = form()!;
         f.addEventListener("submit", (e) => e.preventDefault());
@@ -68,14 +73,14 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Sending…",
-      caption: "Your email and password go to the server",
-      button: "Check the password",
+      pending: T.login.sending,
+      caption: T.login.goesToServer,
+      button: T.login.checkPassword,
       async enter(ctx) {
         readForm();
         light("send");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>POST /login</b>`)}<pre class="json">${jsonHtml({ email: state.email, password: state.password })}</pre>`;
+        panel.innerHTML = `${label(T.login.request, ` <b>POST /login</b>`)}<pre class="json">${jsonHtml({ email: state.email, password: state.password })}</pre>`;
         if (state.hashFor !== state.password) {
           state.hashFor = state.password;
           state.hash = bcrypt.hash(state.password, 10);
@@ -85,29 +90,29 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Looking you up…",
-      caption: "Same password and salt give the same hash, so it matches",
-      button: "Sign a token",
+      pending: T.login.lookingUp,
+      caption: T.login.sameHash,
+      button: T.login.signToken,
       async enter(ctx) {
         light("check");
         flow.active(["server", "db"]);
-        panel.innerHTML = `${label("Database")}<p class="mono" style="margin:0;color:var(--muted)">Finding ${esc(state.email)}…</p>`;
-        await flow.move(ctx, "server", "db", "find user");
+        panel.innerHTML = `${label(T.login.database)}<p class="mono" style="margin:0;color:var(--muted)">${T.login.finding(esc(state.email))}</p>`;
+        await flow.move(ctx, "server", "db", T.login.findUser);
         const hash = await ctx.run(state.hash!);
-        panel.innerHTML = `${label("Database row", `<a href="#bcrypt">How bcrypt works ↓</a>`)}<pre class="json">${jsonHtml({ id: "42", email: state.email, hash: short(hash, 30) })}</pre>`;
-        await flow.move(ctx, "db", "server", "user + hash");
+        panel.innerHTML = `${label(T.login.databaseRow, `<a href="#bcrypt">${T.login.howBcrypt}</a>`)}<pre class="json">${jsonHtml({ id: "42", email: state.email, hash: short(hash, 30) })}</pre>`;
+        await flow.move(ctx, "db", "server", T.login.userHash);
         flow.active("server");
-        const p = pipe([{ k: "password", v: masked() }, OPS.bcrypt(1400), { k: "hash", v: short(hash.slice(29), 14) }]);
+        const p = pipe([{ k: B.password, v: masked() }, OPS.bcrypt(1400), { k: B.hash, v: short(hash.slice(29), 14) }]);
         panel.insertAdjacentHTML("beforeend", p.html);
         const ok = await ctx.run(bcrypt.compare(state.password, hash));
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}Matches the stored hash</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${T.login.matches}</div>`);
       },
     },
     {
-      pending: "Signing…",
-      caption: "The server signs a token with its secret key",
-      button: "Send it back",
+      pending: T.login.signing,
+      caption: T.login.serverSigns,
+      button: T.login.sendBack,
       async enter(ctx) {
         light("sign");
         flow.active("server");
@@ -115,65 +120,65 @@ const byId = (id: string) => document.getElementById(id)!;
         state.payload = { sub: "42", email: state.email, iat: now, exp: now + 900 };
         const t = (state.token = await ctx.run(signJwt(state.payload)));
         const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1400), { k: "signature", v: t.s, cls: "s" }]);
-        panel.innerHTML = `${label("Signing")}${p.html}`;
+        panel.innerHTML = `${label(T.login.signingLabel)}${p.html}`;
         await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Token")}<p class="token">${tokenHtml(t)}</p></div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.login.token)}<p class="token">${tokenHtml(t)}</p></div>`);
         await ctx.wait(600);
       },
     },
     {
-      pending: "Sending the token…",
-      caption: "The browser saves the token",
-      button: "Ask for my profile",
+      pending: T.login.sendingToken,
+      caption: T.login.browserSaves,
+      button: T.login.askProfile,
       async enter(ctx) {
         const t = state.token!;
         light("store");
         flow.active("server");
-        panel.innerHTML = `${label("Response")}<p class="token">${tokenHtml(t)}</p>`;
+        panel.innerHTML = `${label(T.login.response)}<p class="token">${tokenHtml(t)}</p>`;
         await flow.move(ctx, "server", "browser", "token", "token");
         flow.active("browser");
         panel.innerHTML = `${label("localStorage")}<pre class="json reveal">${jsonHtml({ token: short(`${t.h}.${t.p}`, 36) })}</pre>`;
       },
     },
     {
-      pending: "Calling /me…",
-      caption: "Every request now carries the token",
-      button: "Check the signature",
+      pending: T.login.calling,
+      caption: T.login.everyRequest,
+      button: T.login.checkSignature,
       async enter(ctx) {
         light("request");
         flow.active("browser");
-        panel.innerHTML = `${label("Request", ` <b>GET /me</b>`)}<p class="mono" style="margin:0;word-break:break-all"><span style="color:var(--muted)">Authorization:</span> Bearer <span class="token" style="display:inline">${tokenHtml(state.token!)}</span></p>`;
+        panel.innerHTML = `${label(T.login.request, ` <b>GET /me</b>`)}<p class="mono" style="margin:0;word-break:break-all"><span style="color:var(--muted)">Authorization:</span> Bearer <span class="token" style="display:inline">${tokenHtml(state.token!)}</span></p>`;
         await flow.move(ctx, "browser", "server", "Bearer eyJ…", "token");
         flow.active("server");
       },
     },
     {
-      pending: "Checking…",
-      caption: "The server checks the signature. No database needed",
-      button: "Send my data",
+      pending: T.login.checking,
+      caption: T.login.serverChecks,
+      button: T.login.sendData,
       async enter(ctx) {
         light("verify");
         flow.active("server");
         const t = state.token!;
         const expected = await ctx.run(hmac(`${t.h}.${t.p}`));
-        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: "recomputed", v: expected, cls: "s" }]);
-        panel.innerHTML = `${label("Verify")}${p.html}
+        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: B.recomputed, v: expected, cls: "s" }]);
+        panel.innerHTML = `${label(T.login.verify)}${p.html}
           <div class="compare reveal" style="--d:${p.end}ms">
-            <div><span class="lab">in token</span><span class="val sig">${t.s}</span></div>
-            <div><span class="lab">recomputed</span><span class="val sig">${expected}</span></div>
+            <div><span class="lab">${B.inToken}</span><span class="val sig">${t.s}</span></div>
+            <div><span class="lab">${B.recomputed}</span><span class="val sig">${expected}</span></div>
           </div>`;
         await ctx.wait(p.end + 700);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}Same signature, and 15 min left</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.login.sameSignature}</div>`);
       },
     },
     {
-      pending: "Sending your data…",
-      caption: "Valid token, so you get your data",
-      button: "Start over",
+      pending: T.login.sendingData,
+      caption: T.login.validToken,
+      button: T.login.startOver,
       async enter(ctx) {
         light("data");
         flow.active("server");
-        panel.innerHTML = `${label("Response", ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml(state.payload)}</pre>`;
+        panel.innerHTML = `${label(T.login.response, ` <span class="status ok">${svg("check")}200 OK</span>`)}<pre class="json">${jsonHtml(state.payload)}</pre>`;
         await flow.move(ctx, "server", "browser", "200 OK", "ok");
         flow.active("browser");
       },
@@ -217,84 +222,84 @@ const byId = (id: string) => document.getElementById(id)!;
     if (input) state[name] = input.value;
   };
   const validateInput = () => panel.querySelector("form")!.reportValidity();
-  const input = (text: string) => `${esc(short(text, 5))} + <span class="salt">salt</span>`;
+  const input = (text: string) => `${esc(short(text, 5))} + <span class="salt">${B.salt}</span>`;
 
   const steps: Step[] = [
     {
-      caption: "Sign up: write a password",
-      button: "Add a salt",
+      caption: T.bcrypt.signUp,
+      button: T.bcrypt.addSalt,
       validate: validateInput,
       enter() {
         light(null);
-        inputStep("password", "Password", "Write any password");
+        inputStep("password", T.bcrypt.password, T.bcrypt.passwordPlaceholder);
       },
     },
     {
-      pending: "Making a salt…",
-      caption: "A random salt goes with it, so two people with the same password get different hashes",
-      button: "Run bcrypt",
+      pending: T.bcrypt.makingSalt,
+      caption: T.bcrypt.randomSalt,
+      button: T.bcrypt.runBcrypt,
       async enter(ctx) {
         readInput("password");
         light("salt");
         state.salt = await ctx.run(bcrypt.genSalt(10));
-        const p = pipe([{ k: "password", v: esc(state.password) }, { op: "random", icon: "dice", dur: 900, color: "var(--green)" }, { k: "salt", v: state.salt.slice(7), cls: "salt" }]);
-        panel.innerHTML = `${label("Salt")}${p.html}`;
+        const p = pipe([{ k: B.password, v: esc(state.password) }, { op: T.ops.random, icon: "dice", dur: 900, color: "var(--green)" }, { k: B.salt, v: state.salt.slice(7), cls: "salt" }]);
+        panel.innerHTML = `${label(T.bcrypt.salt)}${p.html}`;
         await ctx.wait(p.end);
       },
     },
     {
-      pending: "Hashing…",
-      caption: "bcrypt mixes them 1,024 times. It's slow on purpose, so guessing is slow too",
-      button: "Look inside the hash",
+      pending: T.bcrypt.hashing,
+      caption: T.bcrypt.mixes,
+      button: T.bcrypt.lookInside,
       async enter(ctx) {
         light("hash");
         const job = bcrypt.hash(state.password, state.salt);
-        const p = pipe([{ k: "input", v: input(state.password) }, OPS.bcrypt(2200, true), { k: "hash", v: "…" }]);
+        const p = pipe([{ k: B.input, v: input(state.password) }, OPS.bcrypt(2200, true), { k: B.hash, v: "…" }]);
         panel.innerHTML = `${label("bcrypt")}${p.html}`;
-        const [, hash] = await Promise.all([countUp(ctx, panel, p.at[1], 2200, 1024, "rounds"), ctx.run(job)]);
+        const [, hash] = await Promise.all([countUp(ctx, panel, p.at[1], 2200, 1024, T.ops.rounds), ctx.run(job)]);
         state.hash = hash;
         await ctx.wait(Math.max(0, p.end - p.at[1] - 2500));
         panel.querySelector(".pipe-box:last-child .v")!.textContent = short(hash.slice(29), 14);
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label("Hash")}<p class="hash-str">${hashHtml(hash)}</p></div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.bcrypt.hash)}<p class="hash-str">${hashHtml(hash)}</p></div>`);
         await ctx.wait(600);
       },
     },
     {
-      caption: "The database keeps only this string. The password itself is gone",
-      button: "Log in",
+      caption: T.bcrypt.keepsOnly,
+      button: T.bcrypt.logIn,
       async enter(ctx) {
         light("store");
         const [a, c, s, x] = parse(state.hash);
-        panel.innerHTML = `${label("Stored in the database")}<p class="hash-str">${hashHtml(state.hash)}</p>
+        panel.innerHTML = `${label(T.bcrypt.storedInDb)}<p class="hash-str">${hashHtml(state.hash)}</p>
           <div class="anatomy">
-            <div class="reveal" style="--d:300ms"><i style="background:var(--muted)"></i><span><b>${a}</b>bcrypt version</span></div>
-            <div class="reveal" style="--d:900ms"><i style="background:var(--amber)"></i><span><b>${c.slice(0, 2)}</b>cost: 2¹⁰ = 1,024 rounds</span></div>
-            <div class="reveal" style="--d:1500ms"><i style="background:var(--green)"></i><span><b>${s.slice(0, 6)}…</b>the salt, kept in plain sight</span></div>
-            <div class="reveal" style="--d:2100ms"><i style="background:var(--text)"></i><span><b>${x.slice(0, 6)}…</b>the hash. Can't be turned back into the password</span></div>
+            <div class="reveal" style="--d:300ms"><i style="background:var(--muted)"></i><span><b>${a}</b>${T.bcrypt.version}</span></div>
+            <div class="reveal" style="--d:900ms"><i style="background:var(--amber)"></i><span><b>${c.slice(0, 2)}</b>${T.bcrypt.cost}</span></div>
+            <div class="reveal" style="--d:1500ms"><i style="background:var(--green)"></i><span><b>${s.slice(0, 6)}…</b>${T.bcrypt.saltPlain}</span></div>
+            <div class="reveal" style="--d:2100ms"><i style="background:var(--text)"></i><span><b>${x.slice(0, 6)}…</b>${T.bcrypt.hashPart}</span></div>
           </div>`;
         await ctx.wait(2400);
       },
     },
     {
-      caption: "Log in: write the same password, or a wrong one",
-      button: "Check it",
+      caption: T.bcrypt.logInWrite,
+      button: T.bcrypt.checkIt,
       validate: validateInput,
       enter() {
         light("login");
-        inputStep("attempt", "Password", "Same or wrong password");
+        inputStep("attempt", T.bcrypt.password, T.bcrypt.attemptPlaceholder);
       },
     },
     {
-      pending: "Hashing again…",
-      caption: () => (state.ok ? "Same hash, so the password is right" : "Different hash, so the password is wrong"),
-      button: "Start over",
+      pending: T.bcrypt.hashingAgain,
+      caption: () => (state.ok ? T.bcrypt.right : T.bcrypt.wrong),
+      button: T.bcrypt.startOver,
       async enter(ctx) {
         readInput("attempt");
         light("rehash");
         const job = bcrypt.hash(state.attempt, state.hash.slice(0, 29));
-        const p = pipe([{ k: "input", v: input(state.attempt) }, OPS.bcrypt(1800, true), { k: "new hash", v: "…" }]);
-        panel.innerHTML = `${label("Hash the attempt with the stored salt")}${p.html}`;
-        const [, again] = await Promise.all([countUp(ctx, panel, p.at[1], 1800, 1024, "rounds"), ctx.run(job)]);
+        const p = pipe([{ k: B.input, v: input(state.attempt) }, OPS.bcrypt(1800, true), { k: B.newHash, v: "…" }]);
+        panel.innerHTML = `${label(T.bcrypt.hashAttempt)}${p.html}`;
+        const [, again] = await Promise.all([countUp(ctx, panel, p.at[1], 1800, 1024, T.ops.rounds), ctx.run(job)]);
         await ctx.wait(Math.max(0, p.end - p.at[1] - 2100));
         panel.querySelector(".pipe-box:last-child .v")!.textContent = short(again.slice(29), 14);
         state.ok = again === state.hash;
@@ -302,12 +307,12 @@ const byId = (id: string) => document.getElementById(id)!;
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">stored</span><span class="val">${state.hash.slice(29)}</span></div>
-            <div><span class="lab">new</span><span class="val${state.ok ? "" : " bad"}">${again.slice(29)}</span></div>
+            <div><span class="lab">${B.stored}</span><span class="val">${state.hash.slice(29)}</span></div>
+            <div><span class="lab">${B.fresh}</span><span class="val${state.ok ? "" : " bad"}">${again.slice(29)}</span></div>
           </div>`,
         );
         await ctx.wait(700);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${state.ok ? "ok" : "bad"} reveal">${svg(state.ok ? "check" : "x")}${state.ok ? "Match, you're in" : "No match, 401"}</div>`);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${state.ok ? "ok" : "bad"} reveal">${svg(state.ok ? "check" : "x")}${state.ok ? T.bcrypt.match : T.bcrypt.noMatch}</div>`);
       },
     },
   ];
@@ -378,19 +383,19 @@ const byId = (id: string) => document.getElementById(id)!;
   const light = (tag: string | string[] | null) => lightCode("verify", tag);
 
   const tokenView = (payload: unknown, t: Token, changed: boolean) =>
-    `<div class="panel-label">Your token</div><p class="token">${tokenHtml(t)}</p>
+    `<div class="panel-label">${T.tamper.yourToken}</div><p class="token">${tokenHtml(t)}</p>
       <pre class="json" style="margin-top:12px">${jsonHtml(payload, changed ? "role" : null)}</pre>
-      ${changed ? `<p class="note">Same old signature. You don't have the secret to make a new one</p>` : ""}`;
+      ${changed ? `<p class="note">${T.tamper.sameOldSig}</p>` : ""}`;
 
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Your token says role user. Write admin instead",
-      button: "Send it to the server",
+      caption: T.tamper.write,
+      button: T.tamper.send,
       validate() {
         const input = panel.querySelector("input")!;
         const ok = !!state.forged;
-        input.setCustomValidity(ok ? "" : "Write a different role, like admin");
+        input.setCustomValidity(ok ? "" : T.tamper.writeDifferent);
         input.reportValidity();
         return ok;
       },
@@ -399,7 +404,7 @@ const byId = (id: string) => document.getElementById(id)!;
         flow.active("browser");
         state.payload = { sub: "42", name: "Ana", role: "user" };
         const t = (state.t = await ctx.run(signJwt(state.payload)));
-        panel.innerHTML = `<ui-field class="field" style="margin-bottom:14px"><ui-field-label>Role</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" value="${esc(state.role)}" maxlength="16" autocomplete="off" spellcheck="false" /></ui-input></ui-field><div data-tok></div>`;
+        panel.innerHTML = `<ui-field class="field" style="margin-bottom:14px"><ui-field-label>${T.tamper.role}</ui-field-label><ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" value="${esc(state.role)}" maxlength="16" autocomplete="off" spellcheck="false" /></ui-input></ui-field><div data-tok></div>`;
         const tok = panel.querySelector<HTMLElement>("[data-tok]")!;
         const input = panel.querySelector("input")!;
         const update = (animate: boolean) => {
@@ -419,9 +424,9 @@ const byId = (id: string) => document.getElementById(id)!;
       },
     },
     {
-      pending: "Checking…",
-      caption: "The signatures don't match, so the server says no",
-      button: "Start over",
+      pending: T.tamper.checking,
+      caption: T.tamper.noMatch,
+      button: T.tamper.startOver,
       async enter(ctx) {
         const t = state.forged!;
         flow.active("browser");
@@ -432,14 +437,14 @@ const byId = (id: string) => document.getElementById(id)!;
         await ctx.wait(700);
         light("recompute");
         const expected = await ctx.run(hmac(`${t.h}.${t.p}`));
-        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: "recomputed", v: expected, cls: "s" }]);
-        panel.innerHTML = `<div class="panel-label">Server check</div>${p.html}`;
+        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: B.recomputed, v: expected, cls: "s" }]);
+        panel.innerHTML = `<div class="panel-label">${T.tamper.serverCheck}</div>${p.html}`;
         await ctx.wait(p.end);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">in token</span><span class="val sig">${t.s}</span></div>
-            <div><span class="lab">recomputed</span><span class="val sig bad">${expected}</span></div>
+            <div><span class="lab">${B.inToken}</span><span class="val sig">${t.s}</span></div>
+            <div><span class="lab">${B.recomputed}</span><span class="val sig bad">${expected}</span></div>
           </div>`,
         );
         await ctx.wait(800);
@@ -471,11 +476,11 @@ const byId = (id: string) => document.getElementById(id)!;
   function paint() {
     const expMin = issuedMin + TTL;
     const expired = now > expMin;
-    clock.innerHTML = `${now} <small>min</small>`;
+    clock.innerHTML = `${now} <small>${T.expiry.min}</small>`;
     track.style.setProperty("--p", `${Math.min(100, (expMin / MAX) * 100)}%`);
     payloadEl.innerHTML = jsonHtml({ sub: "42", iat: loginAt + issuedMin * 60, exp: loginAt + expMin * 60, now: loginAt + now * 60 }, expired ? "exp" : null);
     status.className = `status ${expired ? "bad" : "ok"}`;
-    status.innerHTML = expired ? `${svg("x")}401 jwt expired` : `${svg("check")}200 OK, ${expMin - now} min left`;
+    status.innerHTML = expired ? `${svg("x")}401 jwt expired` : `${svg("check")}200 OK, ${T.expiry.minLeft(expMin - now)}`;
     refreshWrap.hidden = !expired;
     if (expired !== wasExpired) {
       lightCode("exp-server", expired ? ["exp", "expired"] : ["exp", "valid"]);

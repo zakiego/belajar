@@ -2,9 +2,13 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Page not found · Kelas" description="This page doesn't exist." ogImage="/og/index.png" ogAlt="Kelas" noindex>
+<Base locale="en" title="Page not found · Kelas" description="This page doesn't exist." ogImage="/og/index.png" ogAlt="Kelas" noindex>
   <div class="wrap" style="padding:120px 24px 160px">
     <h1 style="font-size:40px;font-weight:510;letter-spacing:-0.022em">This page doesn't exist</h1>
-    <p style="margin:24px 0 0"><a class="btn btn-secondary" href="/">All lessons</a></p>
+    <p lang="id" style="margin:12px 0 0;color:var(--muted)">Halaman ini tidak ada</p>
+    <p style="margin:24px 0 0;display:flex;flex-wrap:wrap;gap:12px">
+      <a class="btn btn-secondary" href="/">All lessons</a>
+      <a class="btn btn-secondary" href="/id/" lang="id">Semua pelajaran</a>
+    </p>
   </div>
 </Base>

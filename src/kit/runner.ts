@@ -1,4 +1,5 @@
 import { svg } from "./icons";
+import { pick } from "./lang";
 import { reducedMotion } from "./util";
 
 export const CANCEL = Symbol("cancel");
@@ -32,6 +33,7 @@ export function runner(root: HTMLElement, steps: Step[], { scene }: { scene?: (i
   const backWrap = root.querySelector<HTMLElement>("[data-back-wrap]")!;
   const cancels = new Set<() => void>();
   const text = (v: Text) => (typeof v === "function" ? v() : v);
+  const stepWord = pick({ en: "Step", id: "Langkah" });
   let i = 0;
   let gen = 0;
   let busy = false;
@@ -91,7 +93,7 @@ export function runner(root: HTMLElement, steps: Step[], { scene }: { scene?: (i
     i = to;
     const s = steps[i];
     scene?.(i);
-    stepEl.innerHTML = `<span class="sr-only">Step </span>${i + 1}/${steps.length}`;
+    stepEl.innerHTML = `<span class="sr-only">${stepWord} </span>${i + 1}/${steps.length}`;
     backWrap.hidden = i === 0;
     caption.textContent = text(s.pending ?? s.caption);
     setLabel();

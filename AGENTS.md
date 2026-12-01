@@ -12,14 +12,15 @@ Kelas is a static Astro site of interactive lessons, served at https://kelas.zak
 
 ```
 src/
-  lessons.ts           lesson registry: the home list, share images and next-lesson links read it
+  i18n.ts              locales (en at /, id at /id/), URL helpers, copy shared by every page
+  lessons.ts           lesson registry with per-locale title, summary and topic
   brand.ts             the Kelas mark (hand-drawn notebook): header, favicon, touch icon, share cards
   layouts/Base.astro   head tags, site header and footer
   layouts/Lesson.astro lesson hero, back link, next lesson
   components/          Demo, Stage, StepStage, FlowNodes, CodeBlock, Icon
-  kit/                 browser runtime shared by every lesson: runner, flow, pipe, code, icons, util
-  lessons/<slug>/      one folder per lesson: code.ts (samples), main.ts (demos), <slug>.css
-  pages/<slug>/        one page per lesson
+  kit/                 browser runtime shared by every lesson: runner, flow, pipe, code, icons, lang, util
+  lessons/<slug>/      one folder per lesson: copy.ts (en + id text), code.ts (samples), main.ts (demos), <slug>.css
+  pages/[...lang]/     home and one page per lesson, built once per locale
   og/card.ts           share image and touch icon renderer (satori + resvg, build time only)
   styles/              global.css (tokens, buttons, fields) and lesson.css (shared lesson parts)
 ```
@@ -33,4 +34,4 @@ src/
 - Code beside a demo lights the lines for the current step (`//#tag` plus `lightCode`).
 - Inputs, buttons, sliders and toggles are ui-sdk web components (`@ui-sdk/web`). Don't hand-roll widgets with `role=`.
 - Dark only. Colors come from the tokens in `src/styles/global.css`.
-- Code and copy are in English.
+- Code is in English. Visible copy ships in English and Indonesian: every string lives in `copy.ts` (lessons) or `src/i18n.ts` (site), never inline in a page or `main.ts`. `main.ts` picks its locale with `pick(copy)` from `kit/lang`, which reads `<html lang>`.

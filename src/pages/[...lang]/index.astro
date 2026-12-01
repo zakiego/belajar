@@ -1,37 +1,38 @@
 ---
-import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
-import { lessons } from "../lessons";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { lessons } from "../../lessons";
+import { localeParams, localePath, ogPath, toLocale, ui } from "../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang ?? "en");
+const t = ui[locale];
 ---
 
-<Base
-  title="Kelas: learn how the web works by clicking through it"
-  description="Interactive lessons where you press each step, watch data move, and see the code that runs it."
-  ogImage="/og/index.png"
-  ogAlt="Kelas: learn how the web works by clicking through it"
->
+<Base locale={locale} title={t.homeTitle} description={t.homeDescription} ogImage={ogPath(locale)} ogAlt={t.homeTitle}>
   <div class="wrap home-hero">
-    <h1>Learn how the web works by clicking through it</h1>
-    <p>Press each step, watch the data move, and read the code that runs it</p>
+    <h1>{t.homeHeading}</h1>
+    <p>{t.homeLead}</p>
   </div>
 
   <section class="wrap" aria-labelledby="lessons-h">
-    <h2 id="lessons-h" class="list-label">Lessons</h2>
+    <h2 id="lessons-h" class="list-label">{t.lessons}</h2>
     <ul class="lessons">
       {
         lessons.map((l, i) => (
           <li>
-            <a class="lesson-row" href={`/${l.slug}/`}>
+            <a class="lesson-row" href={localePath(locale, `/${l.slug}/`)}>
               <span class="lesson-num">{String(lessons.length - i).padStart(2, "0")}</span>
               <span class="lesson-icon" aria-hidden="true">
                 <Icon name={l.icon} />
               </span>
               <span class="lesson-text">
-                <span class="lesson-title">{l.title}</span>
-                <span class="lesson-summary">{l.summary}</span>
+                <span class="lesson-title">{l.text[locale].title}</span>
+                <span class="lesson-summary">{l.text[locale].summary}</span>
               </span>
               <span class="lesson-meta">
-                {l.topic} · {l.minutes} min
+                {l.text[locale].topic} · {t.minutes(l.minutes)}
               </span>
               <span class="lesson-go" aria-hidden="true">
                 <Icon name="arrow" />
