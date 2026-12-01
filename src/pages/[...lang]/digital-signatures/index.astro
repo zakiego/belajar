@@ -1,0 +1,92 @@
+---
+import "../../../lessons/digital-signatures/digital-signatures.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/digital-signatures/code";
+import { copy } from "../../../lessons/digital-signatures/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="digital-signatures" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-sign">
+      <FlowNodes
+        nodes={[
+          { id: "maya", icon: "user", label: t.maya },
+          { id: "mirror", icon: "cloud", label: t.mirror },
+          { id: "you", icon: "monitor", label: t.you },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="ds-sign" file="maya.js" code={code.sign} />
+      <CodeBlock name="ds-verify" file="you.js" code={code.verify} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="tamper" title={t.tamperTitle} muted={t.tamperMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ds-sign-row">
+          <ui-field class="field">
+            <ui-field-label>{t.message}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="t-input" placeholder={t.messagePlaceholder} maxlength="32" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-button id="t-sign"><button type="button" class="btn btn-primary">{t.sign}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.signedBy} <b id="t-signed"></b></div>
+          <pre class="ds-hex" id="t-sig"></pre>
+        </div>
+        <div id="t-arrive" hidden>
+          <div class="panel auto ds-arrive">
+            <div class="panel-label">{t.arrives}</div>
+            <ui-field class="field">
+              <ui-field-label>{t.arrivingMessage}</ui-field-label>
+              <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="t-edit" maxlength="40" autocomplete="off" spellcheck="false" /></ui-input>
+            </ui-field>
+            <div class="ds-controls">
+              <ui-field class="field">
+                <ui-field-label>{t.signature}</ui-field-label>
+                <ui-segmented-control id="t-flip" default-value="same">
+                  <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                  <ui-segmented-control-item value="same">{t.asSigned}</ui-segmented-control-item>
+                  <ui-segmented-control-item value="flip">{t.flipped}</ui-segmented-control-item>
+                </ui-segmented-control>
+              </ui-field>
+              <ui-field class="field">
+                <ui-field-label>{t.checkWith}</ui-field-label>
+                <ui-segmented-control id="t-key" default-value="maya">
+                  <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                  <ui-segmented-control-item value="maya">{t.mayaKey}</ui-segmented-control-item>
+                  <ui-segmented-control-item value="other">{t.otherKey}</ui-segmented-control-item>
+                </ui-segmented-control>
+              </ui-field>
+            </div>
+            <div class="compare" id="t-bytes"></div>
+          </div>
+        </div>
+        <div class="ds-result"><span class="status" id="t-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ds-check" file="you.js" code={code.verify} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/digital-signatures/main";
+</script>

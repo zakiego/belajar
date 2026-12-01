@@ -1,0 +1,85 @@
+/* The five shapes, lit as the walk reaches each */
+.bo-shapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.bo-shape {
+  display: grid; justify-items: center; gap: 6px; min-width: 0;
+  padding: 10px 4px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px var(--hair);
+  transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.bo-shape-name { font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; transition: color 300ms var(--ease-out); }
+.bo-shape-n { min-height: 1em; font: 400 12px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bo-shape[data-done] .bo-shape-name { color: var(--text-2); }
+.bo-shape[data-on] { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px var(--line-3); }
+.bo-shape[data-on] .bo-shape-name { color: var(--text); }
+#flow-count .bo-shapes ~ .panel { margin-top: 28px; }
+
+/* One dot per step */
+.bo-dots { display: grid; grid-template-columns: repeat(var(--cols, 1), 10px); gap: 4px; }
+.bo-dot {
+  width: 10px; height: 10px; border-radius: 9999px; background: var(--amber);
+  opacity: 0; transform: scale(0.4);
+  animation: bo-pop 300ms var(--ease-out) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes bo-pop { to { opacity: 1; transform: none; } }
+
+/* n vs 2n table */
+.bo-double { display: grid; gap: 6px; }
+.bo-double-row { display: grid; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: baseline; font: 400 13px/1.5 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.bo-double-row .lab { font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.bo-head { font: 500 11px/1.5 var(--mono); color: var(--muted); }
+.bo-x { color: var(--green); }
+.bo-x.bad { color: var(--red); }
+
+/* n slider */
+.bo-n-field { display: block; }
+.bo-n { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.bo-n-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
+.bo-scale { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+.bo-muted { color: var(--muted); font-weight: 400; }
+
+/* Growth rows, bars on a log scale */
+.bo-rows { display: grid; gap: 12px; }
+.bo-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 150px 90px; gap: 12px; align-items: center; }
+.bo-row-name { font: 500 12px/1.3 var(--mono); color: var(--text-2); white-space: nowrap; }
+.bo-track { position: relative; height: 8px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.bo-fill {
+  position: absolute; inset: 0; border-radius: 9999px; background: var(--green);
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 400ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+.bo-row[data-slow] .bo-fill { background: var(--red); }
+.bo-row-steps { font: 400 12px/1.3 var(--mono); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bo-row-time { font: 400 12px/1.3 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bo-row[data-slow] .bo-row-time { color: var(--red); }
+
+.bo-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.bo-result .status { min-width: 0; line-height: 1.4; }
+
+/* Measured steps at n and 2n */
+.bo-table { display: grid; grid-template-columns: 120px repeat(2, minmax(0, 1fr)); gap: 8px 12px; align-items: baseline; }
+.bo-table .lab { font: 500 11px/1.6 var(--mono); color: var(--muted); }
+.bo-th { font: 500 11px/1.6 var(--mono); color: var(--muted); }
+.bo-table .val {
+  font: 400 13px/1.6 var(--mono); color: var(--text); font-variant-numeric: tabular-nums;
+  border-radius: 3px; transition: background-color 600ms var(--ease-out), color 300ms var(--ease-out);
+}
+.bo-table .val.bo-flat { color: var(--green); }
+.bo-table .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+#measure [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .bo-shapes { gap: 4px; }
+  .bo-shape { padding: 8px 2px; }
+  .bo-shape-name { font-size: 9.5px; }
+  .bo-shape-n { font-size: 10.5px; }
+  .bo-dots { grid-template-columns: repeat(var(--cols, 1), 8px); gap: 3px; }
+  .bo-dot { width: 8px; height: 8px; }
+  .bo-double-row { grid-template-columns: 82px repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12px; }
+  .bo-row { grid-template-columns: 80px minmax(0, 1fr) auto; row-gap: 4px; }
+  .bo-row-steps { grid-column: 2; text-align: left; }
+  .bo-row-time { grid-column: 3; grid-row: 2; }
+  .bo-table { grid-template-columns: 96px repeat(2, minmax(0, 1fr)); }
+  #measure [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #measure [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

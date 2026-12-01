@@ -1,0 +1,140 @@
+---
+import "../../../lessons/hydration/hydration.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/hydration/code";
+import { copy } from "../../../lessons/hydration/copy";
+import { PARTS } from "../../../lessons/hydration/model";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const p = copy[locale].product;
+const parts = copy[locale].islands.parts;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="hydration" description={t.description}>
+  <Demo id="steps" title={t.flowTitle} first>
+    <StepStage id="flow-hydrate">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "server", icon: "server", label: t.server },
+          { id: "browser", icon: "monitor", label: t.browser },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="server" file="server.jsx" code={code.server} />
+      <CodeBlock name="client" file="client.jsx" code={code.client} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="race" title={t.loadTitle} muted={t.loadMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.device}</ui-field-label>
+          <ui-segmented-control id="hy-device" default-value="phone">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="laptop">{t.laptop}</ui-segmented-control-item>
+            <ui-segmented-control-item value="phone">{t.phone}</ui-segmented-control-item>
+            <ui-segmented-control-item value="slow">{t.slow}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="hy-slider">
+          <div class="hy-slider-head"><ui-field-label>{t.jsSize} <span class="hy-sub">{t.netNote}</span></ui-field-label><span class="hy-now" id="hy-kb"></span></div>
+          <ui-slider id="hy-size" default-value="300" min="100" max="800" step="50">
+            <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="hy-progress" id="hy-progress" aria-hidden="true">
+          <div class="hy-seg" data-seg="html"></div>
+          <div class="hy-seg" data-seg="download"></div>
+          <div class="hy-seg" data-seg="run"></div>
+          <div class="hy-now-line" id="hy-line"></div>
+        </div>
+        <p class="hy-phase" id="hy-phase"></p>
+        <div class="hy-page" id="hy-page">
+          <div class="hy-page-body" id="hy-body" hidden>
+            <div class="hy-name">{p.name}</div>
+            <div class="hy-price">{p.price}</div>
+            <ui-button id="hy-buy"><button type="button" class="btn btn-primary hy-buy" id="hy-buy-label">{p.add(0)}</button></ui-button>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare hy-figures" style="margin-top:0">
+            <div><span class="lab">{t.lost}</span><span class="val" id="hy-lost">0</span></div>
+            <div><span class="lab">{t.handled}</span><span class="val" id="hy-handled">0</span></div>
+            <div><span class="lab">{t.interactiveAt}</span><span class="val" id="hy-tti"></span></div>
+          </div>
+        </div>
+        <div class="hy-result">
+          <span class="status" id="hy-status" aria-live="polite"></span>
+          <ui-button id="hy-reload"><button type="button" class="btn btn-primary">{t.reload}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="load" file="index.html" code={code.load} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="islands" title={t.islandsTitle} muted={t.islandsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.strategy}</ui-field-label>
+          <ui-segmented-control id="is-mode" default-value="full">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="full">{t.full}</ui-segmented-control-item>
+            <ui-segmented-control-item value="islands">{t.islands}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="hy-parts" id="is-parts">
+          {
+            PARTS.map((part) => (
+              <div class="hy-part" data-part={part.id}>
+                <span class="hy-part-name">{parts[part.id as keyof typeof parts]}</span>
+                <span class="hy-part-kb">{part.kb} KB</span>
+                <ui-field class="hy-part-switch">
+                  <ui-field-label>{t.needsJs}</ui-field-label>
+                  <ui-switch data-part={part.id} default-checked={part.interactive ? true : undefined}>
+                    <ui-switch-thumb></ui-switch-thumb>
+                  </ui-switch>
+                </ui-field>
+              </div>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="compare hy-figures" style="margin-top:0">
+            <div><span class="lab">{t.shipped}</span><span class="val" id="is-kb"></span></div>
+            <div><span class="lab">{t.hydrated}</span><span class="val" id="is-count"></span></div>
+            <div><span class="lab">{t.tti}</span><span class="val" id="is-tti"></span></div>
+          </div>
+        </div>
+        <div class="hy-result">
+          <span class="status" id="is-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="smartphone" />{t.phone}, {t.netNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="islands" file="product.astro" code={code.islands} />
+      <CodeBlock name="full" file="client.jsx" code={code.full} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/hydration/main";
+</script>

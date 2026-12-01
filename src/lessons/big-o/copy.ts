@@ -1,0 +1,133 @@
+import type { Locale } from "../../i18n";
+
+// Every visible line of the Big O lesson, per locale.
+
+const en = {
+  page: {
+    description:
+      "Count the steps five loops take for the same n, slide n up to a million to see which ones blow up, and measure real code to find its class.",
+    countTitle: "Count the steps for one n",
+    growTitle: "Slide n up",
+    growMuted: "and watch the gap open",
+    n: "n",
+    logScale: "steps, log scale",
+    at: "at about 10⁹ steps per second",
+    measureTitle: "Measure real code",
+    measureMuted: "the ratio that stays flat is the class",
+    algo: "Algorithm",
+    pairs: "Compare pairs",
+    twoPasses: "Two passes",
+    set: "Set",
+    arraySize: "Array size",
+    measured: "Run at n, then at 2n",
+    steps: "steps counted",
+    perN: "steps ÷ n",
+    perN2: "steps ÷ n²",
+    measureNote: "Big O drops constants and smaller terms: 2n and n + 5 are both O(n)",
+  },
+  count: {
+    pick: "Pick n, the size of the input",
+    nLabel: "n (2 to 16)",
+    start: "Start counting",
+    counting: "Counting…",
+    o1: "O(1): reading arr[0] is 1 step, whatever n is",
+    ologn: (k: number) => `O(log n): halving n down to 1 takes ${k} steps`,
+    on: (k: number) => `O(n): touching each item once takes ${k} steps`,
+    onlogn: (k: number) => `O(n log n): log n rounds over n items is ${k} steps. Merge sort has this shape`,
+    on2: (k: number) => `O(n²): pairing every item with every item takes ${k} steps`,
+    next: "Next shape",
+    double: "Double n",
+    doubled: (n: number) => `At n = ${n}, the gap between the shapes opens fast`,
+    startOver: "Start over",
+    stepsFor: (k: number) => (k === 1 ? "1 step" : `${k} steps`),
+    growth: "growth",
+    times: "×",
+  },
+  grow: {
+    tooSlow: (cls: string) => `${cls} takes over a second here`,
+    allFast: "Every shape finishes in under a second",
+  },
+  measure: {
+    pairs: "Double n and the steps go ×4. steps ÷ n² holds near 0.5, so it's O(n²)",
+    twoPasses: "Double n and the steps go ×2. steps ÷ n holds at 2, and Big O drops the 2: O(n)",
+    set: "Double n and the steps go ×2. steps ÷ n holds at 1: O(n)",
+  },
+  code: {
+    oneStep: "one step, no matter how big arr is",
+    halves: "n halves each time",
+    eachOnce: "each item once",
+    roundsEach: "log n rounds for each item",
+    everyPair: "every item against every item",
+    perSecond: "about a billion simple steps per second",
+    dupPairs: "duplicates? compare every pair once",
+    minMax: "min, then max: two loops in a row",
+    dupSet: "duplicates? one pass with a Set",
+  },
+};
+
+export type BigOCopy = typeof en;
+
+const id: BigOCopy = {
+  page: {
+    description:
+      "Hitung langkah lima loop untuk n yang sama, geser n sampai sejuta untuk melihat mana yang meledak, lalu ukur kode sungguhan untuk menebak kelasnya.",
+    countTitle: "Hitung langkah untuk satu n",
+    growTitle: "Naikkan n",
+    growMuted: "dan lihat jaraknya melebar",
+    n: "n",
+    logScale: "langkah, skala log",
+    at: "dengan kira-kira 10⁹ langkah per detik",
+    measureTitle: "Ukur kode sungguhan",
+    measureMuted: "rasio yang tetap datar itulah kelasnya",
+    algo: "Algoritma",
+    pairs: "Bandingkan pasangan",
+    twoPasses: "Dua putaran",
+    set: "Set",
+    arraySize: "Ukuran array",
+    measured: "Jalankan di n, lalu di 2n",
+    steps: "langkah terhitung",
+    perN: "langkah ÷ n",
+    perN2: "langkah ÷ n²",
+    measureNote: "Big O membuang konstanta dan suku yang lebih kecil: 2n dan n + 5 sama-sama O(n)",
+  },
+  count: {
+    pick: "Pilih n, ukuran input-nya",
+    nLabel: "n (2 sampai 16)",
+    start: "Mulai hitung",
+    counting: "Menghitung…",
+    o1: "O(1): membaca arr[0] cuma 1 langkah, berapa pun n-nya",
+    ologn: (k: number) => `O(log n): membelah n sampai tinggal 1 butuh ${k} langkah`,
+    on: (k: number) => `O(n): menyentuh tiap item sekali butuh ${k} langkah`,
+    onlogn: (k: number) => `O(n log n): log n putaran untuk n item jadi ${k} langkah. Merge sort bentuknya begini`,
+    on2: (k: number) => `O(n²): memasangkan tiap item dengan semua item butuh ${k} langkah`,
+    next: "Bentuk berikutnya",
+    double: "Gandakan n",
+    doubled: (n: number) => `Di n = ${n}, jarak antar bentuk melebar dengan cepat`,
+    startOver: "Ulangi",
+    stepsFor: (k: number) => `${k} langkah`,
+    growth: "naik",
+    times: "×",
+  },
+  grow: {
+    tooSlow: (cls: string) => `${cls} butuh lebih dari satu detik di sini`,
+    allFast: "Semua bentuk selesai di bawah satu detik",
+  },
+  measure: {
+    pairs: "Gandakan n dan langkahnya jadi ×4. langkah ÷ n² bertahan di sekitar 0,5, jadi ini O(n²)",
+    twoPasses: "Gandakan n dan langkahnya jadi ×2. langkah ÷ n tetap 2, dan Big O membuang angka 2 itu: O(n)",
+    set: "Gandakan n dan langkahnya jadi ×2. langkah ÷ n tetap 1: O(n)",
+  },
+  code: {
+    oneStep: "satu langkah, sebesar apa pun arr",
+    halves: "n dibelah dua tiap kali",
+    eachOnce: "tiap item sekali",
+    roundsEach: "log n putaran untuk tiap item",
+    everyPair: "tiap item dengan semua item",
+    perSecond: "kira-kira semiliar langkah sederhana per detik",
+    dupPairs: "ada duplikat? bandingkan tiap pasangan sekali",
+    minMax: "min, lalu max: dua loop berurutan",
+    dupSet: "ada duplikat? satu putaran dengan Set",
+  },
+};
+
+export const copy: Record<Locale, BigOCopy> = { en, id };

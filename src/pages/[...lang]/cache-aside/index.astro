@@ -1,0 +1,135 @@
+---
+import "../../../lessons/cache-aside/cache-aside.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/cache-aside/code";
+import { copy } from "../../../lessons/cache-aside/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="cache-aside" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-aside">
+      <FlowNodes
+        nodes={[
+          { id: "redis", icon: "memory-stick", label: t.redis },
+          { id: "app", icon: "server", label: t.app },
+          { id: "db", icon: "database", label: t.database },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="read" file="products.js" code={code.read} />
+      <CodeBlock name="write" file="products.js" code={code.write} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="play" title={t.playTitle} muted={t.playMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ca-knobs">
+          <ui-field class="field">
+            <ui-field-label>{t.ttl}</ui-field-label>
+            <ui-segmented-control id="ca-ttl" default-value="60">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="60">60 s</ui-segmented-control-item>
+              <ui-segmented-control-item value="120">120 s</ui-segmented-control-item>
+              <ui-segmented-control-item value="none">{t.noTtl}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.onWrite}</ui-field-label>
+            <ui-segmented-control id="ca-mode" default-value="delete">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="delete">{t.deleteKey}</ui-segmented-control-item>
+              <ui-segmented-control-item value="leave">{t.leaveCache}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="ca-boxes">
+          <div class="ca-box" id="ca-redis">
+            <div class="panel-label"><Icon name="memory-stick" />{t.inRedis} <b id="ca-clock">t = 0 s</b></div>
+            <div id="ca-redis-body"></div>
+          </div>
+          <div class="ca-box" id="ca-db">
+            <div class="panel-label"><Icon name="database" />{t.inDb}</div>
+            <div id="ca-db-body"></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.lastRead} <b id="ca-stats"></b></div>
+          <div class="compare" id="ca-last" style="margin-top:0"></div>
+        </div>
+        <div class="ca-result">
+          <span class="status" id="ca-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="ca-wait"><button type="button" class="btn btn-secondary"><Icon name="clock" />{t.wait}</button></ui-button>
+            <ui-button id="ca-write"><button type="button" class="btn btn-secondary">{t.changePrice}</button></ui-button>
+            <ui-button id="ca-read"><button type="button" class="btn btn-primary">{t.read}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="play-read" file="products.js" code={code.read} />
+      <CodeBlock name="play-write" file="products.js" code={code.write} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="stampede" title={t.stampedeTitle} muted={t.stampedeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <div class="ca-knob-head">
+            <ui-field-label>{t.readers}</ui-field-label>
+            <span class="ca-knob-val" id="st-n-val"></span>
+          </div>
+          <ui-slider id="st-n" default-value="20" min="1" max="200" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.lock}</ui-field-label>
+          <ui-segmented-control id="st-lock" default-value="off">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="off">{t.lockOff}</ui-segmented-control-item>
+            <ui-segmented-control-item value="on">{t.lockOn}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.dbLoad} <b id="st-count"></b></div>
+          <div class="ca-load" aria-hidden="true"><i id="st-bar"></i><span class="ca-limit"></span></div>
+          <div class="ca-dots" id="st-dots" aria-hidden="true"></div>
+          <div class="compare" id="st-stats" style="margin-top:16px"></div>
+        </div>
+        <div class="ca-result">
+          <span class="status" id="st-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="database" />{t.dbNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lock" file="products.js" code={code.lock} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/cache-aside/main";
+</script>

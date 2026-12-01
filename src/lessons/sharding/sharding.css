@@ -1,0 +1,67 @@
+/* Walk-through: three shards with their rows */
+.sh-hint { margin: 10px 0 20px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.sh-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sh-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sh-box {
+  display: grid; gap: 8px; align-content: start; min-width: 0;
+  padding: 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px var(--hair);
+  transition: opacity 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+.sh-box[data-lit] { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--line-3); }
+.sh-box[data-dim] { opacity: 0.4; }
+.sh-box[data-slow] { box-shadow: inset 0 0 0 1px var(--amber); }
+.sh-name { font: 500 11px/1.3 var(--mono); color: var(--muted); }
+.sh-box[data-lit] .sh-name { color: var(--text); }
+.sh-ms { font: 400 13px/1.3 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sh-box[data-slow] .sh-ms { color: var(--amber); }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.sh-chip { padding: 3px 6px; border-radius: 5px; font: 400 11px/1.3 var(--mono); color: var(--text-2); background: rgba(255, 255, 255, 0.04); white-space: nowrap; }
+.sh-chip i { font-style: normal; color: var(--muted); }
+.sh-chip.new { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); animation: rise 600ms var(--ease-out); }
+.sh-chip.hit { color: var(--green); background: var(--green-bg); }
+.sh-chip.hit i { color: var(--green); }
+.sh-pick { font-weight: 500; color: var(--amber); }
+
+/* Range vs hash */
+.sh-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
+.sh-grow { flex: 1 1 200px; min-width: 0; }
+.sh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sh-now { font: 500 13px/1 var(--mono); color: var(--text); }
+.sh-count { margin-left: auto; font: 400 12px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sh-bars { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.sh-bar { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
+.sh-plus { min-height: 16px; font: 500 11px/16px var(--mono); color: var(--green); }
+.sh-bar[data-hot] .sh-plus { color: var(--red); }
+.sh-col { position: relative; width: 100%; max-width: 56px; height: 96px; border-radius: 6px; background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.sh-fill {
+  position: absolute; inset: 0; border-radius: 6px; background: var(--text-2); opacity: 0.55;
+  transform-origin: bottom center; transform: scaleY(var(--f, 0));
+  transition: transform 500ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+.sh-bar[data-hot] .sh-fill { background: var(--red); opacity: 0.7; }
+.sh-bar b { font: 500 13px/1.2 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.sh-lab { font: 500 11px/1.2 var(--mono); color: var(--muted); }
+.sh-sub { font: 400 10.5px/1.2 var(--mono); color: var(--muted); opacity: 0.8; white-space: nowrap; }
+.sh-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.sh-result .status { min-width: 0; line-height: 1.4; }
+.sh-buttons { display: flex; gap: 8px; }
+.sh-moved { margin: 12px 0 0; min-height: 1.5em; font: 400 13px/1.5 var(--mono); color: var(--text-2); border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.sh-moved.flash { background: rgba(255, 255, 255, 0.1); transition: none; }
+
+/* Queries */
+#split [data-slot="segmented-control-item"], #queries [data-slot="segmented-control-item"] { white-space: nowrap; }
+.compare .val.sh-warn { color: var(--amber); }
+#q-out .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#q-out.flash .val { background: rgba(255, 255, 255, 0.1); transition: none; }
+#q-note { transition: opacity 300ms var(--ease-out); }
+#q-note[data-off] { opacity: 0; visibility: hidden; }
+
+@media (max-width: 640px) {
+  .sh-three { gap: 6px; }
+  .sh-box { padding: 8px 6px; }
+  .sh-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-sub { font-size: 9.5px; }
+  #queries [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #queries [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

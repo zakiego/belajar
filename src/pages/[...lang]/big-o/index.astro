@@ -1,0 +1,134 @@
+---
+import "../../../lessons/big-o/big-o.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/big-o/code";
+import { copy } from "../../../lessons/big-o/copy";
+import { GROWTHS, NOTATION } from "../../../lessons/big-o/ops";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="big-o" description={t.description}>
+  <Demo id="count" title={t.countTitle} first>
+    <StepStage id="flow-count">
+      <div class="bo-shapes" id="count-shapes">
+        {
+          GROWTHS.map((g) => (
+            <div class="bo-shape" data-g={g}>
+              <span class="bo-shape-name">{NOTATION[g]}</span>
+              <span class="bo-shape-n" />
+            </div>
+          ))
+        }
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="shapes" file="shapes.js" code={code.shapes} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="grow" title={t.growTitle} muted={t.growMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field bo-n-field">
+          <div class="bo-n">
+            <ui-field-label>{t.n}</ui-field-label>
+            <span class="bo-n-now" id="grow-n"></span>
+          </div>
+          <ui-slider id="grow-slider" default-value="5" min="0" max="30" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="bo-scale" aria-hidden="true"><span>1</span><span>1K</span><span>1M</span></div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.logScale} <span class="bo-muted">{t.at}</span></div>
+          <div class="bo-rows" id="grow-rows">
+            {
+              GROWTHS.map((g) => (
+                <div class="bo-row" data-g={g}>
+                  <span class="bo-row-name">{NOTATION[g]}</span>
+                  <span class="bo-track">
+                    <span class="bo-fill" />
+                  </span>
+                  <span class="bo-row-steps" />
+                  <span class="bo-row-time" />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="bo-result">
+          <span class="status" id="grow-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="estimate" file="estimate.js" code={code.estimate} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="measure" title={t.measureTitle} muted={t.measureMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.algo}</ui-field-label>
+          <ui-segmented-control id="measure-algo" default-value="pairs">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="pairs">{t.pairs}</ui-segmented-control-item>
+            <ui-segmented-control-item value="twoPasses">{t.twoPasses}</ui-segmented-control-item>
+            <ui-segmented-control-item value="set">{t.set}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="field bo-n-field" style="margin-top:20px">
+          <div class="bo-n">
+            <ui-field-label>{t.arraySize}</ui-field-label>
+            <span class="bo-n-now" id="measure-n"></span>
+          </div>
+          <ui-slider id="measure-slider" default-value="10" min="10" max="2000" step="10">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.measured}</div>
+          <div class="bo-table" id="measure-table">
+            <span></span><span class="bo-th" id="measure-n1"></span><span class="bo-th" id="measure-n2"></span>
+            <span class="lab">{t.steps}</span><span class="val" data-cell="steps-1"></span><span class="val" data-cell="steps-2"></span>
+            <span class="lab">{t.perN}</span><span class="val" data-cell="n-1"></span><span class="val" data-cell="n-2"></span>
+            <span class="lab">{t.perN2}</span><span class="val" data-cell="n2-1"></span><span class="val" data-cell="n2-2"></span>
+          </div>
+        </div>
+        <div class="bo-result">
+          <span class="status" id="measure-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.measureNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="measure" file="scan.js" code={code.measure} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/big-o/main";
+</script>

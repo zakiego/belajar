@@ -1,0 +1,125 @@
+---
+import "../../../lessons/hash-tables/hash-tables.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/hash-tables/code";
+import { copy } from "../../../lessons/hash-tables/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="hash-tables" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-hash">
+      <FlowNodes
+        nodes={[
+          { id: "key", icon: "key", label: t.key },
+          { id: "hash", icon: "hash", label: t.hashFn },
+          { id: "buckets", icon: "layers", label: t.buckets },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="hash" file="hash.js" code={code.hash} />
+      <CodeBlock name="table" file="hash-table.js" code={code.table} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="load" title={t.loadTitle} muted={t.loadMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ht-controls">
+          <ui-field class="field ht-grow">
+            <ui-field-label>{t.keyToAdd}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="load-input" type="text" placeholder="durian" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.resizeWhen}</ui-field-label>
+            <ui-segmented-control id="load-max" default-value="0.75">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="0.75">0.75</ui-segmented-control-item>
+              <ui-segmented-control-item value="never">{t.never}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="compare ht-stats">
+          <div><span class="lab">{t.keys}</span><span class="val" id="load-count"></span></div>
+          <div><span class="lab">{t.bucketsLab}</span><span class="val" id="load-size"></span></div>
+          <div><span class="lab">{t.load}</span><span class="val" id="load-factor"></span></div>
+          <div><span class="lab">{t.longest}</span><span class="val" id="load-longest"></span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.table}</div>
+          <div class="ht-buckets" id="load-buckets"></div>
+        </div>
+        <div class="ht-result">
+          <span class="status" id="load-status" aria-live="polite"></span>
+          <div class="ht-buttons">
+            <ui-button id="load-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+            <ui-button id="load-word"><button type="button" class="btn btn-secondary">{t.addWord}</button></ui-button>
+            <ui-button id="load-add"><button type="button" class="btn btn-primary">{t.add}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="grow" file="hash-table.js" code={code.grow} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="spread" title={t.spreadTitle} muted={t.spreadMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ht-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.hashWith}</ui-field-label>
+            <ui-segmented-control id="spread-hash" default-value="fnv">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="fnv">{t.fnv}</ui-segmented-control-item>
+              <ui-segmented-control-item value="length">{t.length}</ui-segmented-control-item>
+              <ui-segmented-control-item value="first">{t.first}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.bucketCount}</ui-field-label>
+            <ui-segmented-control id="spread-size" default-value="8">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="8">8</ui-segmented-control-item>
+              <ui-segmented-control-item value="16">16</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.perBucket}</div>
+          <div class="ht-bars" id="spread-bars"></div>
+        </div>
+        <div class="compare ht-stats">
+          <div><span class="lab">{t.longest}</span><span class="val" id="spread-longest"></span></div>
+          <div><span class="lab">{t.empty}</span><span class="val" id="spread-empty"></span></div>
+          <div><span class="lab">{t.avg}</span><span class="val" id="spread-avg"></span></div>
+        </div>
+        <div class="ht-result">
+          <span class="status" id="spread-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.spreadNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="spread" file="spread.js" code={code.spread} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/hash-tables/main";
+</script>

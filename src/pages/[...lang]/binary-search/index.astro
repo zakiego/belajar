@@ -1,0 +1,122 @@
+---
+import "../../../lessons/binary-search/binary-search.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/binary-search/code";
+import { copy } from "../../../lessons/binary-search/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="binary-search" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="flow-walk">
+      <div class="bs-array" id="walk-array" aria-hidden="true"></div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="binary" file="binary-search.js" code={code.binary} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="race" title={t.raceTitle} muted={t.raceMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field bs-size-field">
+          <div class="bs-size">
+            <ui-field-label>{t.size}</ui-field-label>
+            <span class="bs-size-now" id="race-n"></span>
+          </div>
+          <ui-slider id="race-slider" default-value="0" min="0" max="24" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="bs-scale" aria-hidden="true"><span>10</span><span>1K</span><span>100K</span><span>10M</span></div>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.targetAt}</ui-field-label>
+          <ui-segmented-control id="race-where" default-value="last">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="first">{t.first}</ui-segmented-control-item>
+            <ui-segmented-control-item value="middle">{t.middle}</ui-segmented-control-item>
+            <ui-segmented-control-item value="last">{t.last}</ui-segmented-control-item>
+            <ui-segmented-control-item value="missing">{t.missing}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="bs-bars">
+          <div class="bs-bar-row">
+            <span class="bs-bar-lab">{t.linear}</span>
+            <span class="bs-bar-track"><span class="bs-bar-fill" id="race-lin-bar"></span></span>
+            <span class="bs-bar-val" id="race-lin"></span>
+          </div>
+          <div class="bs-bar-row">
+            <span class="bs-bar-lab">{t.binary}</span>
+            <span class="bs-bar-track"><span class="bs-bar-fill good" id="race-bin-bar"></span></span>
+            <span class="bs-bar-val" id="race-bin"></span>
+          </div>
+        </div>
+        <div class="bs-result">
+          <span class="status" id="race-status" aria-live="polite"></span>
+        </div>
+        <p class="bs-hint" id="race-worst"></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="linear" file="linear-search.js" code={code.linear} />
+      <CodeBlock name="race-binary" file="binary-search.js" code={code.binary} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="sorted" title={t.sortedTitle} muted={t.sortedMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="bs-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.array}</ui-field-label>
+            <ui-segmented-control id="sorted-order" default-value="sorted">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="sorted">{t.sorted}</ui-segmented-control-item>
+              <ui-segmented-control-item value="shuffled">{t.shuffled}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field bs-grow">
+            <ui-field-label>{t.target}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="sorted-input" type="text" inputmode="numeric" pattern="[0-9]{1,3}" placeholder="68" maxlength="3" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input>
+          </ui-field>
+        </div>
+        <div class="bs-array" id="sorted-array" style="margin-top:24px"></div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.probes}</div>
+          <div class="checks" id="sorted-probes"></div>
+        </div>
+        <div class="compare">
+          <div><span class="lab">{t.truth}</span><span class="val" id="sorted-truth"></span></div>
+        </div>
+        <div class="bs-result">
+          <span class="status" id="sorted-status" aria-live="polite"></span>
+          <ui-button id="sorted-go"><button type="button" class="btn btn-primary">{t.search}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="warning" />{t.sortedNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="assumes" file="binary-search.js" code={code.assumes} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/binary-search/main";
+</script>

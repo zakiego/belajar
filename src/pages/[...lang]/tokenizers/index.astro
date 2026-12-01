@@ -1,0 +1,123 @@
+---
+import "../../../lessons/tokenizers/tokenizers.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/tokenizers/code";
+import { copy } from "../../../lessons/tokenizers/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const picks = [
+  { key: "en", label: t.english },
+  { key: "id", label: t.indonesian },
+  { key: "code", label: t.code },
+  { key: "emoji", label: t.emoji },
+];
+---
+
+<Lesson locale={locale} slug="tokenizers" description={t.description}>
+  <Demo id="train" title={t.trainTitle} first>
+    <StepStage id="train-flow" />
+    <Fragment slot="code">
+      <CodeBlock name="train" file="train.js" code={code.train} />
+      <CodeBlock name="encode-word" file="encode.js" code={code.encodeWord} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="play" title={t.playTitle} muted={t.playMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.yourText}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="bpe-input" placeholder={t.placeholder} maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="bpe-picks">
+          <span class="bpe-picks-label">{t.tryLabel}</span>
+          {
+            picks.map((p) => (
+              <ui-button data-sample={p.key}>
+                <button type="button" class="btn btn-secondary">{p.label}</button>
+              </ui-button>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.tokens}</div>
+          <p class="bpe-chips" id="bpe-chips"></p>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.ids}</div>
+          <p class="bpe-ids" id="bpe-ids"></p>
+        </div>
+        <div class="bpe-stats">
+          <div><b id="bpe-chars">0</b><span>{t.characters}</span></div>
+          <div><b id="bpe-bytes">0</b><span>{t.bytes}</span></div>
+          <div><b id="bpe-count">0</b><span>{t.tokenCount}</span></div>
+          <div><b id="bpe-ratio">-</b><span>{t.perToken}</span></div>
+        </div>
+        <div class="bpe-result">
+          <span class="status" id="bpe-status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="bpe-hex-note" hidden><Icon name="warning" />{t.hexNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="tokenize" file="tokenize.js" code={code.tokenize} />
+      <CodeBlock name="decode" file="decode.js" code={code.decode} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="vocab" title={t.vocabTitle} muted={t.vocabMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.sample}</ui-field-label>
+          <ui-segmented-control id="vocab-sample" default-value="en">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            {picks.map((p) => <ui-segmented-control-item value={p.key}>{p.label}</ui-segmented-control-item>)}
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="bpe-dial-field">
+          <div class="bpe-dial">
+            <ui-field-label>{t.merges}</ui-field-label>
+            <span class="bpe-dial-now" id="vocab-now">0 <small>{t.vocabSize} 256</small></span>
+          </div>
+          <ui-slider id="vocab-slider" default-value="0" min="0" max="300" step="5">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.tokens} <b id="vocab-count"></b></div>
+          <p class="bpe-chips" id="vocab-chips"></p>
+        </div>
+        <div class="bpe-bars">
+          <div><span class="lab">{t.bytes}</span><span class="bpe-track"><i id="vocab-bar-bytes"></i></span><span class="bpe-num" id="vocab-bytes"></span></div>
+          <div><span class="lab">{t.tokenCount}</span><span class="bpe-track"><i class="tok" id="vocab-bar-tokens"></i></span><span class="bpe-num" id="vocab-tokens"></span></div>
+        </div>
+        <div class="bpe-result">
+          <span class="status" id="vocab-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="vocab" file="vocab.js" code={code.vocab} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/tokenizers/main";
+</script>

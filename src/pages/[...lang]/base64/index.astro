@@ -1,0 +1,83 @@
+---
+import "../../../lessons/base64/base64.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/base64/code";
+import { copy } from "../../../lessons/base64/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="base64" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="walk-flow" />
+    <Fragment slot="code">
+      <CodeBlock name="encode" file="base64.js" code={code.encode} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="encode" title={t.encodeTitle} muted={t.encodeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.text}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="b64-input" placeholder={t.placeholder} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.alphabet}</ui-field-label>
+          <ui-segmented-control id="b64-alpha" default-value="std">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="std">{t.standard}</ui-segmented-control-item>
+            <ui-segmented-control-item value="url">{t.url}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.groups}</div>
+          <div class="b64-groups" id="b64-groups"></div>
+        </div>
+        <div class="panel auto" style="margin-top:18px">
+          <div class="panel-label">{t.output}</div>
+          <p class="b64-out" id="b64-out"></p>
+        </div>
+        <div class="b64-stats">
+          <div><b id="b64-in">0</b><span>{t.bytesIn}</span></div>
+          <div><b id="b64-chars">0</b><span>{t.charsOut}</span></div>
+          <div><b id="b64-over">-</b><span>{t.overhead}</span></div>
+        </div>
+        <div class="checks" id="b64-checks"></div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="enc" file="base64.js" code={code.encode} />
+      <CodeBlock name="url" file="base64url.js" code={code.url} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="link" title={t.urlTitle} muted={t.urlMuted}>
+    <StepStage id="link-flow">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "mail", icon: "inbox", label: "Email" },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="query" file="reset.js" code={code.query} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/base64/main";
+</script>

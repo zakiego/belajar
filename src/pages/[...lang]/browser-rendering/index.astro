@@ -1,0 +1,123 @@
+---
+import "../../../lessons/browser-rendering/browser-rendering.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/browser-rendering/code";
+import { copy } from "../../../lessons/browser-rendering/copy";
+import { PROPS, STAGES } from "../../../lessons/browser-rendering/pipeline";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const stageNames = { style: "Style", layout: "Layout", paint: "Paint", composite: "Composite" };
+---
+
+<Lesson locale={locale} slug="browser-rendering" description={t.description}>
+  <Demo id="pipeline" title={t.flowTitle} first>
+    <StepStage id="flow-render">
+      <FlowNodes
+        nodes={[
+          { id: "files", icon: "file-text", label: t.files },
+          { id: "trees", icon: "split", label: t.trees },
+          { id: "layout", icon: "hash", label: t.layout },
+          { id: "screen", icon: "monitor", label: t.screen },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pipeline" file="render.js" code={code.pipeline} />
+      <CodeBlock name="css" file="app.css" code={code.css} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="change" title={t.changeTitle} muted={t.changeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.property}</ui-field-label>
+          <ui-segmented-control id="br-prop" default-value="width">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            {PROPS.map((p) => <ui-segmented-control-item value={p}>{p}</ui-segmented-control-item>)}
+          </ui-segmented-control>
+        </ui-field>
+        <div class="br-arena" aria-hidden="true">
+          <div class="br-box" id="br-box">{t.box}</div>
+        </div>
+        <div class="panel-label" style="margin-top:20px">{t.perSecond}</div>
+        <div class="br-stages" id="br-stages">
+          {
+            STAGES.map((s) => (
+              <div class="br-stage" data-stage={s}>
+                <span class="br-stage-name">{stageNames[s]}</span>
+                <span class="br-stage-state" data-state />
+              </div>
+            ))
+          }
+        </div>
+        <div class="br-result">
+          <span class="status" id="br-status" aria-live="polite"></span>
+          <ui-button id="br-change"><button type="button" class="btn btn-primary">{t.changeIt}</button></ui-button>
+        </div>
+        <p class="note"><Icon name="zap" />{t.layerNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="props" file="change.js" code={code.props} />
+      <CodeBlock name="box" file="box.css" code={code.box} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="thrash" title={t.thrashTitle} muted={t.thrashMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.order}</ui-field-label>
+          <ui-segmented-control id="th-order" default-value="interleaved">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="interleaved">{t.interleaved}</ui-segmented-control-item>
+            <ui-segmented-control-item value="batched">{t.batched}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <ui-field class="br-count-field">
+          <div class="br-count-head">
+            <ui-field-label>{t.bars}</ui-field-label>
+            <span class="br-count-now" id="th-n">400</span>
+          </div>
+          <ui-slider id="th-slider" default-value="400" min="100" max="1500" step="100">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="br-bars" id="th-bars" aria-hidden="true"></div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.result}</div>
+          <div class="compare br-figures" style="margin-top:0" id="th-figures"></div>
+        </div>
+        <div class="br-result">
+          <span class="status" id="th-status" aria-live="polite"></span>
+          <ui-button id="th-run"><button type="button" class="btn btn-primary">{t.run}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="thrash" file="thrash.js" code={code.thrash} />
+      <CodeBlock name="batch" file="batch.js" code={code.batch} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/browser-rendering/main";
+</script>

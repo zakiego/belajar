@@ -1,0 +1,135 @@
+---
+import "../../../lessons/web-workers/web-workers.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/web-workers/code";
+import { copy } from "../../../lessons/web-workers/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="web-workers" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-worker">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "main", icon: "app-window", label: t.mainThread },
+          { id: "worker", icon: "cog", label: t.worker },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="ww-page" file="main.js" code={code.page} />
+      <CodeBlock name="ww-worker" file="primes.js" code={code.worker} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="run" title={t.runTitle} muted={t.runMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field ww-n-field">
+          <div class="ww-head">
+            <ui-field-label>{t.countBelow}</ui-field-label>
+            <span class="ww-now" id="run-n-now"></span>
+          </div>
+          <ui-slider id="run-n" default-value="5" min="1" max="15" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.runOn}</ui-field-label>
+          <ui-segmented-control id="run-mode" default-value="main">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="main">{t.mainOpt}</ui-segmented-control-item>
+            <ui-segmented-control-item value="worker">{t.workerOpt}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="ww-track" aria-hidden="true"><span class="ww-dot" id="run-dot"></span></div>
+          <ui-field class="field" style="margin-top:16px">
+            <ui-field-label>{t.typeHere}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="run-type" placeholder={t.typePlaceholder} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <div class="ww-meta">
+            <span>{t.frames} <b id="run-frames">0</b></span>
+            <span>{t.longestGap} <b id="run-gap">0 ms</b></span>
+            <span>{t.elapsed} <b id="run-ms">0 ms</b></span>
+            <span>{t.found} <b id="run-count">-</b></span>
+          </div>
+        </div>
+        <div class="ww-result">
+          <span class="status" id="run-status" aria-live="polite"></span>
+          <ui-button id="run-go" focusable-when-disabled><button type="button" class="btn btn-primary">{t.run}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ww-run" file="app.js" code={code.run} />
+      <CodeBlock name="ww-primes" file="primes.js" code={code.primes} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="transfer" title={t.transferTitle} muted={t.transferMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <div class="ww-head">
+            <ui-field-label>{t.bufferSize}</ui-field-label>
+            <span class="ww-now" id="tx-mb-now">32 MB</span>
+          </div>
+          <ui-slider id="tx-mb" default-value="32" min="8" max="128" step="8">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.sendAs}</ui-field-label>
+          <ui-segmented-control id="tx-mode" default-value="copy">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="copy">{t.copyOpt}</ui-segmented-control-item>
+            <ui-segmented-control-item value="transfer">{t.transferOpt}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.postTook}</span><span class="val" id="tx-post">-</span></div>
+            <div><span class="lab">{t.afterSend}</span><span class="val" id="tx-after">-</span></div>
+            <div><span class="lab">{t.roundTrip}</span><span class="val" id="tx-trip">-</span></div>
+            <div><span class="lab">{t.gotBack}</span><span class="val" id="tx-back">-</span></div>
+          </div>
+        </div>
+        <div class="ww-result">
+          <span class="status" id="tx-status" aria-live="polite"></span>
+          <ui-button id="tx-go" focusable-when-disabled><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ww-transfer" file="main.js" code={code.transfer} />
+      <CodeBlock name="ww-echo" file="worker.js" code={code.echo} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/web-workers/main";
+</script>

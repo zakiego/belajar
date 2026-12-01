@@ -1,0 +1,67 @@
+/* The array: one cell per slot, value on top and index under it */
+.bs-array { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.bs-cell {
+  display: grid; justify-items: center; gap: 4px; min-width: 0;
+  padding: 8px 0 6px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--hair);
+  transition: opacity 400ms var(--ease-out), background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.bs-v { font: 500 12.5px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.bs-i { font: 400 9.5px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.bs-cell[data-out] { opacity: 0.22; }
+.bs-cell[data-mid] { background: rgba(240, 191, 0, 0.12); box-shadow: inset 0 0 0 1px var(--amber); }
+.bs-cell[data-mid] .bs-v { color: var(--amber); }
+.bs-cell[data-hit] { opacity: 1; background: var(--green-bg); box-shadow: inset 0 0 0 1px var(--green); }
+.bs-cell[data-hit] .bs-v { color: var(--green); }
+#flow-walk .bs-array ~ .panel { margin-top: 28px; }
+
+.bs-left { font: 400 12px/1.3 var(--mono); color: var(--muted); }
+.check-row.bs-math { font: 400 13px/1.5 var(--mono); }
+.check-row.bs-math:not(.ok) svg { color: var(--muted); }
+#sorted-probes .check-row { margin-top: 8px; }
+#sorted-probes .check-row:first-child { margin-top: 0; }
+#sorted-probes:empty { display: none; }
+
+/* Controls */
+.bs-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.bs-grow { flex: 1 1 160px; min-width: 0; }
+.bs-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.bs-result .status { min-width: 0; line-height: 1.4; }
+.bs-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+#sorted .compare { margin-top: 16px; }
+#sorted .compare > div { grid-template-columns: 170px minmax(0, 1fr); }
+.compare .val.muted { color: var(--muted); }
+.compare .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.compare .val.flash, .bs-bar-val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+/* Array size slider */
+.bs-size-field { display: block; }
+.bs-size { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.bs-size-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
+.bs-scale { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+#race [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+/* Compare bars, scaled with transform */
+.bs-bars { display: grid; gap: 12px; margin-top: 24px; }
+.bs-bar-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; align-items: center; }
+.bs-bar-lab { font: 510 13px/1.3 var(--sans); color: var(--muted); }
+.bs-bar-track { position: relative; height: 10px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.bs-bar-fill {
+  position: absolute; inset: 0; border-radius: 9999px; background: var(--red);
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 500ms var(--ease-out);
+}
+.bs-bar-fill.good { background: var(--green); }
+.bs-bar-val { grid-column: 2; font: 400 13px/1.4 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+
+@media (max-width: 640px) {
+  .bs-array { gap: 2px; }
+  .bs-cell { padding: 6px 0 5px; border-radius: 4px; }
+  .bs-v { font-size: 10px; }
+  .bs-i { font-size: 8px; }
+  #sorted .compare > div { grid-template-columns: 120px minmax(0, 1fr); }
+  .bs-bar-row { grid-template-columns: minmax(0, 1fr); }
+  .bs-bar-val { grid-column: 1; }
+  #race [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #race [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

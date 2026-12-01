@@ -1,0 +1,94 @@
+---
+import "../../../lessons/feature-flags/feature-flags.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/feature-flags/code";
+import { copy } from "../../../lessons/feature-flags/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="feature-flags" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-flags">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "flags", icon: "split", label: t.flagService },
+          { id: "app", icon: "server", label: t.app },
+          { id: "users", icon: "users", label: t.users },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="checkout" file="checkout.js" code={code.checkout} />
+      <CodeBlock name="config" file="flags.config.js" code={code.config} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="rollout" title={t.rolloutTitle} muted={t.rolloutMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="ff-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.flag}</ui-field-label>
+            <ui-segmented-control id="ff-flag" default-value="new-checkout">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="new-checkout">new-checkout</ui-segmented-control-item>
+              <ui-segmented-control-item value="dark-mode">dark-mode</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="ff-toggle">
+            <ui-field-label>{t.enabled}</ui-field-label>
+            <ui-switch id="ff-enabled" default-checked><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          </ui-field>
+        </div>
+        <ui-field class="ff-rollout-field">
+          <div class="ff-rollout-head">
+            <ui-field-label>{t.rollout}</ui-field-label>
+            <span class="ff-rollout-now" id="ff-rollout-now">0<small>%</small></span>
+          </div>
+          <ui-slider id="ff-rollout" default-value="0" min="0" max="100" step="5">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.usersGrid}<span class="ff-count" id="ff-count"></span></div>
+          <div class="ff-grid" id="ff-grid" aria-hidden="true"></div>
+        </div>
+        <div class="ff-result">
+          <span class="status" id="ff-status" aria-live="polite"></span>
+        </div>
+        <ui-field class="field" style="margin-top:20px">
+          <ui-field-label>{t.lookup}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="ff-input" type="text" placeholder="user-42" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:16px" id="ff-trace"></div>
+        <p class="note"><Icon name="rotate-ccw" />{t.rolloutNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="evaluate" file="flags.js" code={code.evaluate} />
+      <CodeBlock name="why" file="bucket.js" code={code.why} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/feature-flags/main";
+</script>

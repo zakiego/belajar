@@ -1,0 +1,124 @@
+---
+import "../../../lessons/service-workers/service-workers.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/service-workers/code";
+import { copy } from "../../../lessons/service-workers/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="service-workers" description={t.description}>
+  <Demo id="lifecycle" title={t.flowTitle} first>
+    <StepStage id="flow-sw">
+      <FlowNodes
+        nodes={[
+          { id: "page", icon: "monitor", label: t.page },
+          { id: "sw", icon: "cog", label: t.worker },
+          { id: "cache", icon: "archive", label: t.cache },
+          { id: "net", icon: "globe", label: t.network },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="sw" file="sw.js" code={code.sw} />
+      <CodeBlock name="flow-strategies" file="strategies.js" code={code.flowStrategies} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="strategies" title={t.strategyTitle} muted={t.strategyMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.strategy}</ui-field-label>
+          <ui-segmented-control id="sw-strategy" default-value="cache-first">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="cache-first">cache-first</ui-segmented-control-item>
+            <ui-segmented-control-item value="network-first">network-first</ui-segmented-control-item>
+            <ui-segmented-control-item value="swr">SWR</ui-segmented-control-item>
+            <ui-segmented-control-item value="network-only">network-only</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <p class="sw-hint" id="sw-hint"></p>
+        <ui-field class="field" style="margin-top:16px">
+          <ui-field-label>{t.connection}</ui-field-label>
+          <ui-segmented-control id="sw-net" default-value="online">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="online">{t.online}</ui-segmented-control-item>
+            <ui-segmented-control-item value="slow">{t.slow}</ui-segmented-control-item>
+            <ui-segmented-control-item value="offline">{t.offline}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.serverHas}</span><span class="val" id="sw-server"></span></div>
+            <div><span class="lab">{t.cacheHas}</span><span class="val" id="sw-cache"></span></div>
+            <div><span class="lab">{t.pageGot}</span><span class="val" id="sw-got"></span></div>
+            <div><span class="lab">{t.waited}</span><span class="val" id="sw-ms"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.trace}</div>
+          <ol class="sw-trace" id="sw-trace"></ol>
+        </div>
+        <div class="sw-result">
+          <span class="status" id="sw-status" aria-live="polite"></span>
+          <div class="sw-buttons">
+            <ui-button id="sw-clear"><button type="button" class="btn btn-secondary">{t.clear}</button></ui-button>
+            <ui-button id="sw-publish"><button type="button" class="btn btn-secondary">{t.publish}</button></ui-button>
+            <ui-button id="sw-fetch"><button type="button" class="btn btn-primary">{t.fetchNews}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="strategies" file="strategies.js" code={code.strategies} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="update" title={t.lifeTitle} muted={t.lifeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="sw-life">
+          <div class="sw-slot"><span class="sw-slot-lab">{t.active}</span><span class="sw-slot-val" id="life-active"></span></div>
+          <div class="sw-slot"><span class="sw-slot-lab">{t.waiting}</span><span class="sw-slot-val" id="life-waiting"></span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.tabs}</div>
+          <div class="sw-tabs" id="life-tabs"></div>
+        </div>
+        <ui-field class="sw-skip">
+          <ui-field-label>{t.skip}</ui-field-label>
+          <ui-switch id="life-skip"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+        </ui-field>
+        <div class="sw-actions">
+          <ui-button id="life-open"><button type="button" class="btn btn-secondary">{t.openTab}</button></ui-button>
+          <ui-button id="life-close"><button type="button" class="btn btn-secondary">{t.closeTab}</button></ui-button>
+          <ui-button id="life-reload"><button type="button" class="btn btn-secondary">{t.reload}</button></ui-button>
+          <ui-button id="life-deploy"><button type="button" class="btn btn-primary">{t.deploy}</button></ui-button>
+        </div>
+        <div class="sw-result">
+          <span class="status" id="life-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.skipNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="update" file="sw.js" code={code.update} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/service-workers/main";
+</script>

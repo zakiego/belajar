@@ -1,0 +1,88 @@
+/* Run queue strip under the flow */
+.cx-queue { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+.cx-task { min-width: 0; display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px var(--hair); transition: background-color 600ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+.cx-task.flash { background: rgba(255, 255, 255, 0.1); transition: none; }
+.cx-task-name { font: 510 13px/1.2 var(--sans); color: var(--text); }
+.cx-state { justify-self: start; font: 500 11px/1 var(--mono); padding: 4px 8px; border-radius: 9999px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cx-task[data-now="running"] { box-shadow: inset 0 0 0 1px rgba(76, 183, 130, 0.45); }
+.cx-task[data-now="running"] .cx-state { color: var(--green); background: var(--green-bg); box-shadow: none; }
+.cx-task[data-now="blocked"] .cx-state { color: var(--amber); }
+.cx-counts { font: 400 11px/1.3 var(--mono); color: var(--muted); }
+.cx-counts b { font-weight: 500; color: var(--text-2); }
+
+/* Registers */
+.cx-regs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cx-reg { min-width: 0; padding: 9px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cx-reg .k { display: block; font: 400 11px/1 var(--mono); color: var(--muted); margin-bottom: 6px; }
+.cx-reg .v { display: block; font: 400 12px/1.4 var(--mono); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cx-reg .why { display: block; font: 400 11px/1.3 var(--sans); color: var(--muted); margin-top: 4px; min-height: 1px; }
+.cx-reg .why:empty { display: none; }
+
+.cx-term { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.cx-term .dim { color: var(--muted); }
+.cx-term .hl { color: var(--amber); }
+.cx-hint { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.pipe-box .v.cx-new { color: var(--amber); }
+
+/* vruntime bars */
+.cx-vrs { display: grid; gap: 10px; }
+.cx-vr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
+.cx-vr .lab { font: 500 12px/1.4 var(--sans); color: var(--muted); }
+.cx-vr.best .lab { color: var(--text); }
+.cx-vr .ms { font: 500 12px/1 var(--mono); color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.cx-vr-track { height: 8px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.cx-vr-track i { display: block; height: 100%; border-radius: 9999px; background: var(--line-3); transform-origin: left; transform: scaleX(var(--s, 1)); animation: cx-grow 1000ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.cx-vr.best .cx-vr-track i { background: var(--green); }
+@keyframes cx-grow { from { transform: scaleX(0); } }
+
+/* First reads after the switch */
+.cx-reads { display: grid; gap: 6px; }
+.cx-read-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 64px; gap: 10px; align-items: baseline; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.cx-read-row .res { display: inline-flex; align-items: center; gap: 6px; }
+.cx-read-row .res svg { width: 14px; height: 14px; flex: none; }
+.cx-read-row.miss .res { color: var(--red); }
+.cx-read-row.hit .res { color: var(--green); }
+.cx-read-row .ns { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Time slice bar */
+.cx-slice { height: 8px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.cx-slice i { display: block; height: 100%; border-radius: 9999px; background: var(--text-2); transform-origin: left center; transform: scaleX(0); }
+
+/* Slice sandbox */
+.cx-slider-field { display: block; margin-top: 16px; }
+.cx-slider-field:first-child { margin-top: 0; }
+.cx-read { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.cx-now { font: 510 22px/1 var(--sans); color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cx-now small { font-size: 13px; color: var(--muted); font-weight: 400; }
+.cx-key { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1 var(--sans); color: var(--muted); }
+.cx-key i { width: 3px; height: 12px; border-radius: 1px; background: var(--red); }
+.cx-lane { position: relative; height: 30px; border-radius: 6px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.cx-seg { position: absolute; top: 3px; bottom: 3px; display: grid; place-items: center; border-radius: 3px; background: var(--line-3); font: 500 10px/1 var(--mono); color: var(--text-2); overflow: hidden; }
+.cx-seg:nth-child(4n + 3) { background: var(--line-2); }
+.cx-seg.first { background: var(--green); color: var(--bg); }
+.cx-gap { position: absolute; top: 0; bottom: 0; background: var(--red); }
+.cx-wait { position: absolute; bottom: 0; height: 2px; background: var(--amber); opacity: 0.8; }
+.cx-wait-line { margin: 8px 0 0; font: 400 12px/1.4 var(--mono); color: var(--amber); }
+.cx-tally { margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.cx-tally > div { grid-template-columns: 96px minmax(0, 1fr); }
+.cx-tally .val { font-variant-numeric: tabular-nums; }
+.cx-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.cx-result .status { line-height: 1.4; }
+.status.cx-warn { color: var(--amber); }
+
+/* Thread or process */
+.cx-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
+#kind-checks .check-row:first-child { margin-top: 0; }
+#kind [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .cx-queue { gap: 6px; }
+  .cx-task { padding: 8px; }
+  .cx-regs { grid-template-columns: minmax(0, 1fr); }
+  .cx-tally { grid-template-columns: minmax(0, 1fr); }
+  .cx-controls { grid-template-columns: minmax(0, 1fr); }
+  .cx-read-row { grid-template-columns: minmax(0, 1fr) 60px 56px; font-size: 12px; }
+  .cx-vr { grid-template-columns: 70px minmax(0, 1fr) 56px; }
+  #kind [data-slot="segmented-control"] { display: flex; width: 100%; }
+  #kind [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+}

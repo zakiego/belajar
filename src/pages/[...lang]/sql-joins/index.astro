@@ -1,0 +1,119 @@
+---
+import "../../../lessons/sql-joins/sql-joins.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/sql-joins/code";
+import { copy } from "../../../lessons/sql-joins/copy";
+import { ORDERS, USERS } from "../../../lessons/sql-joins/joins";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="sql-joins" description={t.description}>
+  <Demo id="match" title={t.matchTitle} first>
+    <StepStage id="flow-join">
+      <div class="sj-diagram" id="sj-diagram">
+        <div class="sj-table">
+          <div class="sj-cap">users</div>
+          <div class="sj-row sj-head" style="--c:2"><span>id</span><span>name</span></div>
+          {USERS.map((u) => <div class="sj-row" style="--c:2" data-user={u.id}><span>{u.id}</span><span>{u.name}</span></div>)}
+        </div>
+        <svg class="sj-lines" aria-hidden="true"></svg>
+        <div class="sj-table">
+          <div class="sj-cap">orders</div>
+          <div class="sj-row sj-head" style="--c:3"><span>id</span><span>user_id</span><span>item</span></div>
+          {ORDERS.map((o) => <div class="sj-row" style="--c:3" data-order={o.id}><span>{o.id}</span><span>{o.user_id}</span><span>{o.item}</span></div>)}
+        </div>
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="query" file="query.sql" code={code.query} />
+      <CodeBlock name="loop" file="nested-loop.js" code={code.loop} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="kinds" title={t.kindsTitle} muted={t.kindsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.joinType}</ui-field-label>
+          <ui-segmented-control id="kind-input" default-value="inner">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="inner">INNER</ui-segmented-control-item>
+            <ui-segmented-control-item value="left">LEFT</ui-segmented-control-item>
+            <ui-segmented-control-item value="right">RIGHT</ui-segmented-control-item>
+            <ui-segmented-control-item value="full">FULL</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="sj-pair" id="kind-tables"></div>
+        <div class="sj-legend" aria-hidden="true">
+          <span class="matched">{t.matched}</span><span class="kept">{t.kept}</span><span class="dropped">{t.dropped}</span>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.result} <b id="kind-sql"></b><span class="sj-count" id="kind-count"></span></div>
+          <div id="kind-result"></div>
+        </div>
+        <div class="sj-add">
+          <ui-field class="field sj-grow">
+            <ui-field-label>{t.newOrder}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="kind-uid" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="3" maxlength="2" autocomplete="off" /></ui-input>
+          </ui-field>
+          <ui-button id="kind-add"><button type="button" class="btn btn-primary">{t.add}</button></ui-button>
+          <ui-button id="kind-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+        </div>
+        <div class="sj-result">
+          <span class="status" id="kind-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="kinds" file="joins.sql" code={code.kinds} />
+      <CodeBlock name="engine" file="join.js" code={code.engine} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="filter" title={t.filterTitle} muted={t.filterMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.filterLabel}</ui-field-label>
+          <ui-segmented-control id="filter-input" default-value="none">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="none">{t.none}</ui-segmented-control-item>
+            <ui-segmented-control-item value="on">ON</ui-segmented-control-item>
+            <ui-segmented-control-item value="where">WHERE</ui-segmented-control-item>
+            <ui-segmented-control-item value="null">IS NULL</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">SQL</div>
+          <pre class="sj-sql" id="filter-sql"></pre>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.result}<span class="sj-count" id="filter-count"></span></div>
+          <div id="filter-result"></div>
+        </div>
+        <div class="sj-result">
+          <span class="status" id="filter-status" aria-live="polite"></span>
+        </div>
+        <p class="note" id="filter-note"><Icon name="warning" /><span></span></p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="filters" file="filters.sql" code={code.filters} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/sql-joins/main";
+</script>

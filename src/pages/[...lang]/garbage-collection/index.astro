@@ -1,0 +1,97 @@
+---
+import "../../../lessons/garbage-collection/garbage-collection.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/garbage-collection/code";
+import { copy } from "../../../lessons/garbage-collection/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="garbage-collection" description={t.description}>
+  <Demo id="sweep" title={t.sweepTitle} first>
+    <StepStage id="flow-gc">
+      <svg class="gc-graph" id="gc-walk-graph" viewBox="0 0 400 216" aria-hidden="true"></svg>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="walk" file="heap.js" code={code.walk} />
+      <CodeBlock name="collect" file="gc.js" code={code.collect} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="heap" title={t.heapTitle} muted={t.heapMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <svg class="gc-graph" id="gc-heap-graph" viewBox="0 0 400 232" aria-hidden="true"></svg>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.refsLabel}</div>
+          <div class="gc-chips" id="gc-cuts"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.whyLabel} <b id="gc-heap-kb"></b></div>
+          <div class="compare gc-why" id="gc-why" style="margin-top:0"></div>
+        </div>
+        <div class="gc-result">
+          <span class="status" id="gc-heap-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="gc-heap-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+            <ui-button id="gc-heap-run"><button type="button" class="btn btn-primary">{t.runGc}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="setup" file="app.js" code={code.setup} />
+      <CodeBlock name="cuts" file="cuts.js" code={code.cuts} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="leak" title={t.leakTitle} muted={t.leakMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.onClose}</ui-field-label>
+          <ui-segmented-control id="gc-mode" default-value="forget">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="remove">removeEventListener</ui-segmented-control-item>
+            <ui-segmented-control-item value="forget">{t.forgetIt}</ui-segmented-control-item>
+            <ui-segmented-control-item value="cache">{t.cacheIt}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.closedPanels} <b id="gc-mb"></b></div>
+          <div class="gc-bar" id="gc-bar" aria-hidden="true"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.whatHolds}</div>
+          <div id="gc-holds"></div>
+        </div>
+        <p class="note"><Icon name="memory-stick" />{t.sizeNote}</p>
+        <div class="gc-result">
+          <span class="status" id="gc-leak-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="gc-leak-reset"><button type="button" class="btn btn-secondary btn-icon" aria-label={t.resetHeap}><Icon name="rotate-ccw" /></button></ui-button>
+            <ui-button id="gc-leak-run"><button type="button" class="btn btn-secondary">{t.runGc}</button></ui-button>
+            <ui-button id="gc-open"><button type="button" class="btn btn-primary">{t.openClose}</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="leak" file="panel.js" code={code.leak} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/garbage-collection/main";
+</script>

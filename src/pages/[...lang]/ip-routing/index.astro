@@ -1,0 +1,105 @@
+---
+import "../../../lessons/ip-routing/ip-routing.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/ip-routing/code";
+import { copy } from "../../../lessons/ip-routing/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="ip-routing" description={t.description}>
+  <Demo id="hops" title={t.hopsTitle} first>
+    <StepStage id="flow-hops">
+      <FlowNodes
+        nodes={[
+          { id: "laptop", icon: "monitor", label: t.laptop },
+          { id: "r1", icon: "router", label: "R1" },
+          { id: "r2", icon: "router", label: "R2" },
+          { id: "r3", icon: "router", label: "R3" },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="host" file="laptop.js" code={code.host} />
+      <CodeBlock name="forward" file="router.js" code={code.forward} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="lpm" title={t.lpmTitle} muted={t.lpmMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.destination}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="lpm-input" placeholder={t.destinationPlaceholder} maxlength="15" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.table}</div>
+          <div class="ipr-table" id="lpm-table"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.bitsLabel}</div>
+          <div class="ipr-bits" id="lpm-bits"></div>
+        </div>
+        <div class="ipr-result">
+          <span class="status" id="lpm-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="table" file="terminal" code={code.table} />
+      <CodeBlock name="lookup" file="lookup.js" code={code.lookup} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="ttl" title={t.ttlTitle} muted={t.ttlMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="ipr-ttl-field">
+          <div class="ipr-ttl-head">
+            <ui-field-label>{t.ttlStart}</ui-field-label>
+            <span class="ipr-ttl-now" id="ttl-now">4</span>
+          </div>
+          <ui-slider id="ttl-slider" default-value="4" min="1" max="10" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <label class="ipr-switch">
+          <ui-switch id="ttl-loop"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          <span>{t.loop}</span>
+        </label>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.path}</div>
+          <div class="ipr-hops" id="ttl-hops"></div>
+        </div>
+        <div class="ipr-result">
+          <span class="status" id="ttl-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.traceNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ttl" file="router.js" code={code.ttl} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/ip-routing/main";
+</script>

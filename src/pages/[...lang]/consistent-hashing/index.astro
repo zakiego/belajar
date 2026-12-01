@@ -1,0 +1,119 @@
+---
+import "../../../lessons/consistent-hashing/consistent-hashing.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/consistent-hashing/code";
+import { copy } from "../../../lessons/consistent-hashing/copy";
+import { SERVERS } from "../../../lessons/consistent-hashing/ring";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const tt = copy[locale].tryIt;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="consistent-hashing" description={t.description}>
+  <Demo id="ring" title={t.ringTitle} first>
+    <StepStage id="flow-ring">
+      <div class="ch-ring" id="ring-a"></div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="ring" file="ring.js" code={code.ring} />
+      <CodeBlock name="mod" file="modulo.js" code={code.mod} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="try" title={t.tryTitle} muted={t.tryMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.keyLabel}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="ch-key" placeholder="cart:1234" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.servers}</div>
+          <div class="ch-switches" id="ch-switches">
+            {
+              SERVERS.map((name, i) => (
+                <label class="ch-switch" style={`--c:var(--ch-${i})`}>
+                  <i class="ch-swatch"></i>
+                  <span class="ch-switch-name">{name}</span>
+                  <ui-switch data-server={name} default-checked={i < 3 ? true : undefined} aria-label={tt.on(name)}>
+                    <ui-switch-thumb></ui-switch-thumb>
+                  </ui-switch>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+        <div class="ch-ring" id="ring-b"></div>
+        <div class="panel auto">
+          <div class="panel-label">{t.lookup}</div>
+          <div class="compare" id="ch-lookup" style="margin-top:0"></div>
+        </div>
+        <div class="ch-result">
+          <span class="status" id="ch-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lookup" file="lookup.js" code={code.lookup} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="scale" title={t.scaleTitle} muted={t.scaleMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <div class="ch-knob-head">
+            <ui-field-label>{t.serverCount}</ui-field-label>
+            <span class="ch-knob-val" id="sc-n-val"></span>
+          </div>
+          <ui-slider id="sc-n" default-value="4" min="2" max="9" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <ui-field class="field" style="margin-top:12px">
+          <ui-field-label>{t.vnodes}</ui-field-label>
+          <ui-segmented-control id="sc-v" default-value="1">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="1">1</ui-segmented-control-item>
+            <ui-segmented-control-item value="10">10</ui-segmented-control-item>
+            <ui-segmented-control-item value="100">100</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.movedLabel} <b id="sc-step"></b></div>
+          <div class="ch-bars" id="sc-moved"></div>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.loadLabel} <b id="sc-spread"></b></div>
+          <div class="ch-loads" id="sc-loads"></div>
+        </div>
+        <div class="ch-result">
+          <span class="status" id="sc-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="hash" />{t.keysNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="vnodes" file="ring.js" code={code.vnodes} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/consistent-hashing/main";
+</script>

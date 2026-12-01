@@ -1,0 +1,42 @@
+/* Shared bits */
+.udp-muted { color: var(--muted); }
+.udp-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.udp-result .status { min-width: 0; line-height: 1.4; }
+
+/* Bytes on the wire, colored by header field */
+.udp-bytes { display: flex; flex-wrap: wrap; gap: 4px 6px; font: 400 12.5px/1.6 var(--mono); color: var(--text-2); }
+.f-port { color: #99ffe4; }
+.f-len { color: #ffc799; }
+.f-sum { color: #f79ce0; }
+.f-data { color: var(--text-2); }
+.udp-bytes .f-data { color: var(--muted); }
+#dg-fields .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+#dg-fields .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+/* Race */
+.udp-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: end; }
+.udp-loss-field { display: block; }
+.udp-loss-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.udp-loss-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.udp-actions { display: flex; gap: 8px; margin-top: 16px; }
+.udp-rows { display: grid; gap: 6px; }
+.udp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 150px; gap: 10px; align-items: center; font: 400 12.5px/1.4 var(--mono); color: var(--text-2); }
+.udp-row .n { color: var(--muted); }
+.udp-row .track { height: 6px; border-radius: 9999px; background: var(--fill); overflow: hidden; }
+.udp-row .track i {
+  display: block; height: 100%; border-radius: inherit; background: var(--green);
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 700ms var(--ease-out);
+}
+.udp-rows.grown .track i { transform: scaleX(var(--w, 0)); }
+.udp-row .t { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.udp-row small { font-size: 11px; color: var(--muted); }
+.udp-row.late .track i { background: var(--amber); }
+.udp-row.late small { color: var(--amber); }
+.udp-row.lost .n, .udp-row.lost small { color: var(--red); }
+.udp-row.lost .track { background: transparent; outline: 1px dashed var(--line-3); outline-offset: -1px; }
+
+@media (max-width: 640px) {
+  .udp-controls { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .udp-row { grid-template-columns: 26px minmax(0, 1fr) 120px; font-size: 11.5px; }
+}

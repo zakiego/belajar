@@ -1,0 +1,142 @@
+---
+import "../../../lessons/promises/promises.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/promises/code";
+import { copy } from "../../../lessons/promises/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const c = copy[locale].comb;
+const code = samples(copy[locale].code);
+
+const reqs = [
+  { name: "A", ms: 800, ok: true },
+  { name: "B", ms: 400, ok: false },
+  { name: "C", ms: 1400, ok: true },
+];
+const pickers = [
+  { id: "ch-start", label: t.startWith, value: "resolve", items: [["resolve", t.resolve], ["reject", t.reject]] },
+  { id: "ch-a", label: t.handlerA, value: "return", items: [["return", t.returns], ["throw", t.throws]] },
+  { id: "ch-b", label: t.handlerB, value: "return", items: [["return", t.returns], ["throw", t.throws]] },
+];
+---
+
+<Lesson locale={locale} slug="promises" description={t.description}>
+  <Demo id="states" title={t.flowTitle} first>
+    <StepStage id="flow-promise">
+      <FlowNodes
+        nodes={[
+          { id: "code", icon: "code", label: t.yourCode },
+          { id: "promise", icon: "timer", label: t.promise },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="then" file="then.js" code={code.then} />
+      <CodeBlock name="await" file="await.js" code={code.await} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="chain" title={t.chainTitle} muted={t.chainMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="pr-pickers">
+          {
+            pickers.map((p) => (
+              <ui-field class="field">
+                <ui-field-label>{p.label}</ui-field-label>
+                <ui-segmented-control id={p.id} default-value={p.value}>
+                  <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                  {p.items.map(([v, text]) => (
+                    <ui-segmented-control-item value={v}>{text}</ui-segmented-control-item>
+                  ))}
+                </ui-segmented-control>
+              </ui-field>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.whatRan}</div>
+          <ol class="pr-hops" id="ch-hops"></ol>
+        </div>
+        <div class="pr-result">
+          <span class="status" id="ch-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="chain" file="chain.js" code={code.chain} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="combine" title={t.combTitle} muted={t.combMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.combinator}</ui-field-label>
+          <ui-segmented-control id="cb-kind" default-value="all">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="all">all</ui-segmented-control-item>
+            <ui-segmented-control-item value="race">race</ui-segmented-control-item>
+            <ui-segmented-control-item value="allSettled">allSettled</ui-segmented-control-item>
+            <ui-segmented-control-item value="any">any</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.requests} <b>{t.timeline}</b></div>
+          <div class="pr-reqs">
+            {
+              reqs.map((r) => (
+                <div class="pr-req" data-req={r.name}>
+                  <span class="pr-req-name">{r.name}</span>
+                  <div class="pr-req-ctl">
+                    <ui-slider data-ms default-value={r.ms} min="200" max="2000" step="100" aria-label={c.msOf(r.name)}>
+                      <ui-slider-control>
+                        <ui-slider-track>
+                          <ui-slider-indicator></ui-slider-indicator>
+                          <ui-slider-thumb></ui-slider-thumb>
+                        </ui-slider-track>
+                      </ui-slider-control>
+                    </ui-slider>
+                    <span class="pr-ms" data-ms-out>{r.ms} ms</span>
+                    <ui-segmented-control data-ok default-value={r.ok ? "ok" : "fail"} aria-label={c.reqLabel(r.name)}>
+                      <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                      <ui-segmented-control-item value="ok">{t.ok}</ui-segmented-control-item>
+                      <ui-segmented-control-item value="fail">{t.fail}</ui-segmented-control-item>
+                    </ui-segmented-control>
+                  </div>
+                  <div class="pr-lane" aria-hidden="true"><i class="pr-bar"></i><span class="pr-cut"></span><span class="pr-end"></span></div>
+                  <span class="pr-req-state" data-state></span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.result} <b id="cb-when"></b></div>
+          <pre class="pr-out" id="cb-out"></pre>
+        </div>
+        <div class="pr-result">
+          <span class="status" id="cb-status" aria-live="polite"></span>
+          <ui-button id="cb-run" focusable-when-disabled><button type="button" class="btn btn-primary">{t.start}</button></ui-button>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="combine" file="combine.js" code={code.combine} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/promises/main";
+</script>

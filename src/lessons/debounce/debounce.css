@@ -1,0 +1,88 @@
+/* Walk-through timeline: keys, timers, calls */
+.db-tl { display: grid; gap: 4px; }
+.db-tl ~ .panel { margin-top: 28px; }
+.db-row { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 8px; }
+.db-lab { font: 500 11px/1.3 var(--mono); color: var(--muted); }
+.db-lane { position: relative; height: 34px; margin: 0 14px; }
+.db-row .db-lane:not(.db-scale)::before { content: ""; position: absolute; left: -14px; right: -14px; top: 50%; height: 1px; background: var(--line); }
+/* A zero-size anchor at a moment on the lane; what's inside centers on it */
+.db-at { position: absolute; top: 50%; width: 0; height: 0; }
+.db-key {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  font: 500 12px/1 var(--mono); color: var(--text);
+  background: var(--l3); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.db-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 9999px; transform: translate(-50%, -50%); background: var(--text-2); }
+.db-dot.ok { background: var(--green); }
+.db-bar { position: absolute; top: calc(50% - 4px); height: 8px; border-radius: 3px; transform-origin: left center; }
+.db-bar.cut { background: var(--red); opacity: 0.55; }
+.db-bar.done { background: var(--green); opacity: 0.7; }
+.db-bar.ghost { box-shadow: inset 0 0 0 1px var(--line-3); }
+.db-bar.win { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--line-3); }
+.db-bar.grow { transform: scaleX(0); animation: db-grow var(--dur, 600ms) linear forwards; animation-delay: var(--d, 0ms); }
+@keyframes db-grow { to { transform: scaleX(1); } }
+.db-scale { height: 14px; }
+.db-scale span { position: absolute; top: 0; transform: translateX(-50%); font: 500 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+
+/* Calls and timers listed under the timeline */
+.db-calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.db-calls li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.db-t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.db-calls .bad { color: var(--red); }
+.db-calls .run { color: var(--amber); }
+.db-none { margin: 0; font: 400 12.5px/1.5 var(--mono); color: var(--muted); }
+.db-sum { margin-top: 0; }
+.db-sum > div { grid-template-columns: 88px minmax(0, 1fr); }
+
+/* Live lanes: marks sit still on a strip that slides left */
+.db-wait-field { display: block; margin-top: 20px; }
+.db-wait-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.db-wait-now { font: 500 12px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.db-live { display: grid; gap: 8px; }
+.db-live-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: center; }
+.db-lab b { margin-left: 4px; font: 500 12px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.db-live-lane { position: relative; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.db-live-lane::after { content: ""; position: absolute; left: 75%; top: 4px; bottom: 4px; width: 1px; background: var(--line-3); }
+.db-strip { position: absolute; left: 75%; top: 0; bottom: 0; width: 0; will-change: transform; }
+.db-pt { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: var(--text-2); animation: db-pop 300ms var(--ease-out); }
+.db-pt.ok { background: var(--green); }
+@keyframes db-pop { from { opacity: 0; transform: scale(0.4); } }
+.db-span { position: absolute; top: calc(50% - 3px); height: 6px; border-radius: 3px; }
+.db-span.pending { background: var(--amber); opacity: 0.6; }
+.db-span.cut { background: var(--red); opacity: 0.45; }
+.db-span.done { background: var(--green); opacity: 0.45; }
+.db-span.win { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--line-3); }
+.db-sent { margin-top: 18px; }
+.db-sent > div { grid-template-columns: 120px minmax(0, 1fr); }
+.db-sent .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.db-sent .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+.db-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.db-result .status { min-width: 0; line-height: 1.4; }
+
+/* Scroll feed */
+#scroll [data-slot="segmented-control-item"] { white-space: nowrap; }
+.db-feed {
+  list-style: none; margin: 20px 0 0; padding: 0; height: 200px;
+  overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 10px; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.db-feed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.db-feed li { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+.db-feed li:last-child { border-bottom: 0; }
+.db-feed li span { width: 28px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.db-progress { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: center; }
+.db-meter { position: relative; height: 8px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.db-meter i { position: absolute; inset: 0; border-radius: inherit; background: var(--text-2); transform-origin: left center; transform: scaleX(0); }
+#db-bar-thr { background: var(--green); }
+
+@media (max-width: 640px) {
+  .db-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .db-lane { margin: 0 10px; }
+  .db-row .db-lane:not(.db-scale)::before { left: -10px; right: -10px; }
+  .db-key { width: 20px; height: 20px; font-size: 11px; }
+  .db-live-row, .db-progress { grid-template-columns: 88px minmax(0, 1fr); }
+  .db-sent > div { grid-template-columns: 104px minmax(0, 1fr); }
+  .db-sum > div { grid-template-columns: 76px minmax(0, 1fr); }
+  .db-calls li { grid-template-columns: 50px minmax(0, 1fr) auto; }
+}

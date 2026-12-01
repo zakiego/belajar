@@ -1,0 +1,92 @@
+---
+import "../../../lessons/git/git.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/git/code";
+import { copy } from "../../../lessons/git/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="git" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-git">
+      <FlowNodes
+        nodes={[
+          { id: "work", icon: "file-text", label: t.work },
+          { id: "index", icon: "list-checks", label: t.index },
+          { id: "objects", icon: "database", label: t.objects },
+          { id: "refs", icon: "map-pin", label: t.refs },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="add" file="add.js" code={code.add} />
+      <CodeBlock name="commit" file="commit.js" code={code.commit} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="blob" title={t.blobTitle} muted={t.blobMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.content}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="gt-input" type="text" placeholder="hello" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <ui-field class="gt-toggle">
+          <ui-field-label>{t.newline}</ui-field-label>
+          <ui-switch id="gt-newline"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.bytes}</div>
+          <pre class="gt-obj" id="gt-bytes"></pre>
+          <div class="compare">
+            <div><span class="lab">{t.id}</span><span class="val" id="gt-id"></span></div>
+            <div><span class="lab">{t.path}</span><span class="val" id="gt-path"></span></div>
+          </div>
+        </div>
+        <div class="gt-result">
+          <span class="status" id="gt-status" aria-live="polite"></span>
+          <ui-button id="gt-add"><button type="button" class="btn btn-primary">{t.add}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.store}<span class="gt-count" id="gt-count"></span></div>
+          <div class="gt-store" id="gt-store"></div>
+        </div>
+        <p class="note"><Icon name="archive" />{t.blobNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="hash" file="hash-object.js" code={code.hash} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="branches" title={t.branchTitle} muted={t.branchMuted}>
+    <StepStage id="flow-branch">
+      <div class="gt-graph" id="gt-graph" aria-hidden="true">
+        <svg viewBox="0 0 400 240"><g data-edges></g><g data-commits></g></svg>
+        <div class="gt-at" data-chip="main"><span class="gt-chip">main</span></div>
+        <div class="gt-at" data-chip="feature"><span class="gt-chip">feature</span></div>
+        <div class="gt-at" data-chip="head"><span class="gt-chip head">HEAD</span></div>
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="branch" file="branch.js" code={code.branch} />
+      <CodeBlock name="merge" file="merge.js" code={code.merge} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/git/main";
+</script>

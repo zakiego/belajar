@@ -1,0 +1,86 @@
+---
+import "../../../lessons/semver/semver.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/semver/code";
+import { copy } from "../../../lessons/semver/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const parts = [
+  { key: "major", label: "MAJOR" },
+  { key: "minor", label: "MINOR" },
+  { key: "patch", label: "PATCH" },
+];
+---
+
+<Lesson locale={locale} slug="semver" description={t.description}>
+  <Demo id="bump" title={t.bumpTitle} first>
+    <StepStage id="flow-bump">
+      <div class="sv-version" id="sv-version" aria-hidden="true">
+        {
+          parts.map((p, k) => (
+            <Fragment>
+              {k > 0 && <span class="sv-dot">.</span>}
+              <div class="sv-part" data-part={p.key}>
+                <span class="sv-num" />
+                <span class="sv-tag">{p.label}</span>
+              </div>
+            </Fragment>
+          ))
+        }
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="lib" file="tiny-date/index.js" code={code.lib} />
+      <CodeBlock name="resolve" file="resolve.js" code={code.resolve} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="range" title={t.rangeTitle} muted={t.rangeMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="sv-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.packageLabel}</ui-field-label>
+            <ui-segmented-control id="sv-pkg" default-value="tiny-date">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="tiny-date">tiny-date</ui-segmented-control-item>
+              <ui-segmented-control-item value="zero-lib">zero-lib</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field sv-grow">
+            <ui-field-label>{t.rangeLabel}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="sv-input" type="text" placeholder="^1.4.2" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+        </div>
+        <div class="compare sv-means">
+          <div><span class="lab">{t.means}</span><span class="val" id="sv-means"></span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.published}<span class="sv-count" id="sv-count"></span></div>
+          <div class="sv-list" id="sv-list"></div>
+        </div>
+        <div class="sv-result">
+          <span class="status" id="sv-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.rangeNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="range" file="range.js" code={code.range} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/semver/main";
+</script>

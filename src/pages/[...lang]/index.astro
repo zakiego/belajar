@@ -8,7 +8,6 @@ export const getStaticPaths = localeParams;
 
 const locale = toLocale(Astro.params.lang ?? "en");
 const t = ui[locale];
-const trackName = Object.fromEntries(tracks.map((tr) => [tr.id, tr.text[locale]]));
 // One panel with every lesson, then one per track
 const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
   { value: "all", items: lessons, showTrack: true },
@@ -60,7 +59,7 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
                       <span class="row-summary">{l.text[locale].summary}</span>
                     </span>
                     <span class="row-meta">
-                      {p.showTrack && <span>{trackName[l.track]}</span>}
+                      {p.showTrack && <span>{l.text[locale].topic}</span>}
                       <span class="row-min">{t.minutes(l.minutes)}</span>
                     </span>
                   </a>
@@ -107,7 +106,7 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
   .tab-list { position: relative; display: flex; gap: 4px; box-shadow: inset 0 -1px var(--hair); overflow-x: auto; scrollbar-width: none; }
   .tab-list::-webkit-scrollbar { display: none; }
   .tab {
-    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px;
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px;
     border: 0; background: none; color: var(--muted); font: 510 14px/1 var(--sans); white-space: nowrap; cursor: pointer;
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
     transition: color 150ms var(--ease-out);
@@ -167,7 +166,6 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
     .flt-hero p { font-size: 16px; }
     .flt-tabs { margin-top: 40px; }
     .tab-list { margin: 0 -16px; padding: 0 16px; }
-    .tab { padding: 0 10px; }
     .row { grid-template-columns: 20px minmax(0, 1fr); gap: 14px; padding: 16px 8px; margin: 0 -8px; align-items: start; }
     .row-icon { margin-top: 1px; }
     .row-meta { grid-column: 2; }

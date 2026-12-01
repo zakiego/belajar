@@ -1,0 +1,124 @@
+---
+import "../../../lessons/file-systems/file-systems.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/file-systems/code";
+import { copy } from "../../../lessons/file-systems/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const tries = ["/home/ana/notes.txt", "/home/budi/shared.txt", "../budi/photo.jpg", "/etc/hosts/x", "/tmp/a.txt"];
+---
+
+<Lesson locale={locale} slug="file-systems" description={t.description}>
+  <Demo id="save" title={t.saveTitle} first>
+    <StepStage id="flow-save">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "app-window", label: t.app },
+          { id: "dir", icon: "list-checks", label: t.directory },
+          { id: "inode", icon: "hash", label: t.inode },
+          { id: "disk", icon: "hard-drive", label: t.disk },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="app" file="save.c" code={code.app} />
+      <CodeBlock name="fs" file="fs/write.c" code={code.fs} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="paths" title={t.pathTitle} muted={t.pathMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.pathLabel}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="path-input" type="text" placeholder="/home/ana/notes.txt" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <p class="fs-hint">{t.pathHint}</p>
+        <div class="fs-tries">
+          <span class="fs-tries-lab">{t.tryOne}</span>
+          {
+            tries.map((p) => (
+              <ui-button data-try={p}>
+                <button type="button" class="btn btn-secondary fs-try">{p}</button>
+              </ui-button>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.walk} <b id="path-start"></b></div>
+          <div class="fs-tables" id="path-tables"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.inodeLabel}</div>
+          <div id="path-inode"></div>
+        </div>
+        <div class="fs-result">
+          <span class="status" id="path-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.nameNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="namei" file="fs/namei.c" code={code.namei} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="frag" title={t.fragTitle} muted={t.fragMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field fs-size-field">
+          <div class="fs-size-head">
+            <ui-field-label>{t.newFile}</ui-field-label>
+            <span class="fs-size-now" id="frag-size"></span>
+          </div>
+          <ui-slider id="frag-slider" default-value="4" min="1" max="8" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="fs-buttons">
+          <ui-button id="frag-defrag" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">{t.defrag}</button></ui-button>
+          <ui-button id="frag-create"><button type="button" class="btn btn-primary">{t.create}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.diskLabel} <b>{t.diskKey}</b></div>
+          <div class="fs-disk" id="frag-disk" aria-hidden="true"></div>
+          <div class="compare">
+            <div><span class="lab">{t.free}</span><span class="val" id="frag-free"></span></div>
+            <div><span class="lab">{t.largestRun}</span><span class="val" id="frag-run"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.files}</div>
+          <div class="fs-files" id="frag-files"></div>
+        </div>
+        <div class="fs-result">
+          <span class="status" id="frag-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.ssdNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="alloc" file="alloc.js" code={code.alloc} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/file-systems/main";
+</script>
