@@ -13,6 +13,15 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "load-balancing",
+    title: "How load balancing works",
+    summary: "Spread requests across servers, take one down, and watch traffic route around it",
+    topic: "Backend",
+    minutes: 8,
+    icon: "split",
+    published: "2026-12-02",
+  },
+  {
     slug: "retries",
     title: "How retries and backoff work",
     summary: "Call a flaky service, retry with exponential backoff and jitter, and stop before you pile on",
