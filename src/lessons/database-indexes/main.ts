@@ -5,9 +5,13 @@ import "@ui-sdk/web/segmented-control";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
 import { svg } from "../../kit/icons";
+import { pick } from "../../kit/lang";
 import { runner, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, reducedMotion, short } from "../../kit/util";
 import { INNERS, LEAVES, ROOT, USERS, disp, litTree, lookup, normalize, treeHtml, why, type Lookup, type User } from "./data";
+import { copy } from "./copy";
+
+const T = pick(copy);
 
 const byId = (id: string) => document.getElementById(id)!;
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, reducedMotion() ? 0 : ms));
@@ -35,7 +39,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
   treeEl.innerHTML = treeHtml();
   const rowEl = (id: number) => rowsEl.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
   for (const out of [scanOut, indexOut]) {
-    out.textContent = "not run yet";
+    out.textContent = T.find.notRun;
     out.classList.add("muted");
   }
   const report = (out: HTMLElement, text: string) => {
@@ -50,10 +54,10 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
     rowsEl.querySelectorAll<HTMLElement>(".ix-row").forEach((r) => r.removeAttribute("data-state"));
     litTree(treeEl, []);
     count.textContent = "";
-    idxCount.textContent = mode === "scan" ? "not created" : "";
+    idxCount.textContent = mode === "scan" ? T.find.notCreated : "";
     idxPanel.toggleAttribute("data-off", mode === "scan");
     status.className = "status";
-    status.textContent = input.value.trim() ? "" : "Write an email, then press Find";
+    status.textContent = input.value.trim() ? "" : T.find.write;
     lightCode("find-scan", null);
     lightCode("find-index", null);
   }
@@ -65,7 +69,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
     const alive = () => id === run;
     const email = normalize(input.value);
     const n = USERS.length;
-    status.textContent = "Searching…";
+    status.textContent = T.find.searching;
 
     if (mode === "scan") {
       lightCode("find-scan", "scan");
@@ -73,7 +77,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
       for (const [i, u] of USERS.entries()) {
         const el = rowEl(u.id);
         el.dataset.state = "reading";
-        count.textContent = `${i + 1} of ${n} rows read`;
+        count.textContent = T.find.rowsOf(i + 1, n);
         await pause(170);
         if (!alive()) return;
         if (u.email === email) {
@@ -82,9 +86,9 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
         }
         el.dataset.state = u === hit ? "hit" : "read";
       }
-      report(scanOut, `${n} rows read`);
+      report(scanOut, T.find.rowsRead(n));
       status.className = `status ${hit ? "ok" : "bad"}`;
-      status.innerHTML = hit ? `${svg("check")}Row ${hit.id}, after all ${n} rows` : `${svg("x")}No match in all ${n} rows`;
+      status.innerHTML = hit ? `${svg("check")}${T.find.rowAfterAll(hit.id, n)}` : `${svg("x")}${T.find.noMatchAll(n)}`;
       return;
     }
 
@@ -93,20 +97,20 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
     lightCode("find-index", "walk");
     for (let k = 0; k < path.length; k++) {
       litTree(treeEl, path.slice(0, k + 1), k === path.length - 1 ? (L.hit?.id ?? null) : null);
-      idxCount.textContent = `${k + 1} of 3 pages read`;
+      idxCount.textContent = T.find.pagesOf(k + 1);
       await pause(650);
       if (!alive()) return;
     }
     if (L.hit) {
       lightCode("find-index", ["walk", "fetch"]);
       rowEl(L.hit.id).dataset.state = "hit";
-      count.textContent = "1 row read";
+      count.textContent = T.find.oneRow;
       await pause(300);
       if (!alive()) return;
     }
-    report(indexOut, L.hit ? "3 pages + 1 row read" : "3 pages read");
+    report(indexOut, L.hit ? T.find.pagesAndRow : T.find.pages);
     status.className = `status ${L.hit ? "ok" : "bad"}`;
-    status.innerHTML = L.hit ? `${svg("check")}Row ${L.hit.id}, after 3 pages` : `${svg("x")}Not in the leaf, so no match`;
+    status.innerHTML = L.hit ? `${svg("check")}${T.find.rowAfterPages(L.hit.id)}` : `${svg("x")}${T.find.notInLeaf}`;
   }
 
   input.addEventListener("input", reset);
@@ -128,12 +132,13 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
   const root = byId("flow-walk");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+  const W = T.walk;
   const state = { raw: "", email: "", L: null as Lookup | null };
   const light = (tag: string | string[] | null) => lightCode("walk", tag);
   const input = () => panel.querySelector("input");
   const chipText = () => short(disp(state.email), 12);
   const showTree = (pages: string[], hit: number | null = null) => {
-    panel.innerHTML = `${label("Index", " <b>users_email_idx</b>")}${treeHtml()}`;
+    panel.innerHTML = `${label(W.index, " <b>users_email_idx</b>")}${treeHtml()}`;
     litTree(panel, pages, hit);
   };
   const line = (text: string, kind = "", icon: "arrow" | "check" | "x" = "arrow") =>
@@ -142,12 +147,12 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
   let r: Runner;
   const steps: Step[] = [
     {
-      caption: "Write an email to look up",
-      button: "Read the root",
+      caption: W.write,
+      button: W.readRoot,
       validate: () => input()!.reportValidity(),
       enter() {
         flow.active(null);
-        panel.innerHTML = `${field("Email", "dewi@mail.test", state.raw)}<p class="ix-hint">Pick one from the table above, or one that isn't there</p>`;
+        panel.innerHTML = `${field(W.email, "dewi@mail.test", state.raw)}<p class="ix-hint">${W.pickHint}</p>`;
         const el = input()!;
         el.addEventListener("input", () => (state.raw = el.value));
         el.addEventListener("keydown", (e) => {
@@ -158,9 +163,9 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
       },
     },
     {
-      pending: "Reading the root…",
-      caption: "The root splits every email into 3 ranges",
-      button: "Read the inner page",
+      pending: W.readingRoot,
+      caption: W.rootSplits,
+      button: W.readInner,
       async enter(ctx) {
         state.email = normalize(state.raw);
         const L = (state.L = lookup(state.email));
@@ -168,32 +173,32 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
         flow.active("root");
         showTree(["root"]);
         await ctx.wait(500);
-        line(why(ROOT.keys, state.email, L.r));
+        line(why(ROOT.keys, state.email, L.r, T.why));
         await ctx.wait(600);
         await flow.move(ctx, "root", "inner", chipText(), "token");
         flow.active("inner");
       },
     },
     {
-      pending: "Reading the inner page…",
-      caption: "The inner page splits that range again",
-      button: "Read the leaf",
+      pending: W.readingInner,
+      caption: W.innerSplits,
+      button: W.readLeaf,
       async enter(ctx) {
         const L = state.L!;
         light("inner");
         flow.active("inner");
         showTree(["root", `i${L.r}`]);
         await ctx.wait(500);
-        line(why(INNERS[L.r].keys, state.email, L.c));
+        line(why(INNERS[L.r].keys, state.email, L.c, T.why));
         await ctx.wait(600);
         await flow.move(ctx, "inner", "leaf", chipText(), "token");
         flow.active("leaf");
       },
     },
     {
-      pending: "Reading the leaf…",
-      caption: () => (state.L?.hit ? "The leaf has the email and the row it lives in" : "Not in the leaf, so it's not in the table"),
-      button: () => (state.L?.hit ? "Read the row" : "Finish"),
+      pending: W.readingLeaf,
+      caption: () => (state.L?.hit ? W.leafHas : W.notInLeaf),
+      button: () => (state.L?.hit ? W.readRow : W.finish),
       async enter(ctx) {
         const L = state.L!;
         const hit = L.hit;
@@ -203,39 +208,39 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
         await ctx.wait(500);
         const keys = LEAVES[L.leaf].map((u) => disp(u.email)).join(", ");
         if (!hit) {
-          line(`This leaf holds ${keys}. No ${disp(state.email)}`, "bad", "x");
+          line(W.leafHolds(keys, disp(state.email)), "bad", "x");
           return;
         }
-        line(`${disp(hit.email)} is here. It points to row ${hit.id}`, "ok", "check");
+        line(W.isHere(disp(hit.email), hit.id), "ok", "check");
         await ctx.wait(600);
-        await flow.move(ctx, "leaf", "table", `row ${hit.id}`, "ok");
+        await flow.move(ctx, "leaf", "table", W.row(hit.id), "ok");
         flow.active("table");
       },
     },
     {
-      pending: "Reading the row…",
-      caption: () => (state.L?.hit ? `One row read. A scan reads all ${USERS.length}` : `Done after 3 pages. A scan reads all ${USERS.length}`),
-      button: "Start over",
+      pending: W.readingRow,
+      caption: () => (state.L?.hit ? W.oneRowRead(USERS.length) : W.doneAfter(USERS.length)),
+      button: W.startOver,
       async enter(ctx) {
         const hit = state.L!.hit;
         if (!hit) {
           light("miss");
           flow.active(null);
-          panel.innerHTML = `${label("Pages read")}<div class="compare" style="margin-top:0">
-            <div><span class="lab">index</span><span class="val">3 pages</span></div>
-            <div><span class="lab">table</span><span class="val">0 rows</span></div>
+          panel.innerHTML = `${label(W.pagesRead)}<div class="compare" style="margin-top:0">
+            <div><span class="lab">${W.labIndex}</span><span class="val">${W.threePages}</span></div>
+            <div><span class="lab">${W.labTable}</span><span class="val">${W.zeroRows}</span></div>
           </div>`;
           return;
         }
         light("table");
         flow.active("table");
-        panel.innerHTML = `${label("Table", ` <b>users, row ${hit.id}</b>`)}<pre class="json reveal">${jsonHtml(hit)}</pre>`;
+        panel.innerHTML = `${label(W.table, ` <b>${W.usersRow(hit.id)}</b>`)}<pre class="json reveal">${jsonHtml(hit)}</pre>`;
         await ctx.wait(700);
         panel.insertAdjacentHTML(
           "beforeend",
           `<div class="compare reveal">
-            <div><span class="lab">index</span><span class="val">3 pages</span></div>
-            <div><span class="lab">table</span><span class="val">1 row, the other ${USERS.length - 1} untouched</span></div>
+            <div><span class="lab">${W.labIndex}</span><span class="val">${W.threePages}</span></div>
+            <div><span class="lab">${W.labTable}</span><span class="val">${W.oneRowUntouched(USERS.length - 1)}</span></div>
           </div>`,
         );
       },
@@ -259,6 +264,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
   const total = byId("ins-total");
   const status = byId("ins-status");
   const wrap = byId("ins-wrap");
+  const I = T.insert;
   const CAP = 3;
   const leaves = LEAVES.map((l) => l.map((u) => u.email));
   const taken = new Set(USERS.map((u) => u.email));
@@ -266,7 +272,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
   let indexes = 1;
 
   function idle() {
-    land.innerHTML = `<p class="ix-hint" style="margin:0">Insert a row to see where it goes</p>`;
+    land.innerHTML = `<p class="ix-hint" style="margin:0">${I.idle}</p>`;
     writes.innerHTML = "";
     total.textContent = "";
     status.className = "status";
@@ -282,7 +288,7 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
     const email = normalize(input.value);
     if (taken.has(email)) {
       status.className = "status bad";
-      status.innerHTML = `${svg("x")}${esc(short(disp(email), 16))} is already there`;
+      status.innerHTML = `${svg("x")}${I.already(esc(short(disp(email), 16)))}`;
       return;
     }
     taken.add(email);
@@ -301,27 +307,27 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
 
     const name = disp(email).split(/[^a-z0-9]/)[0] || "user";
     const pretty = name[0].toUpperCase() + name.slice(1);
-    const rows: [string, string, number][] = [["users", `add row ${id} at the end`, 1]];
-    if (indexes >= 1) rows.push(["users_email_idx", split ? "add to a full leaf, split it, fix the parent" : "add to a leaf, in sorted order", split ? 3 : 1]);
+    const rows: [string, string, number][] = [["users", I.addRow(id), 1]];
+    if (indexes >= 1) rows.push(["users_email_idx", split ? I.splitLeaf : I.addLeaf, split ? 3 : 1]);
     if (indexes >= 3) {
-      rows.push(["users_name_idx", `add ${short(pretty, 10)} to a leaf`, 1]);
-      rows.push(["users_created_idx", "add to the last leaf", 1]);
+      rows.push(["users_name_idx", I.addName(short(pretty, 10)), 1]);
+      rows.push(["users_created_idx", I.addLast, 1]);
     }
     const sum = rows.reduce((a, [, , w]) => a + w, 0);
 
     const emailRow = !indexes
-      ? `<span class="val muted">no index, nothing else to update</span>`
-      : `<span class="val ix-leaves">${(split ?? [leaf]).map((l) => leafHtml(l, email)).join("")}${split ? `<span class="ix-split">full, so it split</span>` : ""}</span>`;
+      ? `<span class="val muted">${I.noIndex}</span>`
+      : `<span class="val ix-leaves">${(split ?? [leaf]).map((l) => leafHtml(l, email)).join("")}${split ? `<span class="ix-split">${I.didSplit}</span>` : ""}</span>`;
     land.innerHTML = `<div class="compare" style="margin-top:0">
-      <div><span class="lab">table</span><span class="val">row ${id}, at the end</span></div>
-      <div><span class="lab">email idx</span>${emailRow}</div>
+      <div><span class="lab">${I.labTable}</span><span class="val">${I.rowAtEnd(id)}</span></div>
+      <div><span class="lab">${I.labEmailIdx}</span>${emailRow}</div>
     </div>`;
     writes.innerHTML = rows
       .map(([what, how, w], i) => `<div class="reveal" style="--d:${i * 150}ms"><span class="lab">${what}</span><span>${how}</span><b>${w}</b></div>`)
       .join("");
-    total.textContent = `${sum} for 1 row`;
+    total.textContent = I.forOneRow(sum);
     status.className = "status ok";
-    status.innerHTML = `${svg("check")}Row ${id} in, ${sum} page ${sum === 1 ? "write" : "writes"}`;
+    status.innerHTML = `${svg("check")}${I.rowIn(id, sum)}`;
     lightCode("insert", ["table", ...(indexes ? ["index"] : []), ...(split && indexes ? ["split"] : [])]);
     input.value = "";
     input.focus();
@@ -375,13 +381,13 @@ const segValue = (e: Event) => (e as CustomEvent<{ value: string | null }>).deta
       ? `<span class="ok">Index Scan</span> using ${index} on users  (cost=0.42..${query === "email" ? "8.44" : "12.46"} rows=${ROWS[query]})\n  Index Cond: (${esc(cond)})`
       : `<span class="bad">Seq Scan</span> on users  (cost=0.00..2084.00 rows=${ROWS[query]})\n  Filter: (${esc(cond)})`;
     status.className = `status ${index ? "ok" : "bad"}`;
-    status.innerHTML = index ? `${svg("check")}Walks ${index}: about 4 pages` : `${svg("x")}Reads all 100,000 rows`;
+    status.innerHTML = index ? `${svg("check")}${T.explain.walks(index)}` : `${svg("x")}${T.explain.readsAll}`;
 
     const why =
       query === "like"
-        ? "The tree is sorted from the first letter. A leading % gives it nowhere to start"
+        ? T.explain.leading
         : query === "name" && !both
-          ? "users_email_idx is sorted by email, so it can't find a name"
+          ? T.explain.sortedByEmail
           : "";
     noteText.textContent = why;
     note.toggleAttribute("data-off", !why);

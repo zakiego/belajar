@@ -1,49 +1,57 @@
 ---
-import "../../lessons/database-indexes/database-indexes.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/database-indexes/code";
+import "../../../lessons/database-indexes/database-indexes.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/database-indexes/code";
+import { copy } from "../../../lessons/database-indexes/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="database-indexes" description="Look up a user by email with no index, then with a B-tree. See why the tree reads 3 pages instead of every row, and what it costs on each insert.">
-  <Demo id="find" title="Find a user by email" first>
+<Lesson locale={locale} slug="database-indexes" description={t.description}>
+  <Demo id="find" title={t.findTitle} first>
     <Stage>
       <div class="stage-body solo">
         <div class="ix-controls">
           <ui-field class="field ix-grow">
-            <ui-field-label>Email to find</ui-field-label>
+            <ui-field-label>{t.emailToFind}</ui-field-label>
             <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="find-input" type="text" placeholder="dewi@mail.test" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Search with</ui-field-label>
+            <ui-field-label>{t.searchWith}</ui-field-label>
             <ui-segmented-control id="find-mode" default-value="scan">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="scan">No index</ui-segmented-control-item>
-              <ui-segmented-control-item value="index">Index</ui-segmented-control-item>
+              <ui-segmented-control-item value="scan">{t.noIndex}</ui-segmented-control-item>
+              <ui-segmented-control-item value="index">{t.index}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Table <b>users</b><span class="ix-count" id="find-count"></span></div>
+          <div class="panel-label">{t.table} <b>users</b><span class="ix-count" id="find-count"></span></div>
           <div class="ix-rows" id="find-rows"></div>
         </div>
         <div class="panel auto ix-idx" id="find-idx" style="margin-top:20px">
-          <div class="panel-label">Index <b>users_email_idx</b><span class="ix-count" id="find-idx-count"></span></div>
+          <div class="panel-label">{t.indexLabel} <b>users_email_idx</b><span class="ix-count" id="find-idx-count"></span></div>
           <div id="find-tree"></div>
         </div>
         <div class="compare ix-tally">
-          <div><span class="lab">no index</span><span class="val" id="find-scan-out"></span></div>
-          <div><span class="lab">index</span><span class="val" id="find-index-out"></span></div>
+          <div><span class="lab">{t.tallyNoIndex}</span><span class="val" id="find-scan-out"></span></div>
+          <div><span class="lab">{t.tallyIndex}</span><span class="val" id="find-index-out"></span></div>
         </div>
-        <p class="ix-hint">With 1,000,000 rows, a scan reads 1,000,000. The tree reads about 4 pages</p>
+        <p class="ix-hint">{t.findHint}</p>
         <div class="ix-result">
           <span class="status" id="find-status" aria-live="polite"></span>
-          <ui-button id="find-wrap"><button type="button" class="btn btn-primary">Find</button></ui-button>
+          <ui-button id="find-wrap"><button type="button" class="btn btn-primary">{t.find}</button></ui-button>
         </div>
       </div>
     </Stage>
@@ -53,14 +61,14 @@ import * as code from "../../lessons/database-indexes/code";
     </Fragment>
   </Demo>
 
-  <Demo id="walk" title="Walk the B-tree" muted="one page per level">
+  <Demo id="walk" title={t.walkTitle} muted={t.walkMuted}>
     <StepStage id="flow-walk">
       <FlowNodes
         nodes={[
-          { id: "root", icon: "layers", label: "Root" },
-          { id: "inner", icon: "split", label: "Inner" },
-          { id: "leaf", icon: "file-text", label: "Leaf" },
-          { id: "table", icon: "database", label: "Table" },
+          { id: "root", icon: "layers", label: t.root },
+          { id: "inner", icon: "split", label: t.inner },
+          { id: "leaf", icon: "file-text", label: t.leaf },
+          { id: "table", icon: "database", label: t.tableNode },
         ]}
       />
     </StepStage>
@@ -69,37 +77,37 @@ import * as code from "../../lessons/database-indexes/code";
     </Fragment>
   </Demo>
 
-  <Demo id="insert" title="Every insert updates the index too" muted="so writes get slower">
+  <Demo id="insert" title={t.insertTitle} muted={t.insertMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="ix-controls">
           <ui-field class="field ix-grow">
-            <ui-field-label>New user's email</ui-field-label>
+            <ui-field-label>{t.newEmail}</ui-field-label>
             <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="ins-input" type="text" placeholder="dora@mail.test" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required /></ui-input>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Indexes on users</ui-field-label>
+            <ui-field-label>{t.indexesOnUsers}</ui-field-label>
             <ui-segmented-control id="ins-count" default-value="1">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="0">None</ui-segmented-control-item>
+              <ui-segmented-control-item value="0">{t.none}</ui-segmented-control-item>
               <ui-segmented-control-item value="1">email</ui-segmented-control-item>
-              <ui-segmented-control-item value="3">Three</ui-segmented-control-item>
+              <ui-segmented-control-item value="3">{t.three}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Where the row goes</div>
+          <div class="panel-label">{t.whereRowGoes}</div>
           <div id="ins-land"></div>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">Pages written<span class="ix-count" id="ins-total"></span></div>
+          <div class="panel-label">{t.pagesWritten}<span class="ix-count" id="ins-total"></span></div>
           <div class="ix-writes" id="ins-writes"></div>
         </div>
         <div class="ix-result">
           <span class="status" id="ins-status" aria-live="polite"></span>
-          <ui-button id="ins-wrap"><button type="button" class="btn btn-primary">Insert</button></ui-button>
+          <ui-button id="ins-wrap"><button type="button" class="btn btn-primary">{t.insert}</button></ui-button>
         </div>
-        <p class="note"><Icon name="warning" />Each index makes some reads faster and every write slower</p>
+        <p class="note"><Icon name="warning" />{t.insertNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -107,12 +115,12 @@ import * as code from "../../lessons/database-indexes/code";
     </Fragment>
   </Demo>
 
-  <Demo id="explain" title="An index helps only its own column" muted="and EXPLAIN tells you">
+  <Demo id="explain" title={t.explainTitle} muted={t.explainMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="ix-controls">
           <ui-field class="field">
-            <ui-field-label>Query by</ui-field-label>
+            <ui-field-label>{t.queryBy}</ui-field-label>
             <ui-segmented-control id="ex-query" default-value="email">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
               <ui-segmented-control-item value="email">email =</ui-segmented-control-item>
@@ -121,7 +129,7 @@ import * as code from "../../lessons/database-indexes/code";
             </ui-segmented-control>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Indexes</ui-field-label>
+            <ui-field-label>{t.indexes}</ui-field-label>
             <ui-segmented-control id="ex-idx" default-value="email">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
               <ui-segmented-control-item value="email">email</ui-segmented-control-item>
@@ -130,11 +138,11 @@ import * as code from "../../lessons/database-indexes/code";
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Query <b>users has 100,000 rows</b></div>
+          <div class="panel-label">{t.query} <b>{t.usersRows}</b></div>
           <pre class="ix-sql" id="ex-sql"></pre>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">Query plan</div>
+          <div class="panel-label">{t.queryPlan}</div>
           <pre class="ix-plan" id="ex-plan"></pre>
         </div>
         <div class="ix-result">
@@ -150,5 +158,5 @@ import * as code from "../../lessons/database-indexes/code";
 </Lesson>
 
 <script>
-  import "../../lessons/database-indexes/main";
+  import "../../../lessons/database-indexes/main";
 </script>
