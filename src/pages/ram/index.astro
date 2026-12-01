@@ -1,0 +1,131 @@
+---
+import "../../lessons/ram/ram.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/ram/code";
+
+const apps = [
+  { id: "browser", icon: "globe", name: "Browser", size: "3 GB" },
+  { id: "editor", icon: "file-text", name: "Editor", size: "1 GB" },
+  { id: "game", icon: "zap", name: "Game", size: "4 GB" },
+] as const;
+---
+
+<Lesson slug="ram" description="Click through how RAM holds your data. Store a word byte by byte, follow a read through the caches, cut the power, then fill memory until the OS swaps to disk.">
+  <Demo id="bytes" title="Store a word in memory" first>
+    <StepStage id="flow-bytes" />
+    <Fragment slot="code">
+      <CodeBlock name="bytes" file="word.c" code={code.bytes} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cache" title="Caches sit between the CPU and RAM" muted="so most reads skip the slow trip">
+    <StepStage id="flow-cache">
+      <FlowNodes
+        nodes={[
+          { id: "cpu", icon: "cpu", label: "CPU" },
+          { id: "l1", icon: "layers", label: "L1 cache" },
+          { id: "l2", icon: "layers", label: "L2 cache" },
+          { id: "ram", icon: "memory-stick", label: "RAM" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="cache" file="read.c" code={code.cache} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="power" title="RAM forgets" muted="the moment the power goes">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="vol-controls">
+          <ui-field class="field">
+            <ui-field-label>Note</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="note-input" placeholder="Write a note" maxlength="16" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Power</ui-field-label>
+            <ui-segmented-control id="power-input" default-value="on">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="on">On</ui-segmented-control-item>
+              <ui-segmented-control-item value="off">Off</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="dev" id="ram-dev">
+          <div class="panel-label dev-label"><Icon name="memory-stick" />RAM <b id="ram-note"></b></div>
+          <div class="bytes" id="ram-bytes"></div>
+        </div>
+        <div class="dev" id="disk-dev">
+          <div class="panel-label dev-label"><Icon name="database" />Disk <b>note.txt</b></div>
+          <div class="bytes" id="disk-bytes"></div>
+        </div>
+        <div class="ram-result">
+          <span class="status" id="vol-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="save-wrap" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">Save to disk</button></ui-button>
+            <ui-button id="load-wrap" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">Load the file</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="power" file="note.c" code={code.power} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="swap" title="Running out of RAM" muted="pushes pages to the disk">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="apps" id="apps">
+          {
+            apps.map((a) => (
+              <div class="app" data-app={a.id}>
+                <span class="app-icon">
+                  <Icon name={a.icon} />
+                </span>
+                <span class="app-name">
+                  {a.name}
+                  <small>
+                    needs {a.size} · <span data-state>closed</span>
+                  </small>
+                </span>
+                <div class="actions">
+                  <ui-button data-close hidden>
+                    <button type="button" class="btn btn-secondary btn-icon" aria-label={`Close ${a.name}`}>
+                      <Icon name="x" />
+                    </button>
+                  </ui-button>
+                  <ui-button data-open>
+                    <button type="button" class="btn btn-secondary">Open</button>
+                  </ui-button>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">RAM <b id="ram-used"></b><span class="pg-key"><i class="pg os"></i>OS · one block is 512 MB</span></div>
+          <div class="pages" id="ram-pages" aria-hidden="true"></div>
+          <div class="panel-label" style="margin-top:18px">Swap on the disk <b id="swap-used"></b></div>
+          <div class="pages" id="swap-pages" aria-hidden="true"></div>
+        </div>
+        <div class="ram-result">
+          <span class="status" id="swap-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="swap" file="apps.c" code={code.swap} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/ram/main";
+</script>

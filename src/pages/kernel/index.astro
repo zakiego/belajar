@@ -1,0 +1,144 @@
+---
+import "../../lessons/kernel/kernel.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/kernel/code";
+---
+
+<Lesson slug="kernel" description="Click through what the kernel does for an app. Watch a write() system call cross into ring 0, see a timer switch programs, and hit EACCES on a locked file.">
+  <Demo id="syscall" title="Save a note to the disk" first>
+    <StepStage id="flow-syscall">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "app-window", label: "App" },
+          { id: "libc", icon: "layers", label: "libc" },
+          { id: "kernel", icon: "cog", label: "Kernel" },
+          { id: "disk", icon: "database", label: "Disk" },
+        ]}
+      />
+      <div class="mode" id="sys-mode" data-ring="3">
+        <span class="mode-lab">CPU mode</span>
+        <span class="mode-pill" data-for="3">ring 3 · user</span>
+        <span class="mode-pill" data-for="0">ring 0 · kernel</span>
+      </div>
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="app" file="app.c" code={code.app} />
+      <CodeBlock name="kern" file="fs/read_write.c" code={code.kern} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="rings" title="Rings keep apps off the hardware" muted="and the CPU enforces them">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>The app tries to</ui-field-label>
+          <ui-segmented-control id="ring-input" default-value="add">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="add">Add</ui-segmented-control-item>
+            <ui-segmented-control-item value="own">Own memory</ui-segmented-control-item>
+            <ui-segmented-control-item value="kernel">Kernel memory</ui-segmented-control-item>
+            <ui-segmented-control-item value="disk">Disk port</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="rings" id="rings">
+          <div class="band" data-band="user">
+            <span class="band-name">Ring 3 · user space</span>
+            <div class="band-items">
+              <span class="item" data-item="add"><Icon name="app-window" />App</span>
+              <span class="item" data-item="own"><Icon name="memory-stick" />Its memory</span>
+            </div>
+          </div>
+          <div class="band" data-band="kernel">
+            <span class="band-name">Ring 0 · kernel</span>
+            <div class="band-items">
+              <span class="item" data-item="kernel"><Icon name="memory-stick" />Kernel memory</span>
+              <span class="item" data-item="drivers"><Icon name="cog" />Drivers</span>
+            </div>
+          </div>
+          <div class="band" data-band="hw">
+            <span class="band-name">Hardware</span>
+            <div class="band-items">
+              <span class="item" data-item="cpu"><Icon name="cpu" />CPU</span>
+              <span class="item" data-item="disk"><Icon name="database" />Disk</span>
+            </div>
+          </div>
+        </div>
+        <div class="result">
+          <span class="status" id="ring-status" aria-live="polite"></span>
+        </div>
+        <p class="ring-detail" id="ring-detail"></p>
+        <p class="note"><Icon name="warning" />To reach the disk, an app has to ask the kernel with a system call</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="rings" file="rings.c" code={code.rings} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="sched" title="Two programs, one CPU" muted="so the kernel takes turns">
+    <StepStage id="flow-sched">
+      <FlowNodes
+        nodes={[
+          { id: "a", icon: "app-window", label: "Music" },
+          { id: "cpu", icon: "cpu", label: "CPU" },
+          { id: "b", icon: "app-window", label: "Zip" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="programs" file="programs.c" code={code.programs} />
+      <CodeBlock name="sched" file="kernel/sched.c" code={code.sched} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="perm" title="Open a file you don't own" muted="and the kernel says no">
+    <Stage>
+      <div class="stage-body solo">
+        <div class="perm-controls">
+          <ui-field class="field">
+            <ui-field-label>Run as</ui-field-label>
+            <ui-segmented-control id="perm-user" default-value="ana">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="ana">ana</ui-segmented-control-item>
+              <ui-segmented-control-item value="budi">budi</ui-segmented-control-item>
+              <ui-segmented-control-item value="guest">guest</ui-segmented-control-item>
+              <ui-segmented-control-item value="root">root</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>Open to</ui-field-label>
+            <ui-segmented-control id="perm-want" default-value="read">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="read">read</ui-segmented-control-item>
+              <ui-segmented-control-item value="write">write</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">$ ls -l notes.txt</div>
+          <p class="term" id="perm-ls"></p>
+          <p class="term perm-id" id="perm-id"></p>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">strace</div>
+          <p class="term" id="perm-trace" aria-live="polite"></p>
+        </div>
+        <div class="check-row" id="perm-why"></div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="perm-app" file="cat.c" code={code.permApp} />
+      <CodeBlock name="perm-kern" file="fs/namei.c" code={code.permKern} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/kernel/main";
+</script>

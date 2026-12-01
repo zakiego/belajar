@@ -1,0 +1,127 @@
+---
+import "../../lessons/webview/webview.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import * as code from "../../lessons/webview/code";
+
+const MATRIX: { row: string; cells: [boolean, boolean, boolean] }[] = [
+  { row: "Stays inside your app", cells: [true, true, false] },
+  { row: "Shows the address bar", cells: [false, true, true] },
+  { row: "App can run JS in the page", cells: [true, false, false] },
+  { row: "App can read its cookies", cells: [true, false, false] },
+];
+const COLS = ["webview", "tab", "system"] as const;
+---
+
+<Lesson slug="webview" description="Click through a native app loading a web page into a WebView. Send messages across the JavaScript bridge, compare it with an in-app browser, then stop a stranger's page from using the bridge.">
+  <div class="wv-legend" slot="intro" aria-label="Colors">
+    <span><i class="sw-native"></i>native, drawn by the app</span>
+    <span><i class="sw-web"></i>web, drawn by the WebView</span>
+  </div>
+
+  <Demo id="load" title="Load a page inside an app" first>
+    <StepStage id="flow-load">
+      <FlowNodes
+        nodes={[
+          { id: "app", icon: "smartphone", label: "App" },
+          { id: "web", icon: "app-window", label: "WebView" },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="activity" file="ShopActivity.kt" code={code.activity} />
+      <CodeBlock name="cart" file="cart.html" code={code.cart} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="bridge" title="The bridge" muted="passes strings between page and app">
+    <StepStage id="flow-bridge">
+      <FlowNodes
+        nodes={[
+          { id: "page", icon: "globe", label: "Web page" },
+          { id: "bridge", icon: "cable", label: "Bridge" },
+          { id: "native", icon: "cpu", label: "Kotlin" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="page" file="cart.js" code={code.page} />
+      <CodeBlock name="bridge" file="Bridge.kt" code={code.bridge} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="open" title="WebView or browser" muted="decides who owns the page">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>Open the sign-in page in</ui-field-label>
+          <ui-segmented-control id="open-input" default-value="webview">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="webview">WebView</ui-segmented-control-item>
+            <ui-segmented-control-item value="tab">In-app browser</ui-segmented-control-item>
+            <ui-segmented-control-item value="system">Browser app</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="open-view">
+          <div class="open-phone" id="open-phone"></div>
+          <table class="matrix" id="open-matrix">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">Question</span></th>
+                <th scope="col" data-col="webview">WebView</th>
+                <th scope="col" data-col="tab">In-app</th>
+                <th scope="col" data-col="system">Browser</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                MATRIX.map((m) => (
+                  <tr>
+                    <th scope="row">{m.row}</th>
+                    {m.cells.map((yes, k) => (
+                      <td data-col={COLS[k]} class={yes ? "yes" : "no"}>
+                        <Icon name={yes ? "check" : "x"} />
+                        <span class="sr-only">{yes ? "Yes" : "No"}</span>
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="open-hint" id="open-hint" aria-live="polite"></p>
+        <p class="note"><Icon name="warning" />A WebView keeps its own cookies, so the visitor starts signed out of everything</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="open" file="Open.kt" code={code.open} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="guard" title="Lock the bridge" muted="to the pages you trust">
+    <StepStage id="flow-guard">
+      <FlowNodes
+        nodes={[
+          { id: "site", icon: "globe", label: "shop.test" },
+          { id: "web", icon: "app-window", label: "WebView" },
+          { id: "native", icon: "shield", label: "Swift" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="ad" file="ad.js" code={code.ad} />
+      <CodeBlock name="handler" file="Bridge.swift" code={code.handler} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/webview/main";
+</script>
