@@ -97,6 +97,8 @@ footer.site a:hover { color: var(--text); }
 }
 [data-slot="input"]::placeholder { color: #6b7078; }
 [data-slot="input"]:focus-visible { border-color: #8a8f98; }
+/* a text field drawn as dots, so password managers and iOS keychain never offer to fill or save it */
+.masked { -webkit-text-security: disc; }
 @media (pointer: coarse) { [data-slot="input"] { font-size: 16px; } }
 
 [data-slot="segmented-control"] {
