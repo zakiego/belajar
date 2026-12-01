@@ -14,6 +14,96 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "ip-routing",
+    minutes: 9,
+    icon: "router",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How IP routing works",
+        summary: "Send a packet router to router, pick the longest matching prefix and watch the TTL run down",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja routing IP",
+        summary: "Kirim paket dari router ke router, pilih prefix terpanjang yang cocok, lalu lihat TTL-nya menyusut",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "udp",
+    minutes: 8,
+    icon: "zap",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How UDP works",
+        summary: "Send a datagram with no handshake, lose a few on the way and see why games and DNS still pick it",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja UDP",
+        summary: "Kirim datagram tanpa handshake, hilangkan beberapa di jalan, dan lihat kenapa game dan DNS tetap memilihnya",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "http-requests",
+    minutes: 9,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How HTTP requests work",
+        summary: "Build a request from method, path, headers and body, send it and read the status code that comes back",
+        topic: "Web",
+      },
+      id: {
+        title: "Cara kerja request HTTP",
+        summary: "Rakit request dari method, path, header, dan body, kirim, lalu baca status code yang kembali",
+        topic: "Web",
+      },
+    },
+  },
+  {
+    slug: "quic",
+    minutes: 10,
+    icon: "globe-lock",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How QUIC and HTTP/3 work",
+        summary: "Open a connection in one round trip, lose a packet without stalling every stream and switch networks mid-download",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja QUIC dan HTTP/3",
+        summary: "Buka koneksi dalam satu round trip, hilangkan paket tanpa menahan semua stream, lalu pindah jaringan di tengah unduhan",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
+    slug: "nat",
+    minutes: 9,
+    icon: "router",
+    published: "2026-12-02",
+    text: {
+      en: {
+        title: "How NAT works",
+        summary: "Swap a private address for a public one, fill the translation table and see why a packet from outside gets dropped",
+        topic: "Networking",
+      },
+      id: {
+        title: "Cara kerja NAT",
+        summary: "Tukar alamat privat dengan alamat publik, isi tabel translasinya, dan lihat kenapa paket dari luar dibuang",
+        topic: "Jaringan",
+      },
+    },
+  },
+  {
     slug: "processes",
     minutes: 9,
     icon: "layers",

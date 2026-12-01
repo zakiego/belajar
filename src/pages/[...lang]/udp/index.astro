@@ -1,0 +1,118 @@
+---
+import "../../../lessons/udp/udp.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/udp/code";
+import { copy } from "../../../lessons/udp/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="udp" description={t.description}>
+  <Demo id="ask" title={t.askTitle} first>
+    <StepStage id="flow-ask">
+      <FlowNodes
+        nodes={[
+          { id: "laptop", icon: "monitor", label: t.laptop },
+          { id: "net", icon: "router", label: t.network },
+          { id: "dns", icon: "server", label: t.dnsServer },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="client" file="resolver.js" code={code.client} />
+      <CodeBlock name="server" file="dns-server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="build" title={t.buildTitle} muted={t.buildMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.message}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="dg-input" placeholder={t.messagePlaceholder} maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.fields}</div>
+          <div class="compare" style="margin-top:0" id="dg-fields"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.onWire}</div>
+          <div class="udp-bytes" id="dg-bytes"></div>
+        </div>
+        <div class="udp-result">
+          <span class="status" id="dg-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.headerNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="header" file="udp.js" code={code.header} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="race" title={t.raceTitle} muted={t.raceMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="udp-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.protocol}</ui-field-label>
+            <ui-segmented-control id="race-proto" default-value="udp">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="udp">UDP</ui-segmented-control-item>
+              <ui-segmented-control-item value="tcp">TCP</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="udp-loss-field">
+            <div class="udp-loss-head">
+              <ui-field-label>{t.loss}</ui-field-label>
+              <span class="udp-loss-now" id="race-loss-now">20%</span>
+            </div>
+            <ui-slider id="race-loss" default-value="20" min="0" max="40" step="5">
+              <ui-slider-control>
+                <ui-slider-track>
+                  <ui-slider-indicator></ui-slider-indicator>
+                  <ui-slider-thumb></ui-slider-thumb>
+                </ui-slider-track>
+              </ui-slider-control>
+            </ui-slider>
+          </ui-field>
+        </div>
+        <div class="udp-actions">
+          <ui-button id="race-send"><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.appGets}</div>
+          <div class="udp-rows" id="race-rows"></div>
+          <div class="compare">
+            <div><span class="lab">{t.delivered}</span><span class="val" id="race-delivered"></span></div>
+            <div><span class="lab">{t.outOfOrder}</span><span class="val" id="race-order"></span></div>
+            <div><span class="lab">{t.lastRead}</span><span class="val" id="race-last"></span></div>
+          </div>
+        </div>
+        <div class="udp-result">
+          <span class="status" id="race-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.useNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="receive" file="receiver.js" code={code.receive} />
+      <CodeBlock name="game" file="game-client.js" code={code.game} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/udp/main";
+</script>

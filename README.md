@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How IP routing works | [/ip-routing](https://kelas.zakiego.com/ip-routing/) |
+| How UDP works | [/udp](https://kelas.zakiego.com/udp/) |
+| How HTTP requests work | [/http-requests](https://kelas.zakiego.com/http-requests/) |
+| How QUIC and HTTP/3 work | [/quic](https://kelas.zakiego.com/quic/) |
+| How NAT works | [/nat](https://kelas.zakiego.com/nat/) |
 | How processes and threads work | [/processes](https://kelas.zakiego.com/processes/) |
 | How virtual memory works | [/virtual-memory](https://kelas.zakiego.com/virtual-memory/) |
 | How file systems work | [/file-systems](https://kelas.zakiego.com/file-systems/) |

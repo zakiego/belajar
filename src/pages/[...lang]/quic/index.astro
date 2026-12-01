@@ -1,0 +1,113 @@
+---
+import "../../../lessons/quic/quic.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/quic/code";
+import { copy } from "../../../lessons/quic/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="quic" description={t.description}>
+  <Demo id="handshake" title={t.handshakeTitle} first>
+    <StepStage id="flow-quic">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "client", icon: "smartphone", label: t.client },
+          { id: "server", icon: "server", label: "shop.test" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="quic" file="quic-client.js" code={code.quic} />
+      <CodeBlock name="tcp" file="tcp-client.js" code={code.tcp} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="hol" title={t.hol} muted={t.holMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.protocol}</ui-field-label>
+          <ui-segmented-control id="hol-proto" default-value="tcp">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="tcp">{t.tcpLabel}</ui-segmented-control-item>
+            <ui-segmented-control-item value="quic">{t.quicLabel}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.sent} <span class="qc-hint">{t.tapHint}</span></div>
+          <div class="qc-packets" id="hol-packets"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.doneAt}</div>
+          <div class="qc-files" id="hol-files"></div>
+        </div>
+        <div class="qc-result">
+          <span class="status" id="hol-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="streams" file="receiver.js" code={code.streams} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="migrate" title={t.migrateTitle} muted={t.migrateMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="qc-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.protocol}</ui-field-label>
+            <ui-segmented-control id="mig-proto" default-value="tcp">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="tcp">TCP</ui-segmented-control-item>
+              <ui-segmented-control-item value="quic">QUIC</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.network}</ui-field-label>
+            <ui-segmented-control id="mig-net" default-value="wifi">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="wifi">{t.wifi}</ui-segmented-control-item>
+              <ui-segmented-control-item value="cell">{t.cell}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.packet}</div>
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.from}</span><span class="val" id="mig-from"></span></div>
+            <div><span class="lab">{t.lookupKey}</span><span class="val" id="mig-key"></span></div>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.serverTable}</div>
+          <div class="qc-table" id="mig-table"></div>
+        </div>
+        <div class="qc-result">
+          <span class="status" id="mig-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.migrateNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lookup" file="server.js" code={code.lookup} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/quic/main";
+</script>
