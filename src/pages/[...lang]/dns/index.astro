@@ -1,0 +1,136 @@
+---
+import "../../../lessons/dns/dns.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/dns/code";
+import { copy } from "../../../lessons/dns/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="dns" description={t.description}>
+  <Demo id="lookup" title={t.lookupTitle} first>
+    <StepStage id="flow-lookup">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "resolver", icon: "router", label: t.resolver },
+          { id: "root", icon: "globe", label: t.root },
+          { id: "tld", icon: "layers", label: ".com" },
+          { id: "auth", icon: "server", label: t.nameServer },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="stub" file="device.js" code={code.stub} />
+      <CodeBlock name="resolver" file="resolver.js" code={code.resolver} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="records" title={t.recordsTitle} muted={t.recordsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="dns-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.name}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="rr-name" placeholder={t.namePlaceholder} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-field class="field">
+            <ui-field-label>{t.type}</ui-field-label>
+            <ui-segmented-control id="rr-type" default-value="A">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="A">A</ui-segmented-control-item>
+              <ui-segmented-control-item value="AAAA">AAAA</ui-segmented-control-item>
+              <ui-segmented-control-item value="CNAME">CNAME</ui-segmented-control-item>
+              <ui-segmented-control-item value="MX">MX</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+        </div>
+        <p class="dns-hint" id="rr-hint"></p>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.answer}</div>
+          <div class="dns-rrs" id="rr-out"></div>
+        </div>
+        <div class="dns-result">
+          <span class="status" id="rr-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="zone" file="shop.com.zone" code={code.zoneFile} />
+      <CodeBlock name="lookup" file="nameserver.js" code={code.lookup} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cache" title={t.cacheTitle} muted={t.cacheMuted}>
+    <StepStage id="flow-cache">
+      <FlowNodes
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "resolver", icon: "router", label: t.resolver },
+          { id: "servers", icon: "layers", label: t.nameServers },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="cache" file="resolver.js" code={code.cache} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="ttl" title={t.ttlTitle} muted={t.ttlMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="dns-controls">
+          <ui-field class="field">
+            <ui-field-label>{t.ttlOnRecord}</ui-field-label>
+            <ui-segmented-control id="ttl-input" default-value="300">
+              <ui-segmented-control-indicator></ui-segmented-control-indicator>
+              <ui-segmented-control-item value="60">{t.oneMin}</ui-segmented-control-item>
+              <ui-segmented-control-item value="300">{t.fiveMin}</ui-segmented-control-item>
+              <ui-segmented-control-item value="3600">{t.oneHour}</ui-segmented-control-item>
+            </ui-segmented-control>
+          </ui-field>
+          <div class="dns-clock">
+            <span class="dns-clock-label">{t.clock}</span>
+            <span class="dns-clock-now" id="ttl-clock">0:00</span>
+          </div>
+        </div>
+        <div class="panel auto" style="margin-top:24px">
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.nameServerLab}</span><span class="val" id="ttl-origin"></span></div>
+            <div><span class="lab">{t.cacheLab}</span><span class="val" id="ttl-cached"></span></div>
+          </div>
+          <div class="dns-ttl" aria-hidden="true"><i id="ttl-bar"></i></div>
+        </div>
+        <div class="dns-actions">
+          <ui-button id="ttl-lookup"><button type="button" class="btn btn-primary">{t.lookUp}</button></ui-button>
+          <ui-button id="ttl-wait1"><button type="button" class="btn btn-secondary">{t.wait1}</button></ui-button>
+          <ui-button id="ttl-wait10"><button type="button" class="btn btn-secondary">{t.wait10}</button></ui-button>
+          <ui-button id="ttl-move"><button type="button" class="btn btn-secondary">{t.move}</button></ui-button>
+        </div>
+        <div class="dns-result">
+          <span class="status" id="ttl-status" aria-live="polite"></span>
+        </div>
+        <div class="dns-log" id="ttl-log"></div>
+        <p class="note"><Icon name="warning" />{t.ttlNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="ttl" file="dns.js" code={code.ttl} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/dns/main";
+</script>
