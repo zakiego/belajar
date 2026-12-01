@@ -1,0 +1,33 @@
+{
+  "name": "kelas",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "check": "astro check",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/web": "0.1.0-beta.20",
+    "astro": "^7.4.13",
+    "bcryptjs": "^3.0.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.64.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.169.1"
+  }
+}
