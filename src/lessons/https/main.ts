@@ -61,7 +61,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
         light(null);
         flow.active("browser");
         panel.innerHTML = `${label("Login form", ` <b>http://${HOST}</b>`)}
-          <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input type="password" value="${esc(state.password)}" placeholder="Any password" maxlength="24" autocomplete="off" required /></ui-input></ui-field>`;
+          <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input data-1p-ignore type="password" value="${esc(state.password)}" placeholder="Any password" maxlength="24" autocomplete="off" required /></ui-input></ui-field>`;
         const el = input()!;
         el.addEventListener("input", () => (state.password = el.value));
         el.addEventListener("keydown", (e) => {
