@@ -14,6 +14,15 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "embedded",
+    title: "How embedded systems work",
+    summary: "Read a sensor, run a loop on a tiny chip, and flip a pin to switch a fan",
+    topic: "Hardware",
+    minutes: 10,
+    icon: "cpu",
+    published: "2026-12-02",
+  },
+  {
     slug: "rag",
     title: "How RAG works",
     summary: "Split documents into chunks, turn them into vectors, then feed the best matches to a model",
