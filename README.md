@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How tokenizers work | [/tokenizers](https://kelas.zakiego.com/tokenizers/) |
+| How LLM sampling works | [/llm-sampling](https://kelas.zakiego.com/llm-sampling/) |
+| How floating point works | [/floating-point](https://kelas.zakiego.com/floating-point/) |
+| How UTF-8 works | [/utf-8](https://kelas.zakiego.com/utf-8/) |
+| How base64 works | [/base64](https://kelas.zakiego.com/base64/) |
 | How DNS works | [/dns](https://kelas.zakiego.com/dns/) |
 | How TCP delivers data | [/tcp](https://kelas.zakiego.com/tcp/) |
 | How HTTP caching works | [/http-caching](https://kelas.zakiego.com/http-caching/) |

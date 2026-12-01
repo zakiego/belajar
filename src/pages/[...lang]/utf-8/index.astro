@@ -1,0 +1,119 @@
+---
+import "../../../lessons/utf-8/utf-8.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import { samples } from "../../../lessons/utf-8/code";
+import { copy } from "../../../lessons/utf-8/copy";
+import { CUT_TEXT, SAMPLES, utf8 } from "../../../lessons/utf-8/utf8";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const picks = [
+  { key: "id", label: "Selamat pagi" },
+  { key: "cafe", label: "café" },
+  { key: "jawa", label: t.javanese },
+  { key: "wave", label: "👋🏽" },
+  { key: "family", label: t.family },
+  { key: "flag", label: t.flag },
+];
+const cutMax = utf8(CUT_TEXT).length;
+---
+
+<Lesson locale={locale} slug="utf-8" description={t.description}>
+  <div class="u8-legend" slot="intro" aria-hidden="true">
+    <span><i class="ascii"></i>{t.ascii} 0xxxxxxx</span>
+    <span><i class="lead"></i>{t.lead} 11xxxxxx</span>
+    <span><i class="cont"></i>{t.cont} 10xxxxxx</span>
+  </div>
+
+  <Demo id="encode" title={t.encodeTitle} first>
+    <StepStage id="encode-flow" />
+    <Fragment slot="code">
+      <CodeBlock name="encode" file="encode.js" code={code.encode} />
+      <CodeBlock name="decode" file="decode.js" code={code.decode} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="count" title={t.countTitle} muted={t.countMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.text}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="u8-input" placeholder={t.placeholder} maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="u8-picks">
+          <span class="u8-picks-label">{t.tryLabel}</span>
+          {
+            picks.map((p) => (
+              <ui-button data-sample={p.key} data-text={SAMPLES[p.key as keyof typeof SAMPLES]}>
+                <button type="button" class="btn btn-secondary">{p.label}</button>
+              </ui-button>
+            ))
+          }
+        </div>
+        <div class="u8-stats">
+          <div><b id="u8-graphemes">0</b><span>{t.graphemes}</span></div>
+          <div><b id="u8-points">0</b><span>{t.points}</span></div>
+          <div><b id="u8-units">0</b><span>{t.units}</span></div>
+          <div><b id="u8-bytes">0</b><span>{t.bytes}</span></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.breakdown}</div>
+          <div class="u8-clusters" id="u8-clusters"></div>
+        </div>
+        <div class="u8-result">
+          <span class="status" id="u8-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="lengths" file="lengths.js" code={code.lengths} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="cut" title={t.cutTitle} muted={t.cutMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="u8-dial-field">
+          <div class="u8-dial">
+            <ui-field-label>{t.cutAt}</ui-field-label>
+            <span class="u8-dial-now" id="cut-now">{cutMax} <small>{t.bytesUnit}</small></span>
+          </div>
+          <ui-slider id="cut-slider" default-value={String(cutMax)} min="0" max={String(cutMax)} step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.byteStream} <b>"{CUT_TEXT}"</b></div>
+          <div class="u8-stream" id="cut-stream"></div>
+        </div>
+        <div class="compare" style="margin-top:20px">
+          <div><span class="lab">{t.naive}</span><span class="val u8-out" id="cut-naive"></span></div>
+          <div><span class="lab">{t.safe}</span><span class="val u8-out" id="cut-safe"></span></div>
+        </div>
+        <div class="u8-result">
+          <span class="status" id="cut-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="truncate" file="truncate.js" code={code.truncate} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/utf-8/main";
+</script>

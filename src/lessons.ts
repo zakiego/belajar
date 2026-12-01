@@ -14,6 +14,56 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "tokenizers",
+    minutes: 9,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How tokenizers work", summary: "Train byte-pair merges on a tiny corpus, then see why some text costs more tokens", topic: "AI" },
+      id: { title: "Cara kerja tokenizer", summary: "Latih merge byte-pair di korpus mungil, lalu lihat kenapa sebagian teks butuh lebih banyak token", topic: "AI" },
+    },
+  },
+  {
+    slug: "llm-sampling",
+    minutes: 9,
+    icon: "dice",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How LLM sampling works", summary: "Turn next-token scores into probabilities, reshape them with temperature, top-k and top-p, then draw one", topic: "AI" },
+      id: { title: "Cara kerja sampling LLM", summary: "Ubah skor token berikutnya jadi probabilitas, bentuk dengan temperature, top-k dan top-p, lalu undi satu", topic: "AI" },
+    },
+  },
+  {
+    slug: "floating-point",
+    minutes: 10,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How floating point works", summary: "Read the sign, exponent and mantissa bits of a real double, then see why 0.1 + 0.2 isn't 0.3", topic: "Data" },
+      id: { title: "Cara kerja floating point", summary: "Baca bit sign, exponent dan mantissa dari double sungguhan, lalu lihat kenapa 0.1 + 0.2 bukan 0.3", topic: "Data" },
+    },
+  },
+  {
+    slug: "utf-8",
+    minutes: 9,
+    icon: "file-text",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How UTF-8 works", summary: "Turn code points into 1 to 4 bytes, then see why a string's length depends on who counts", topic: "Data" },
+      id: { title: "Cara kerja UTF-8", summary: "Ubah code point jadi 1 sampai 4 byte, lalu lihat kenapa panjang string tergantung siapa yang menghitung", topic: "Data" },
+    },
+  },
+  {
+    slug: "base64",
+    minutes: 8,
+    icon: "code",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How base64 works", summary: "Turn every 3 bytes into 4 characters, pad the rest, and keep tokens safe in a URL", topic: "Data" },
+      id: { title: "Cara kerja base64", summary: "Ubah tiap 3 byte jadi 4 karakter, beri padding sisanya, dan jaga token tetap aman di URL", topic: "Data" },
+    },
+  },
+  {
     slug: "embedded",
     minutes: 10,
     icon: "cpu",

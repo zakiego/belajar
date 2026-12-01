@@ -1,0 +1,120 @@
+---
+import "../../../lessons/floating-point/floating-point.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/floating-point/code";
+import { copy } from "../../../lessons/floating-point/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const tries = ["0.1", "0.5", "-2.75", "9007199254740993", "1e-320", "-0", "Infinity"];
+---
+
+<Lesson locale={locale} slug="floating-point" description={t.description}>
+  <div class="fp-legend" slot="intro" aria-hidden="true">
+    <span><i class="s"></i>{t.sign} · 1</span>
+    <span><i class="e"></i>{t.exponent} · 11</span>
+    <span><i class="m"></i>{t.mantissa} · 52</span>
+  </div>
+
+  <Demo id="why" title={t.whyTitle} first>
+    <StepStage id="why-flow" />
+    <Fragment slot="code">
+      <CodeBlock name="compare" file="compare.js" code={code.compare} />
+      <CodeBlock name="why-bits" file="bits.js" code={code.bits} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="bits" title={t.bitsTitle} muted={t.bitsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.number}</ui-field-label>
+          <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="fp-input" placeholder="0.1" maxlength="40" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" /></ui-input>
+        </ui-field>
+        <div class="fp-picks">
+          <span class="fp-picks-label">{t.tryLabel}</span>
+          {
+            tries.map((v) => (
+              <ui-button data-try={v}>
+                <button type="button" class="btn btn-secondary">{v}</button>
+              </ui-button>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.bits}</div>
+          <p class="fp-bits" id="fp-bits"></p>
+        </div>
+        <div class="panel auto" style="margin-top:18px">
+          <div class="panel-label">{t.fields}</div>
+          <div class="compare" style="margin-top:0">
+            <div><span class="lab">{t.sign}</span><span class="val" id="fp-sign"></span></div>
+            <div><span class="lab">{t.exponent}</span><span class="val" id="fp-exp"></span></div>
+            <div><span class="lab">{t.mantissa}</span><span class="val" id="fp-mant"></span></div>
+            <div><span class="lab">{t.formula}</span><span class="val" id="fp-formula"></span></div>
+            <div><span class="lab">{t.stored}</span><span class="val fp-exact" id="fp-stored"></span></div>
+            <div><span class="lab">{t.shortest}</span><span class="val" id="fp-print"></span></div>
+          </div>
+        </div>
+        <div class="fp-result">
+          <span class="status" id="fp-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="bits" file="bits.js" code={code.bits} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="gaps" title={t.gapsTitle} muted={t.gapsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="fp-dial-field">
+          <div class="fp-dial">
+            <ui-field-label>{t.near}</ui-field-label>
+            <span class="fp-dial-now" id="gap-now">2<sup>0</sup></span>
+          </div>
+          <ui-slider id="gap-slider" default-value="0" min="0" max="60" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.ruler}</div>
+          <svg class="fp-ruler" id="gap-ruler" viewBox="0 0 400 64" aria-hidden="true"></svg>
+          <div class="fp-ruler-scale" aria-hidden="true"><span>x</span><span>x + 4</span><span>x + 8</span></div>
+        </div>
+        <div class="compare" style="margin-top:18px">
+          <div><span class="lab">x</span><span class="val" id="gap-x"></span></div>
+          <div><span class="lab">{t.nextDouble}</span><span class="val" id="gap-next"></span></div>
+          <div><span class="lab">{t.gap}</span><span class="val" id="gap-gap"></span></div>
+          <div><span class="lab">{t.plusOne}</span><span class="val" id="gap-plus"></span></div>
+        </div>
+        <div class="fp-result">
+          <span class="status" id="gap-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.safeNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="gaps" file="gaps.js" code={code.gaps} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/floating-point/main";
+</script>

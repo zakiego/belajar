@@ -1,0 +1,121 @@
+---
+import "../../../lessons/llm-sampling/llm-sampling.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/llm-sampling/code";
+import { copy } from "../../../lessons/llm-sampling/copy";
+import { PROMPT } from "../../../lessons/llm-sampling/sampling";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const knobs = [
+  { id: "temp", label: t.temperature, value: "1", min: "0", max: "2", step: "0.1", now: "1.0" },
+  { id: "topk", label: t.topK, value: "10", min: "1", max: "10", step: "1", now: "10" },
+  { id: "topp", label: t.topP, value: "1", min: "0.05", max: "1", step: "0.05", now: "1.00" },
+];
+---
+
+<Lesson locale={locale} slug="llm-sampling" description={t.description}>
+  <Demo id="walk" title={t.walkTitle} first>
+    <StepStage id="walk-flow">
+      <FlowNodes
+        nodes={[
+          { id: "text", icon: "file-text", label: t.text },
+          { id: "model", icon: "cpu", label: t.model },
+          { id: "sampler", icon: "dice", label: t.sampler },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="softmax" file="softmax.js" code={code.softmax} />
+      <CodeBlock name="walk-sample" file="sample.js" code={code.sample} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="knobs" title={t.knobsTitle} muted={t.knobsMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="smp-knobs">
+          {
+            knobs.map((k) => (
+              <ui-field class="smp-knob">
+                <div class="smp-dial">
+                  <ui-field-label>{k.label}</ui-field-label>
+                  <span class="smp-dial-now" id={`${k.id}-now`}>{k.now}</span>
+                </div>
+                <ui-slider id={`${k.id}-slider`} default-value={k.value} min={k.min} max={k.max} step={k.step}>
+                  <ui-slider-control>
+                    <ui-slider-track>
+                      <ui-slider-indicator></ui-slider-indicator>
+                      <ui-slider-thumb></ui-slider-thumb>
+                    </ui-slider-track>
+                  </ui-slider-control>
+                </ui-slider>
+              </ui-field>
+            ))
+          }
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.nextFor} <b>"{PROMPT}"</b></div>
+          <div class="smp-bars" id="knob-bars"></div>
+        </div>
+        <div class="smp-result">
+          <span class="status" id="knob-status" aria-live="polite"></span>
+          <ui-button id="knob-draw"><button type="button" class="btn btn-secondary"><Icon name="dice" />{t.draw20}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:16px">
+          <div class="panel-label">{t.drawn}</div>
+          <p class="smp-draws" id="knob-draws"></p>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="sample" file="sample.js" code={code.sample} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="grow" title={t.growTitle} muted={t.growMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.temperature}</ui-field-label>
+          <ui-segmented-control id="grow-temp" default-value="0.7">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="0">0</ui-segmented-control-item>
+            <ui-segmented-control-item value="0.7">0.7</ui-segmented-control-item>
+            <ui-segmented-control-item value="1.5">1.5</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <p class="smp-sentence" id="grow-text" aria-live="polite"></p>
+        <div class="panel auto" style="margin-top:12px">
+          <div class="panel-label">{t.nextFor} <b id="grow-last"></b></div>
+          <div class="smp-bars" id="grow-bars"></div>
+        </div>
+        <div class="smp-result">
+          <span class="status" id="grow-status"></span>
+          <div class="actions">
+            <ui-button id="grow-reset"><button type="button" class="btn btn-secondary">{t.reset}</button></ui-button>
+            <ui-button id="grow-next"><button type="button" class="btn btn-primary">{t.nextToken}</button></ui-button>
+          </div>
+        </div>
+        <p class="note"><Icon name="warning" />{t.toyNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="generate" file="generate.js" code={code.generate} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/llm-sampling/main";
+</script>
