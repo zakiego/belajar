@@ -3,6 +3,21 @@ import type { Locale } from "./i18n";
 
 type LessonText = { title: string; summary: string; topic: string };
 
+// Tabs on the home page. Each track gathers lessons by their English topic.
+export const tracks = [
+  { id: "network", icon: "wifi", topics: ["Networking"], text: { en: "Networking", id: "Jaringan" } },
+  { id: "web", icon: "app-window", topics: ["Web", "Performance", "Mobile"], text: { en: "Web", id: "Web" } },
+  { id: "security", icon: "shield", topics: ["Security", "Auth"], text: { en: "Security", id: "Keamanan" } },
+  { id: "backend", icon: "server", topics: ["Backend", "Databases"], text: { en: "Backend", id: "Backend" } },
+  { id: "javascript", icon: "code", topics: ["JavaScript"], text: { en: "JavaScript", id: "JavaScript" } },
+  { id: "systems", icon: "hard-drive", topics: ["Systems", "Hardware"], text: { en: "Systems", id: "Sistem" } },
+  { id: "devops", icon: "cog", topics: ["DevOps"], text: { en: "DevOps", id: "DevOps" } },
+  { id: "data", icon: "sparkles", topics: ["Data", "AI", "Algorithms"], text: { en: "Data & AI", id: "Data & AI" } },
+] as const satisfies readonly { id: string; icon: IconName; topics: readonly string[]; text: Record<Locale, string> }[];
+
+export type Track = (typeof tracks)[number];
+export type TrackId = Track["id"];
+
 export type Lesson = {
   slug: string;
   minutes: number;
@@ -841,12 +856,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How embedded systems work",
-        summary: "Read a sensor, run a loop on a tiny chip, and flip a pin to switch a fan",
+        summary: "Read a sensor on a tiny chip, then flip a pin",
         topic: "Hardware",
       },
       id: {
         title: "Cara kerja sistem embedded",
-        summary: "Baca sensor, jalankan loop di chip mungil, lalu ubah pin untuk menyalakan kipas",
+        summary: "Baca sensor di chip mungil, lalu ubah pin",
         topic: "Perangkat keras",
       },
     },
@@ -859,12 +874,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How RAG works",
-        summary: "Split documents into chunks, turn them into vectors, then feed the best matches to a model",
+        summary: "Turn documents into vectors and feed the best matches to a model",
         topic: "AI",
       },
       id: {
         title: "Cara kerja RAG",
-        summary: "Pecah dokumen jadi potongan, ubah jadi vektor, lalu berikan yang paling cocok ke model",
+        summary: "Ubah dokumen jadi vektor dan berikan yang paling cocok ke model",
         topic: "AI",
       },
     },
@@ -877,12 +892,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How a WebView works",
-        summary: "Put a web page inside a native app, then pass messages across the bridge",
+        summary: "Put a web page in a native app and message across",
         topic: "Mobile",
       },
       id: {
         title: "Cara kerja WebView",
-        summary: "Taruh halaman web di dalam aplikasi native, lalu kirim pesan lewat bridge",
+        summary: "Taruh halaman web di aplikasi native dan kirim pesan lewat bridge",
         topic: "Mobile",
       },
     },
@@ -895,12 +910,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How the kernel works",
-        summary: "Make a system call, switch between processes, and see why apps can't touch hardware",
+        summary: "Make a system call and see why apps can't touch hardware",
         topic: "Systems",
       },
       id: {
         title: "Cara kerja kernel",
-        summary: "Lakukan system call, ganti-ganti proses, dan lihat kenapa aplikasi tidak bisa menyentuh hardware",
+        summary: "Lakukan system call dan lihat kenapa aplikasi tak bisa menyentuh hardware",
         topic: "Sistem",
       },
     },
@@ -913,12 +928,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How RAM works",
-        summary: "Store bytes at addresses, watch a cache hit and miss, then run out of memory",
+        summary: "Store bytes at addresses, then hit and miss the cache",
         topic: "Systems",
       },
       id: {
         title: "Cara kerja RAM",
-        summary: "Simpan byte di alamat, lihat cache hit dan miss, lalu kehabisan memori",
+        summary: "Simpan byte di alamat, lalu kena cache hit dan miss",
         topic: "Sistem",
       },
     },
@@ -931,12 +946,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How DNS works",
-        summary: "Type a domain, follow the lookup from resolver to root to the name server, then watch the cache skip it all",
+        summary: "Follow a domain lookup to its name server, then cache it",
         topic: "Networking",
       },
       id: {
         title: "Cara kerja DNS",
-        summary: "Ketik domain, ikuti pencariannya dari resolver ke root ke name server, lalu lihat cache melewati semuanya",
+        summary: "Ikuti pencarian domain sampai name server, lalu simpan di cache",
         topic: "Jaringan",
       },
     },
@@ -949,12 +964,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How TCP delivers data",
-        summary: "Open a connection with a three-way handshake, then drop a packet and watch it get resent",
+        summary: "Open a connection, drop a packet, and watch it resend",
         topic: "Networking",
       },
       id: {
         title: "Cara TCP mengirim data",
-        summary: "Buka koneksi dengan three-way handshake, lalu jatuhkan satu paket dan lihat paket itu dikirim ulang",
+        summary: "Buka koneksi, jatuhkan satu paket, dan lihat paket itu dikirim ulang",
         topic: "Jaringan",
       },
     },
@@ -967,12 +982,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How HTTP caching works",
-        summary: "Fetch a file, reuse it while it's fresh, then revalidate it with an ETag",
+        summary: "Reuse a file while it's fresh, then revalidate with an ETag",
         topic: "Performance",
       },
       id: {
         title: "Cara kerja HTTP caching",
-        summary: "Ambil file, pakai ulang selama masih segar, lalu validasi ulang dengan ETag",
+        summary: "Pakai ulang file selama masih segar, lalu validasi ulang dengan ETag",
         topic: "Performa",
       },
     },
@@ -985,12 +1000,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How a CDN works",
-        summary: "Request a page from far away, then from an edge server that already has a copy",
+        summary: "Fetch a page from far away, then from a nearby edge",
         topic: "Performance",
       },
       id: {
         title: "Cara kerja CDN",
-        summary: "Minta halaman dari server yang jauh, lalu dari server edge yang sudah punya salinannya",
+        summary: "Ambil halaman dari jauh, lalu dari server edge terdekat",
         topic: "Performa",
       },
     },
@@ -1003,12 +1018,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How gzip compression works",
-        summary: "Squeeze repeated text into back-references and watch the byte count drop",
+        summary: "Squeeze repeated text into back-references and watch bytes drop",
         topic: "Performance",
       },
       id: {
         title: "Cara kerja kompresi gzip",
-        summary: "Padatkan teks berulang jadi back-reference dan lihat jumlah byte-nya turun",
+        summary: "Ringkas teks berulang jadi back-reference dan lihat jumlah byte turun",
         topic: "Performa",
       },
     },
@@ -1021,12 +1036,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How CORS works",
-        summary: "Call another origin's API, get blocked, then let the server allow it with headers",
+        summary: "Get blocked calling another origin, then let the server allow it",
         topic: "Security",
       },
       id: {
         title: "Cara kerja CORS",
-        summary: "Panggil API dari origin lain, kena blokir, lalu biarkan server mengizinkannya lewat header",
+        summary: "Kena blokir saat memanggil origin lain, lalu izinkan dari server",
         topic: "Keamanan",
       },
     },
@@ -1039,12 +1054,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How cookies and sessions work",
-        summary: "Log in, get a session cookie, and watch the browser send it back on every request",
+        summary: "Log in and watch the browser send your session cookie back",
         topic: "Auth",
       },
       id: {
         title: "Cara kerja cookie dan session",
-        summary: "Login, dapat cookie session, dan lihat browser mengirimnya balik di setiap request",
+        summary: "Login dan lihat browser mengirim balik cookie sesimu",
         topic: "Autentikasi",
       },
     },
@@ -1057,12 +1072,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How OAuth login works",
-        summary: "Sign in with another site, trade a code for a token, and see why the secret stays on the server",
+        summary: "Sign in with another site and trade a code for a token",
         topic: "Auth",
       },
       id: {
         title: "Cara kerja login OAuth",
-        summary: "Masuk lewat situs lain, tukar code dengan token, dan lihat kenapa secret tetap di server",
+        summary: "Masuk lewat situs lain dan tukar kode dengan token",
         topic: "Autentikasi",
       },
     },
@@ -1075,12 +1090,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How passkeys work",
-        summary: "Register a key pair, sign a challenge with your device, then try to replay it",
+        summary: "Sign a challenge with your device, then try to replay it",
         topic: "Auth",
       },
       id: {
         title: "Cara kerja passkey",
-        summary: "Daftarkan pasangan kunci, tanda tangani challenge dengan perangkatmu, lalu coba memutar ulangnya",
+        summary: "Tanda tangani challenge dengan perangkatmu, lalu coba putar ulang",
         topic: "Autentikasi",
       },
     },
@@ -1093,12 +1108,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How hashing works",
-        summary: "Hash some text, change one letter, and see why you can't turn a hash back into the input",
+        summary: "Change one letter and see why a hash can't be reversed",
         topic: "Security",
       },
       id: {
         title: "Cara kerja hashing",
-        summary: "Hash sebuah teks, ubah satu huruf, dan lihat kenapa hash tidak bisa dikembalikan jadi input",
+        summary: "Ubah satu huruf dan lihat kenapa hash tidak bisa dibalik",
         topic: "Keamanan",
       },
     },
@@ -1111,12 +1126,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How SQL injection works",
-        summary: "Log in with a quote mark, break the query, then fix it with parameters",
+        summary: "Break a login query with a quote, then fix it with parameters",
         topic: "Security",
       },
       id: {
         title: "Cara kerja SQL injection",
-        summary: "Login dengan tanda kutip, rusak query-nya, lalu perbaiki dengan parameter",
+        summary: "Rusak query login dengan tanda kutip, lalu perbaiki dengan parameter",
         topic: "Keamanan",
       },
     },
@@ -1129,12 +1144,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How XSS works",
-        summary: "Post a comment that runs a script, then escape it so it shows as plain text",
+        summary: "Post a comment that runs a script, then escape it",
         topic: "Security",
       },
       id: {
         title: "Cara kerja XSS",
-        summary: "Kirim komentar yang menjalankan script, lalu escape supaya tampil sebagai teks biasa",
+        summary: "Kirim komentar yang menjalankan script, lalu escape komentarnya",
         topic: "Keamanan",
       },
     },
@@ -1147,12 +1162,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How CSRF works",
-        summary: "Visit a trap page that submits a form as you, then stop it with a token and SameSite",
+        summary: "Visit a trap page that acts as you, then block it",
         topic: "Security",
       },
       id: {
         title: "Cara kerja CSRF",
-        summary: "Buka halaman jebakan yang mengirim form atas namamu, lalu hentikan dengan token dan SameSite",
+        summary: "Buka halaman jebakan yang beraksi atas namamu, lalu blokir serangannya",
         topic: "Keamanan",
       },
     },
@@ -1165,12 +1180,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How rate limiting works",
-        summary: "Fire requests at an API and watch a token bucket drain, refill and say 429",
+        summary: "Drain a token bucket until the API answers 429",
         topic: "Backend",
       },
       id: {
         title: "Cara kerja rate limiting",
-        summary: "Tembakkan request ke API dan lihat token bucket terkuras, terisi lagi, lalu menjawab 429",
+        summary: "Kuras token bucket sampai API menjawab 429",
         topic: "Backend",
       },
     },
@@ -1183,12 +1198,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How load balancing works",
-        summary: "Spread requests across servers, take one down, and watch traffic route around it",
+        summary: "Spread requests across servers, then take one down",
         topic: "Backend",
       },
       id: {
         title: "Cara kerja load balancing",
-        summary: "Sebar request ke beberapa server, matikan satu, dan lihat trafik dialihkan",
+        summary: "Sebar request ke beberapa server, lalu matikan satu",
         topic: "Backend",
       },
     },
@@ -1201,12 +1216,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How retries and backoff work",
-        summary: "Call a flaky service, retry with exponential backoff and jitter, and stop before you pile on",
+        summary: "Retry a flaky service with backoff and jitter",
         topic: "Backend",
       },
       id: {
         title: "Cara kerja retry dan backoff",
-        summary: "Panggil layanan yang sering gagal, ulangi dengan exponential backoff dan jitter, lalu berhenti sebelum menumpuk",
+        summary: "Ulangi panggilan ke layanan yang sering gagal dengan backoff dan jitter",
         topic: "Backend",
       },
     },
@@ -1219,12 +1234,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How webhooks work",
-        summary: "Let a service call you when something happens, then verify its signature",
+        summary: "Let a service call you, then verify its signature",
         topic: "Backend",
       },
       id: {
         title: "Cara kerja webhook",
-        summary: "Biarkan layanan memanggilmu saat sesuatu terjadi, lalu verifikasi tanda tangannya",
+        summary: "Biarkan layanan memanggilmu, lalu verifikasi tanda tangannya",
         topic: "Backend",
       },
     },
@@ -1237,12 +1252,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How WebSockets work",
-        summary: "Upgrade an HTTP request into an open line and push messages both ways",
+        summary: "Turn one request into a line that talks both ways",
         topic: "Networking",
       },
       id: {
         title: "Cara kerja WebSocket",
-        summary: "Upgrade request HTTP jadi jalur yang tetap terbuka dan kirim pesan dua arah",
+        summary: "Ubah satu request jadi koneksi yang terbuka untuk dua arah",
         topic: "Jaringan",
       },
     },
@@ -1255,12 +1270,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How database indexes work",
-        summary: "Search a table row by row, then jump straight to the row with a B-tree",
+        summary: "Scan every row, then jump straight to the row with a B-tree",
         topic: "Databases",
       },
       id: {
         title: "Cara kerja index database",
-        summary: "Cari di tabel baris demi baris, lalu langsung lompat ke barisnya dengan B-tree",
+        summary: "Periksa tiap baris, lalu lompat langsung ke barisnya dengan B-tree",
         topic: "Basis data",
       },
     },
@@ -1273,12 +1288,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How the JavaScript event loop works",
-        summary: "Step through the call stack, task queue and microtasks to see what runs first",
+        summary: "Step through the stack and queues to see what runs first",
         topic: "JavaScript",
       },
       id: {
         title: "Cara kerja event loop JavaScript",
-        summary: "Telusuri call stack, task queue, dan microtask untuk melihat apa yang jalan duluan",
+        summary: "Telusuri stack dan antrean untuk melihat apa yang jalan duluan",
         topic: "JavaScript",
       },
     },
@@ -1291,12 +1306,12 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How HTTPS works",
-        summary: "Send a password over HTTP and HTTPS, shake hands with TLS, then fake a certificate",
+        summary: "Send a password over HTTP and HTTPS, then fake a certificate",
         topic: "Security",
       },
       id: {
         title: "Cara kerja HTTPS",
-        summary: "Kirim password lewat HTTP dan HTTPS, jabat tangan dengan TLS, lalu palsukan sertifikat",
+        summary: "Kirim password lewat HTTP dan HTTPS, lalu palsukan sertifikat",
         topic: "Keamanan",
       },
     },
@@ -1309,17 +1324,25 @@ export const lessons: Lesson[] = [
     text: {
       en: {
         title: "How JWT login works",
-        summary: "Log in, hash a password with bcrypt, sign a token, then try to forge one",
+        summary: "Hash a password with bcrypt, sign a token, then try to forge one",
         topic: "Auth",
       },
       id: {
         title: "Cara kerja login JWT",
-        summary: "Login, hash password dengan bcrypt, tanda tangani token, lalu coba memalsukannya",
+        summary: "Hash password dengan bcrypt, tanda tangani token, lalu coba memalsukannya",
         topic: "Autentikasi",
       },
     },
   },
 ];
+
+export function trackOf(l: Lesson): Track {
+  const track = tracks.find((t) => (t.topics as readonly string[]).includes(l.text.en.topic));
+  if (!track) throw new Error(`Topic "${l.text.en.topic}" of lesson "${l.slug}" has no track in src/lessons.ts`);
+  return track;
+}
+
+export const trackLessons = (id: TrackId) => lessons.filter((l) => trackOf(l).id === id);
 
 export function getLesson(slug: string) {
   const lesson = lessons.find((l) => l.slug === slug);

@@ -1,83 +1,174 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
-import { lessons } from "../../lessons";
+import { lessons, trackLessons, tracks, type Lesson } from "../../lessons";
 import { localeParams, localePath, ogPath, toLocale, ui } from "../../i18n";
 
 export const getStaticPaths = localeParams;
 
 const locale = toLocale(Astro.params.lang ?? "en");
 const t = ui[locale];
+// One panel with every lesson, then one per track
+const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
+  { value: "all", items: lessons, showTrack: true },
+  ...tracks.map((tr) => ({ value: tr.id, items: trackLessons(tr.id), showTrack: false })),
+];
 ---
 
 <Base locale={locale} title={t.homeTitle} description={t.homeDescription} ogImage={ogPath(locale)} ogAlt={t.homeTitle}>
-  <div class="wrap home-hero">
-    <h1>{t.homeHeading}</h1>
-    <p>{t.homeLead}</p>
-  </div>
+  <div class="wrap flt">
+    <div class="flt-hero">
+      <h1>{t.homeHeading}</h1>
+      <p>{t.homeLead}</p>
+    </div>
 
-  <section class="wrap" aria-labelledby="lessons-h">
-    <h2 id="lessons-h" class="list-label">{t.lessons}</h2>
-    <ul class="lessons">
+    <ui-tabs default-value="all" class="flt-tabs">
+      <ui-tabs-list aria-label={t.tracks} class="tab-list">
+        <ui-tabs-tab value="all">
+          <button type="button" class="tab">
+            {t.allTracks} <span class="tab-count">{lessons.length}</span>
+          </button>
+        </ui-tabs-tab>
+        {
+          tracks.map((tr) => (
+            <ui-tabs-tab value={tr.id}>
+              <button type="button" class="tab">
+                <ui-tabs-tab-icon>
+                  <Icon name={tr.icon} />
+                </ui-tabs-tab-icon>
+                {tr.text[locale]} <span class="tab-count">{trackLessons(tr.id).length}</span>
+              </button>
+            </ui-tabs-tab>
+          ))
+        }
+        <ui-tabs-indicator class="tab-bar"></ui-tabs-indicator>
+      </ui-tabs-list>
+
       {
-        lessons.map((l, i) => (
-          <li>
-            <a class="lesson-row" href={localePath(locale, `/${l.slug}/`)}>
-              <span class="lesson-num">{String(lessons.length - i).padStart(2, "0")}</span>
-              <span class="lesson-icon" aria-hidden="true">
-                <Icon name={l.icon} />
-              </span>
-              <span class="lesson-text">
-                <span class="lesson-title">{l.text[locale].title}</span>
-                <span class="lesson-summary">{l.text[locale].summary}</span>
-              </span>
-              <span class="lesson-meta">
-                {l.text[locale].topic} · {t.minutes(l.minutes)}
-              </span>
-              <span class="lesson-go" aria-hidden="true">
-                <Icon name="arrow" />
-              </span>
-            </a>
-          </li>
+        panels.map((p) => (
+          <ui-tabs-panel value={p.value} class="panel">
+            <ul class="rows">
+              {p.items.map((l) => (
+                <li>
+                  <a class="row" href={localePath(locale, `/${l.slug}/`)}>
+                    <span class="row-icon" aria-hidden="true">
+                      <Icon name={l.icon} />
+                    </span>
+                    <span class="row-text">
+                      <span class="row-title">{l.text[locale].title}</span>
+                      <span class="row-summary">{l.text[locale].summary}</span>
+                    </span>
+                    <span class="row-meta">
+                      {p.showTrack && <span>{l.text[locale].topic}</span>}
+                      <span class="row-min">{t.minutes(l.minutes)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </ui-tabs-panel>
         ))
       }
-    </ul>
-  </section>
+    </ui-tabs>
+  </div>
 </Base>
 
+<script>
+  import "@ui-sdk/web/tabs";
+
+  // The selected track lives in the hash (#security), so reload, Back and shared links keep it
+  const tabs = document.querySelector("ui-tabs") as (HTMLElement & { value: string | null }) | null;
+  const values = [...document.querySelectorAll("ui-tabs-tab")].map((el) => el.getAttribute("value"));
+  const fromHash = () => {
+    if (!tabs) return;
+    const v = location.hash.slice(1);
+    // Leave other hashes alone, like the skip link's #main
+    if (v && v !== "all" && !values.includes(v)) return;
+    const next = v || "all";
+    if (tabs.value !== next) tabs.value = next;
+    else if (v === "all") history.replaceState(null, "", location.pathname + location.search);
+  };
+  tabs?.addEventListener("valuechange", (e) => {
+    const value = (e as CustomEvent<{ value: string }>).detail.value;
+    history.replaceState(null, "", value === "all" ? location.pathname + location.search : `#${value}`);
+  });
+  addEventListener("hashchange", fromHash);
+  fromHash();
+</script>
+
 <style>
-  .home-hero { padding-top: 96px; padding-bottom: 64px; }
-  .home-hero h1 { font-size: 56px; line-height: 1.06; font-weight: 510; letter-spacing: -0.022em; max-width: 760px; margin-left: -2px; }
-  .home-hero p { margin: 16px 0 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
-  .list-label { font: 500 12px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 12px; }
-  .lessons { list-style: none; margin: 0 0 96px; padding: 0; border-top: 1px solid var(--hair); }
-  .lessons li { border-bottom: 1px solid var(--hair); }
-  .lesson-row {
-    display: grid; grid-template-columns: 28px 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 16px;
-    padding: 20px 12px; margin: 0 -12px; border-radius: 12px;
-    text-decoration: none; color: inherit;
+  .flt { padding-top: 96px; padding-bottom: 96px; }
+  .flt-hero h1 { font-size: 56px; line-height: 1.06; font-weight: 510; letter-spacing: -0.022em; max-width: 760px; margin-left: -2px; }
+  .flt-hero p { margin: 16px 0 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+
+  .flt-tabs { display: block; margin-top: 64px; }
+  /* Geist-style line tabs: plain labels with an icon and a count on one hairline, a 2px bar under the active one */
+  .tab-list { position: relative; display: flex; gap: 4px; box-shadow: inset 0 -1px var(--hair); overflow-x: auto; scrollbar-width: none; }
+  .tab-list::-webkit-scrollbar { display: none; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px;
+    border: 0; background: none; color: var(--muted); font: 510 14px/1 var(--sans); white-space: nowrap; cursor: pointer;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    transition: color 150ms var(--ease-out);
+  }
+  .tab ui-tabs-tab-icon { display: contents; }
+  .tab :global(svg) { width: 16px; height: 16px; }
+  .tab-count { font: 500 12px/1 var(--mono); color: var(--muted); }
+  .tab[data-selected] { color: var(--text); }
+  /* Before the tabs script runs, All already reads as selected */
+  ui-tabs:not(:defined) ui-tabs-tab[value="all"] .tab { color: var(--text); }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
+  @media (hover: hover) and (pointer: fine) {
+    .tab:hover { color: var(--text); transition-duration: 0ms; }
+  }
+  .tab-bar {
+    /* Ends at the selected tab and clips its start, so it never widens the scrolling strip */
+    position: absolute; bottom: 0; left: 0; height: 2px;
+    width: calc(var(--active-tab-left) + var(--active-tab-width));
+    background: var(--text);
+    clip-path: inset(0 0 0 var(--active-tab-left));
+    transition: clip-path 200ms var(--ease-out), width 200ms var(--ease-out);
+  }
+  .tab-bar:not([data-visible]) { display: none; }
+  .tab-bar[data-activation-direction="none"] { transition: none; }
+
+  /* Before the tabs script runs, only the All panel shows */
+  ui-tabs-panel:not([value="all"]):not([data-selected]) { display: none; }
+  .panel { display: block; }
+  .panel[hidden] { display: none; }
+
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { border-bottom: 1px solid var(--hair); }
+  .row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 20px;
+    padding: 18px 12px; margin: 0 -12px; border-radius: 12px; text-decoration: none; color: inherit;
     transition: background-color 150ms var(--ease-out);
   }
+  .row-icon { color: var(--muted); }
+  .row-icon :global(svg) { width: 20px; height: 20px; display: block; }
+  .row-text { display: grid; gap: 4px; min-width: 0; }
+  .row-title { font: 510 16px/1.3 var(--sans); color: var(--text); letter-spacing: -0.012em; }
+  .row-summary { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .row-meta { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .row-min { min-width: 8ch; text-align: end; }
+  .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row:active { background: rgba(255, 255, 255, 0.03); }
   @media (hover: hover) and (pointer: fine) {
-    .lesson-row:hover { background: rgba(255, 255, 255, 0.03); }
-    .lesson-row:hover .lesson-go { color: var(--text); }
+    .row:hover { background: rgba(255, 255, 255, 0.03); transition-duration: 0ms; }
   }
-  .lesson-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .lesson-num { font: 500 12px/1 var(--mono); color: var(--muted); }
-  .lesson-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--accent); }
-  .lesson-icon :global(svg) { width: 20px; height: 20px; }
-  .lesson-text { display: grid; gap: 4px; min-width: 0; }
-  .lesson-title { font: 510 17px/1.3 var(--sans); color: var(--text); letter-spacing: -0.012em; }
-  .lesson-summary { font-size: 14px; color: var(--muted); line-height: 1.45; }
-  .lesson-meta { font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
-  .lesson-go { color: var(--muted); transition: color 150ms var(--ease-out); }
-  .lesson-go :global(svg) { width: 16px; height: 16px; display: block; }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-bar { transition: none; }
+  }
 
   @media (max-width: 640px) {
-    .home-hero { padding-top: 56px; padding-bottom: 40px; }
-    .home-hero h1 { font-size: 36px; line-height: 1.1; }
-    .home-hero p { font-size: 16px; }
-    .lesson-row { grid-template-columns: 44px minmax(0, 1fr) 16px; gap: 14px; padding: 16px 8px; margin: 0 -8px; }
-    .lesson-num, .lesson-meta { display: none; }
+    .flt { padding-top: 56px; padding-bottom: 64px; }
+    .flt-hero h1 { font-size: 36px; line-height: 1.1; }
+    .flt-hero p { font-size: 16px; }
+    .flt-tabs { margin-top: 40px; }
+    .tab-list { margin: 0 -16px; padding: 0 16px; }
+    .row { grid-template-columns: 20px minmax(0, 1fr); gap: 14px; padding: 16px 8px; margin: 0 -8px; align-items: start; }
+    .row-icon { margin-top: 1px; }
+    .row-meta { grid-column: 2; }
+    .row-min { min-width: 0; text-align: start; }
   }
 </style>
