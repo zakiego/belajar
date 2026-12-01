@@ -1,10 +1,23 @@
 import type { IconName } from "./kit/icons";
 import { localePath, locales as allLocales, type Locale } from "./i18n";
 
-type LessonText = { title: string; summary: string; topic: string };
+type LessonText = { title: string; summary: string };
+
+// Lessons are grouped into tracks that follow a request: find the server, load fast, log in, stay safe, keep the server up.
+export const tracks = [
+  { id: "network", icon: "wifi", text: { en: "Networking", id: "Jaringan" } },
+  { id: "speed", icon: "timer", text: { en: "Speed", id: "Kecepatan" } },
+  { id: "login", icon: "user", text: { en: "Login", id: "Login" } },
+  { id: "security", icon: "shield", text: { en: "Security", id: "Keamanan" } },
+  { id: "servers", icon: "server", text: { en: "Servers", id: "Server" } },
+] as const satisfies readonly { id: string; icon: IconName; text: Record<Locale, string> }[];
+
+export type Track = (typeof tracks)[number];
+export type TrackId = Track["id"];
 
 export type Lesson = {
   slug: string;
+  track: TrackId;
   minutes: number;
   icon: IconName;
   published: string;
@@ -13,265 +26,290 @@ export type Lesson = {
   text: Record<Locale, LessonText>;
 };
 
-// Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
+// In track order, so "Next" walks a track. A translated lesson's page lives at src/pages/[...lang]/<slug>/index.astro,
+// an English-only one at src/pages/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
     slug: "dns",
+    track: "network",
     minutes: 8,
     icon: "globe",
     published: "2026-12-02",
     locales: ["en"],
     text: {
-      en: { title: "How DNS works", summary: "Type a domain, follow the lookup from resolver to root to the name server, then watch the cache skip it all", topic: "Networking" },
-      id: { title: "Cara kerja DNS", summary: "Ketik domain, ikuti pencariannya dari resolver ke root sampai name server, lalu lihat cache melewati semuanya", topic: "Jaringan" },
+      en: { title: "How DNS works", summary: "Follow a domain lookup to its name server, then cache it" },
+      id: { title: "Cara kerja DNS", summary: "Ikuti pencarian domain sampai name server, lalu simpan di cache" },
     },
   },
   {
     slug: "tcp",
+    track: "network",
     minutes: 9,
     icon: "router",
     published: "2026-12-02",
     locales: ["en"],
     text: {
-      en: { title: "How TCP delivers data", summary: "Open a connection with a three-way handshake, then drop a packet and watch it get resent", topic: "Networking" },
-      id: { title: "Cara TCP mengirim data", summary: "Buka koneksi dengan three-way handshake, lalu jatuhkan satu paket dan lihat paket itu dikirim ulang", topic: "Jaringan" },
-    },
-  },
-  {
-    slug: "http-caching",
-    minutes: 8,
-    icon: "archive",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How HTTP caching works", summary: "Fetch a file, reuse it while it's fresh, then revalidate it with an ETag", topic: "Performance" },
-      id: { title: "Cara kerja cache HTTP", summary: "Ambil file, pakai lagi selama masih segar, lalu validasi ulang dengan ETag", topic: "Performa" },
-    },
-  },
-  {
-    slug: "cdn",
-    minutes: 7,
-    icon: "cloud",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How a CDN works", summary: "Request a page from far away, then from an edge server that already has a copy", topic: "Performance" },
-      id: { title: "Cara kerja CDN", summary: "Minta halaman dari server yang jauh, lalu dari server edge yang sudah punya salinannya", topic: "Performa" },
-    },
-  },
-  {
-    slug: "compression",
-    minutes: 8,
-    icon: "layers",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How gzip compression works", summary: "Squeeze repeated text into back-references and watch the byte count drop", topic: "Performance" },
-      id: { title: "Cara kerja kompresi gzip", summary: "Ringkas teks berulang jadi back-reference dan lihat jumlah byte turun", topic: "Performa" },
-    },
-  },
-  {
-    slug: "cors",
-    minutes: 9,
-    icon: "arrow-left-right",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How CORS works", summary: "Call another origin's API, get blocked, then let the server allow it with headers", topic: "Security" },
-      id: { title: "Cara kerja CORS", summary: "Panggil API dari origin lain, kena blokir, lalu biarkan server mengizinkannya lewat header", topic: "Keamanan" },
-    },
-  },
-  {
-    slug: "cookies",
-    minutes: 8,
-    icon: "cookie",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How cookies and sessions work", summary: "Log in, get a session cookie, and watch the browser send it back on every request", topic: "Auth" },
-      id: { title: "Cara kerja cookie dan sesi", summary: "Login, dapat cookie sesi, dan lihat browser mengirimnya lagi di setiap request", topic: "Autentikasi" },
-    },
-  },
-  {
-    slug: "oauth",
-    minutes: 10,
-    icon: "log-in",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How OAuth login works", summary: "Sign in with another site, trade a code for a token, and see why the secret stays on the server", topic: "Auth" },
-      id: { title: "Cara kerja login OAuth", summary: "Masuk lewat situs lain, tukar kode dengan token, dan lihat kenapa secret tetap di server", topic: "Autentikasi" },
-    },
-  },
-  {
-    slug: "passkeys",
-    minutes: 9,
-    icon: "fingerprint",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How passkeys work", summary: "Register a key pair, sign a challenge with your device, then try to replay it", topic: "Auth" },
-      id: { title: "Cara kerja passkey", summary: "Daftarkan pasangan kunci, tanda tangani challenge dengan perangkatmu, lalu coba memutarnya ulang", topic: "Autentikasi" },
-    },
-  },
-  {
-    slug: "hashing",
-    minutes: 7,
-    icon: "hash",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How hashing works", summary: "Hash some text, change one letter, and see why you can't turn a hash back into the input", topic: "Security" },
-      id: { title: "Cara kerja hashing", summary: "Hash sebuah teks, ubah satu huruf, dan lihat kenapa hash tidak bisa dibalik jadi input", topic: "Keamanan" },
-    },
-  },
-  {
-    slug: "sql-injection",
-    minutes: 8,
-    icon: "syringe",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How SQL injection works", summary: "Log in with a quote mark, break the query, then fix it with parameters", topic: "Security" },
-      id: { title: "Cara kerja SQL injection", summary: "Login dengan tanda kutip, rusak query-nya, lalu perbaiki dengan parameter", topic: "Keamanan" },
-    },
-  },
-  {
-    slug: "xss",
-    minutes: 8,
-    icon: "code",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How XSS works", summary: "Post a comment that runs a script, then escape it so it shows as plain text", topic: "Security" },
-      id: { title: "Cara kerja XSS", summary: "Kirim komentar yang menjalankan script, lalu escape supaya tampil sebagai teks biasa", topic: "Keamanan" },
-    },
-  },
-  {
-    slug: "csrf",
-    minutes: 9,
-    icon: "mouse-pointer-click",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How CSRF works", summary: "Visit a trap page that submits a form as you, then stop it with a token and SameSite", topic: "Security" },
-      id: { title: "Cara kerja CSRF", summary: "Buka halaman jebakan yang mengirim form atas namamu, lalu hentikan dengan token dan SameSite", topic: "Keamanan" },
-    },
-  },
-  {
-    slug: "rate-limiting",
-    minutes: 7,
-    icon: "gauge",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How rate limiting works", summary: "Fire requests at an API and watch a token bucket drain, refill and say 429", topic: "Backend" },
-      id: { title: "Cara kerja rate limiting", summary: "Tembakkan request ke API dan lihat token bucket terkuras, terisi lagi, lalu menjawab 429", topic: "Backend" },
-    },
-  },
-  {
-    slug: "load-balancing",
-    minutes: 8,
-    icon: "split",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How load balancing works", summary: "Spread requests across servers, take one down, and watch traffic route around it", topic: "Backend" },
-      id: { title: "Cara kerja load balancing", summary: "Sebar request ke beberapa server, matikan satu, dan lihat trafik mengalir memutarinya", topic: "Backend" },
-    },
-  },
-  {
-    slug: "retries",
-    minutes: 8,
-    icon: "rotate-ccw",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How retries and backoff work", summary: "Call a flaky service, retry with exponential backoff and jitter, and stop before you pile on", topic: "Backend" },
-      id: { title: "Cara kerja retry dan backoff", summary: "Panggil layanan yang sering gagal, ulangi dengan exponential backoff dan jitter, dan berhenti sebelum menumpuk", topic: "Backend" },
-    },
-  },
-  {
-    slug: "webhooks",
-    minutes: 8,
-    icon: "inbox",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How webhooks work", summary: "Let a service call you when something happens, then verify its signature", topic: "Backend" },
-      id: { title: "Cara kerja webhook", summary: "Biarkan layanan memanggilmu saat sesuatu terjadi, lalu verifikasi tanda tangannya", topic: "Backend" },
-    },
-  },
-  {
-    slug: "websockets",
-    minutes: 8,
-    icon: "zap",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How WebSockets work", summary: "Upgrade an HTTP request into an open line and push messages both ways", topic: "Networking" },
-      id: { title: "Cara kerja WebSocket", summary: "Upgrade request HTTP jadi jalur yang tetap terbuka dan kirim pesan dua arah", topic: "Jaringan" },
-    },
-  },
-  {
-    slug: "database-indexes",
-    minutes: 9,
-    icon: "search",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How database indexes work", summary: "Search a table row by row, then jump straight to the row with a B-tree", topic: "Databases" },
-      id: { title: "Cara kerja index database", summary: "Cari di tabel baris demi baris, lalu lompat langsung ke barisnya dengan B-tree", topic: "Database" },
-    },
-  },
-  {
-    slug: "event-loop",
-    minutes: 10,
-    icon: "repeat",
-    published: "2026-12-02",
-    locales: ["en"],
-    text: {
-      en: { title: "How the JavaScript event loop works", summary: "Step through the call stack, task queue and microtasks to see what runs first", topic: "JavaScript" },
-      id: { title: "Cara kerja event loop JavaScript", summary: "Telusuri call stack, task queue dan microtask untuk melihat apa yang jalan duluan", topic: "JavaScript" },
+      en: { title: "How TCP delivers data", summary: "Open a connection, drop a packet, and watch it resend" },
+      id: { title: "Cara TCP mengirim data", summary: "Buka koneksi, jatuhkan satu paket, dan lihat paket itu dikirim ulang" },
     },
   },
   {
     slug: "https",
+    track: "network",
     minutes: 10,
     icon: "lock",
     published: "2026-12-01",
     text: {
       en: {
         title: "How HTTPS works",
-        summary: "Send a password over HTTP and HTTPS, shake hands with TLS, then fake a certificate",
-        topic: "Security",
+        summary: "Send a password over HTTP and HTTPS, then fake a certificate"
       },
       id: {
         title: "Cara kerja HTTPS",
-        summary: "Kirim password lewat HTTP dan HTTPS, jabat tangan dengan TLS, lalu palsukan sertifikat",
-        topic: "Keamanan",
+        summary: "Kirim password lewat HTTP dan HTTPS, lalu palsukan sertifikat"
       },
     },
   },
   {
+    slug: "websockets",
+    track: "network",
+    minutes: 8,
+    icon: "zap",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How WebSockets work", summary: "Turn one request into a line that talks both ways" },
+      id: { title: "Cara kerja WebSocket", summary: "Ubah satu request jadi koneksi yang terbuka untuk dua arah" },
+    },
+  },
+  {
+    slug: "http-caching",
+    track: "speed",
+    minutes: 8,
+    icon: "archive",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How HTTP caching works", summary: "Reuse a file while it's fresh, then revalidate with an ETag" },
+      id: { title: "Cara kerja cache HTTP", summary: "Pakai ulang file selama masih segar, lalu validasi ulang dengan ETag" },
+    },
+  },
+  {
+    slug: "cdn",
+    track: "speed",
+    minutes: 7,
+    icon: "cloud",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How a CDN works", summary: "Fetch a page from far away, then from a nearby edge" },
+      id: { title: "Cara kerja CDN", summary: "Ambil halaman dari jauh, lalu dari server edge terdekat" },
+    },
+  },
+  {
+    slug: "compression",
+    track: "speed",
+    minutes: 8,
+    icon: "layers",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How gzip compression works", summary: "Squeeze repeated text into back-references and watch bytes drop" },
+      id: { title: "Cara kerja kompresi gzip", summary: "Ringkas teks berulang jadi back-reference dan lihat jumlah byte turun" },
+    },
+  },
+  {
+    slug: "hashing",
+    track: "login",
+    minutes: 7,
+    icon: "hash",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How hashing works", summary: "Change one letter and see why a hash can't be reversed" },
+      id: { title: "Cara kerja hashing", summary: "Ubah satu huruf dan lihat kenapa hash tidak bisa dibalik" },
+    },
+  },
+  {
+    slug: "cookies",
+    track: "login",
+    minutes: 8,
+    icon: "cookie",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How cookies and sessions work", summary: "Log in and watch the browser send your session cookie back" },
+      id: { title: "Cara kerja cookie dan sesi", summary: "Login dan lihat browser mengirim balik cookie sesimu" },
+    },
+  },
+  {
     slug: "jwt",
+    track: "login",
     minutes: 10,
     icon: "key",
     published: "2026-12-01",
     text: {
       en: {
         title: "How JWT login works",
-        summary: "Log in, hash a password with bcrypt, sign a token, then try to forge one",
-        topic: "Auth",
+        summary: "Hash a password with bcrypt, sign a token, then try to forge one"
       },
       id: {
         title: "Cara kerja login JWT",
-        summary: "Login, hash password dengan bcrypt, tanda tangani token, lalu coba memalsukannya",
-        topic: "Autentikasi",
+        summary: "Hash password dengan bcrypt, tanda tangani token, lalu coba memalsukannya"
       },
     },
   },
+  {
+    slug: "oauth",
+    track: "login",
+    minutes: 10,
+    icon: "log-in",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How OAuth login works", summary: "Sign in with another site and trade a code for a token" },
+      id: { title: "Cara kerja login OAuth", summary: "Masuk lewat situs lain dan tukar kode dengan token" },
+    },
+  },
+  {
+    slug: "passkeys",
+    track: "login",
+    minutes: 9,
+    icon: "fingerprint",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How passkeys work", summary: "Sign a challenge with your device, then try to replay it" },
+      id: { title: "Cara kerja passkey", summary: "Tanda tangani challenge dengan perangkatmu, lalu coba putar ulang" },
+    },
+  },
+  {
+    slug: "cors",
+    track: "security",
+    minutes: 9,
+    icon: "arrow-left-right",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How CORS works", summary: "Get blocked calling another origin, then let the server allow it" },
+      id: { title: "Cara kerja CORS", summary: "Kena blokir saat memanggil origin lain, lalu izinkan dari server" },
+    },
+  },
+  {
+    slug: "xss",
+    track: "security",
+    minutes: 8,
+    icon: "code",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How XSS works", summary: "Post a comment that runs a script, then escape it" },
+      id: { title: "Cara kerja XSS", summary: "Kirim komentar yang menjalankan script, lalu escape komentarnya" },
+    },
+  },
+  {
+    slug: "csrf",
+    track: "security",
+    minutes: 9,
+    icon: "mouse-pointer-click",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How CSRF works", summary: "Visit a trap page that acts as you, then block it" },
+      id: { title: "Cara kerja CSRF", summary: "Buka halaman jebakan yang beraksi atas namamu, lalu blokir serangannya" },
+    },
+  },
+  {
+    slug: "sql-injection",
+    track: "security",
+    minutes: 8,
+    icon: "syringe",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How SQL injection works", summary: "Break a login query with a quote, then fix it with parameters" },
+      id: { title: "Cara kerja SQL injection", summary: "Rusak query login dengan tanda kutip, lalu perbaiki dengan parameter" },
+    },
+  },
+  {
+    slug: "rate-limiting",
+    track: "servers",
+    minutes: 7,
+    icon: "gauge",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How rate limiting works", summary: "Drain a token bucket until the API answers 429" },
+      id: { title: "Cara kerja rate limiting", summary: "Kuras token bucket sampai API menjawab 429" },
+    },
+  },
+  {
+    slug: "load-balancing",
+    track: "servers",
+    minutes: 8,
+    icon: "split",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How load balancing works", summary: "Spread requests across servers, then take one down" },
+      id: { title: "Cara kerja load balancing", summary: "Sebar request ke beberapa server, lalu matikan satu" },
+    },
+  },
+  {
+    slug: "retries",
+    track: "servers",
+    minutes: 8,
+    icon: "rotate-ccw",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How retries and backoff work", summary: "Retry a flaky service with backoff and jitter" },
+      id: { title: "Cara kerja retry dan backoff", summary: "Ulangi panggilan ke layanan yang sering gagal dengan backoff dan jitter" },
+    },
+  },
+  {
+    slug: "webhooks",
+    track: "servers",
+    minutes: 8,
+    icon: "inbox",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How webhooks work", summary: "Let a service call you, then verify its signature" },
+      id: { title: "Cara kerja webhook", summary: "Biarkan layanan memanggilmu, lalu verifikasi tanda tangannya" },
+    },
+  },
+  {
+    slug: "database-indexes",
+    track: "servers",
+    minutes: 9,
+    icon: "search",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How database indexes work", summary: "Scan every row, then jump straight to the row with a B-tree" },
+      id: { title: "Cara kerja index database", summary: "Periksa tiap baris, lalu lompat langsung ke barisnya dengan B-tree" },
+    },
+  },
+  {
+    slug: "event-loop",
+    track: "servers",
+    minutes: 10,
+    icon: "repeat",
+    published: "2026-12-02",
+    locales: ["en"],
+    text: {
+      en: { title: "How the JavaScript event loop works", summary: "Step through the stack and queues to see what runs first" },
+      id: { title: "Cara kerja event loop JavaScript", summary: "Telusuri stack dan antrean untuk melihat apa yang jalan duluan" },
+    },
+  },
 ];
+
+export const trackLessons = (id: TrackId) => lessons.filter((l) => l.track === id);
+
+export function getTrack(id: TrackId) {
+  return tracks.find((t) => t.id === id)!;
+}
 
 export function getLesson(slug: string) {
   const lesson = lessons.find((l) => l.slug === slug);
