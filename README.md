@@ -8,6 +8,11 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How hash tables work | [/hash-tables](https://kelas.zakiego.com/hash-tables/) |
+| How binary search works | [/binary-search](https://kelas.zakiego.com/binary-search/) |
+| How Big O notation works | [/big-o](https://kelas.zakiego.com/big-o/) |
+| How recursion works | [/recursion](https://kelas.zakiego.com/recursion/) |
+| How graph search works | [/graph-search](https://kelas.zakiego.com/graph-search/) |
 | How database transactions work | [/transactions](https://kelas.zakiego.com/transactions/) |
 | How SQL joins work | [/sql-joins](https://kelas.zakiego.com/sql-joins/) |
 | How database replication works | [/replication](https://kelas.zakiego.com/replication/) |

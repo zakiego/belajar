@@ -14,6 +14,56 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "hash-tables",
+    minutes: 9,
+    icon: "hash",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How hash tables work", summary: "Hash a key into a bucket, chain the collisions, and watch the table double when it fills up", topic: "Algorithms" },
+      id: { title: "Cara kerja hash table", summary: "Hash key ke bucket, rangkai collision-nya, lalu lihat tabel membesar dua kali lipat saat penuh", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "binary-search",
+    minutes: 7,
+    icon: "search",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How binary search works", summary: "Halve a sorted array until one cell is left, then break it with unsorted data", topic: "Algorithms" },
+      id: { title: "Cara kerja binary search", summary: "Belah dua array yang urut sampai tersisa satu sel, lalu rusak dengan data yang tidak urut", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "big-o",
+    minutes: 8,
+    icon: "gauge",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How Big O notation works", summary: "Count the steps five loops take, then push n to a million and see which ones blow up", topic: "Algorithms" },
+      id: { title: "Cara kerja notasi Big O", summary: "Hitung langkah lima loop, lalu naikkan n sampai sejuta dan lihat mana yang meledak", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "recursion",
+    minutes: 8,
+    icon: "layers",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How recursion works", summary: "Push a frame per call, unwind from the base case, then overflow your browser's real stack", topic: "Algorithms" },
+      id: { title: "Cara kerja rekursi", summary: "Tumpuk satu frame per panggilan, urai dari base case, lalu bikin stack browser kamu overflow", topic: "Algoritma" },
+    },
+  },
+  {
+    slug: "graph-search",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-02",
+    text: {
+      en: { title: "How graph search works", summary: "Walk BFS with a queue and DFS with a stack, then race both through a maze you draw", topic: "Algorithms" },
+      id: { title: "Cara kerja pencarian graph", summary: "Jalankan BFS dengan queue dan DFS dengan stack, lalu adu keduanya di labirin yang kamu gambar", topic: "Algoritma" },
+    },
+  },
+  {
     slug: "transactions",
     minutes: 10,
     icon: "list-checks",
