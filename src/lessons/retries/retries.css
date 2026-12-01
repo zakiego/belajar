@@ -1,0 +1,92 @@
+/* Retries lesson. Shared parts come from lesson.css; everything here is prefixed rt- */
+
+.rt-hint { color: var(--muted); font-weight: 400; }
+.rt-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.rt-result .status { line-height: 1.4; }
+
+/* 01 Timeline of attempts and waits */
+.rt-timeline { padding: 0 14px; }
+.rt-track { position: relative; height: 52px; }
+.rt-track::before { content: ""; position: absolute; left: 0; right: 0; top: 34px; height: 1px; background: var(--line-2); }
+.rt-pin { position: absolute; top: 34px; transform: translate(-50%, -50%); z-index: 1; }
+.rt-dot {
+  display: grid; place-items: center;
+  width: 22px; height: 22px; border-radius: 9999px;
+  font: 500 11px/1 var(--mono);
+  background: var(--l1);
+}
+.rt-dot.bad { color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+.rt-dot.ok { color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+.rt-wait { position: absolute; top: 32px; height: 4px; }
+.rt-fill { position: absolute; inset: 0; border-radius: 9999px; background: var(--amber); opacity: 0.7; transform-origin: left center; }
+.rt-wait-label {
+  position: absolute; left: 50%; bottom: 12px;
+  transform: translateX(-50%);
+  font: 500 11px/1 var(--mono); color: var(--amber); white-space: nowrap;
+}
+.rt-ticks { position: relative; height: 14px; margin-top: 4px; }
+.rt-ticks span { position: absolute; transform: translateX(-50%); font: 500 11px/1 var(--mono); color: var(--muted); }
+.rt-log .check-row { margin-top: 10px; font-size: 13.5px; }
+.rt-at { font: 500 12px/1 var(--mono); color: var(--muted); min-width: 76px; }
+.rt-sum { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* 02 Thundering herd chart */
+.rt-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.rt-knob-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rt-knob-val { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.rt-knobs [data-slot="segmented-control"] { margin-top: 4px; justify-self: start; }
+.rt-herd {
+  position: relative; height: 150px;
+  display: grid; grid-template-columns: repeat(64, minmax(0, 1fr)); gap: 1px;
+  border-bottom: 1px solid var(--line-2);
+}
+.rt-col { position: relative; height: 100%; }
+.rt-col i {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+  border-radius: 1px 1px 0 0;
+  transform-origin: bottom center;
+  transform: scaleY(var(--h, 0));
+  transition: transform 450ms var(--ease-out);
+}
+.rt-col .all { background: var(--red); opacity: 0.75; }
+.rt-col .ok { background: var(--green); }
+.rt-cap { position: absolute; left: 0; right: 0; bottom: var(--cap, 13%); border-top: 1px dashed var(--line-3); z-index: 1; pointer-events: none; }
+.rt-cap span { position: absolute; right: 0; bottom: 4px; font: 500 10px/1 var(--mono); color: var(--muted); }
+.rt-scale { display: flex; justify-content: space-between; margin-top: 6px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.rt-legend { display: flex; gap: 16px; margin-top: 12px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.rt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rt-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.rt-legend .ok { background: var(--green); }
+.rt-legend .bad { background: var(--red); opacity: 0.75; }
+.rt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.rt-stats > div { display: grid; gap: 6px; min-width: 0; }
+.rt-stats .lab { font: 500 11px/1.2 var(--mono); color: var(--muted); }
+.rt-stats .val { font: 510 18px/1 var(--sans); color: var(--text); letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+
+/* 03 Which errors to retry */
+#which [data-slot="segmented-control-item"] { white-space: nowrap; }
+#which .note[hidden] { display: none; }
+.rt-status-line { color: var(--text); }
+.rt-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.rt-chip { font: 500 12px/1 var(--mono); padding: 7px 10px; border-radius: 9999px; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; }
+.rt-chip.bad { color: var(--red); }
+.rt-chip.ok { color: var(--green); }
+.rt-chip.wait { color: var(--amber); background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.rt-arrow { display: grid; color: var(--line-3); }
+.rt-arrow svg { width: 14px; height: 14px; }
+
+/* 04 Idempotency */
+.rt-pay { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+.rt-key { color: var(--amber); }
+.rt-ledger { display: grid; gap: 8px; }
+.rt-ledger > div { display: flex; justify-content: space-between; gap: 10px; font: 400 13px/1.5 var(--mono); color: var(--text-2); }
+.rt-ledger .lab { color: var(--muted); }
+.rt-empty { margin: 0; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .rt-knobs, .rt-pay { grid-template-columns: minmax(0, 1fr); }
+  .rt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rt-herd { height: 120px; }
+  #which [data-slot="segmented-control-item"] { padding: 0 9px; }
+  .rt-at { min-width: 0; }
+}
