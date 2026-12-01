@@ -1,0 +1,54 @@
+/* The session id gets one color everywhere it shows up */
+.sid, .pipe-box .v.sid { color: var(--amber); }
+
+/* Raw HTTP headers */
+.http { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
+.http .k, .set-cookie .k { color: var(--muted); }
+.compare .val.off { color: var(--muted); }
+.cookie-note[hidden] { display: none; }
+
+/* Attribute controls */
+.attrs { display: grid; gap: 10px; }
+.attr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.attr [data-slot="field-label"] { font: 500 13px/1 var(--mono); color: var(--text-2); }
+#attributes [data-slot="segmented-control-item"] { white-space: nowrap; }
+
+#attributes [data-slot="switch"] {
+  position: relative; flex: none; display: inline-flex; align-items: center;
+  width: 38px; height: 22px; padding: 3px; border-radius: 9999px;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+#attributes [data-slot="switch"][data-checked] { background: var(--text-2); box-shadow: inset 0 0 0 1px var(--text-2); }
+#attributes [data-slot="switch"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#attributes [data-slot="switch-thumb"] {
+  width: 16px; height: 16px; border-radius: 9999px;
+  background: var(--muted);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+#attributes [data-slot="switch-thumb"][data-checked] { transform: translateX(16px); background: var(--bg); }
+
+/* The live Set-Cookie header */
+.set-cookie { margin: 0; font: 400 13px/1.6 var(--mono); color: var(--text-2); word-break: break-all; }
+.set-cookie span[data-a] { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
+.set-cookie span.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
+
+/* Who gets the cookie */
+.reqs { display: grid; margin-top: 18px; border-top: 1px solid var(--hair); }
+.req {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -8px; padding: 9px 8px; border-radius: 6px;
+  box-shadow: inset 0 -1px 0 var(--hair);
+  transition: background-color 600ms var(--ease-out);
+}
+.req.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
+.req-what { min-width: 0; display: grid; gap: 3px; }
+.req-what span { font-size: 13.5px; line-height: 1.3; color: var(--text-2); }
+.req-what code { font: 400 12px/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.req .status { flex: none; }
+.status.off { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .attr [data-slot="segmented-control-item"] { padding: 0 10px; }
+}
