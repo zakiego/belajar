@@ -3,7 +3,7 @@ import "@fontsource-variable/inter/opsz.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "../styles/global.css";
-import Icon from "../components/Icon.astro";
+import { markSvg } from "../brand";
 
 interface Props {
   title: string;
@@ -52,7 +52,7 @@ const image = new URL(ogImage, Astro.site).href;
     <header class="top">
       <div class="wrap">
         <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true"><Icon name="cap" /></span>
+          <span class="brand-mark" aria-hidden="true"><Fragment set:html={markSvg()} /></span>
           Kelas
         </a>
         <a class="top-link" href="https://github.com/zakiego/kelas" rel="noopener">Source ↗</a>

@@ -13,6 +13,7 @@ Kelas is a static Astro site of interactive lessons, served at https://kelas.zak
 ```
 src/
   lessons.ts           lesson registry: the home list, share images and next-lesson links read it
+  brand.ts             the Kelas mark (hand-drawn notebook): header, favicon, touch icon, share cards
   layouts/Base.astro   head tags, site header and footer
   layouts/Lesson.astro lesson hero, back link, next lesson
   components/          Demo, Stage, StepStage, FlowNodes, CodeBlock, Icon
