@@ -1,12 +1,16 @@
 // Code shown beside each demo. A trailing //#tag marks the lines a step lights up.
+// Comments come from copy.ts so they follow the page language.
+import type { WebsocketsCopy } from "./copy";
 
-export const client = `// the browser runs the handshake for you
+export const samples = (c: WebsocketsCopy["code"]) => {
+
+const client = `// ${c.runsHandshake}
 const ws = new WebSocket("wss://chat.test/room"); //#request
-// it checks Sec-WebSocket-Accept before onopen //#check
+// ${c.checksAccept} //#check
 ws.onopen = () => ws.send("hello");               //#open
 ws.onmessage = (e) => console.log(e.data);        //#open`;
 
-export const server = `const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"; //#accept
+const server = `const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"; //#accept
 
 server.on("upgrade", (req, socket) => {            //#request
   const key = req.headers["sec-websocket-key"];    //#request
@@ -16,15 +20,15 @@ server.on("upgrade", (req, socket) => {            //#request
     "Upgrade: websocket\\r\\nConnection: Upgrade\\r\\n" + //#switch
     \`Sec-WebSocket-Accept: \${accept}\\r\\n\\r\\n\`,   //#switch
   );
-  // the socket stays open for frames               //#open
+  // ${c.staysOpen}               //#open
 });`;
 
-export const chatClient = `const ws = new WebSocket("wss://chat.test/room");
+const chatClient = `const ws = new WebSocket("wss://chat.test/room");
 
 form.onsubmit = () => ws.send(input.value);       //#send
 ws.onmessage = (e) => addLine(e.data);            //#receive`;
 
-export const chatServer = `wss.on("connection", (ws) => {
+const chatServer = `wss.on("connection", (ws) => {
   ws.on("message", (data) => {                     //#relay
     for (const peer of wss.clients) {              //#relay
       if (peer !== ws) peer.send(data);            //#relay
@@ -32,12 +36,12 @@ export const chatServer = `wss.on("connection", (ws) => {
   });
 });
 
-// nobody asked: the server sends when it has news
+// ${c.nobodyAsked}
 match.on("goal", (score) => {                      //#push
   for (const peer of wss.clients) peer.send(score); //#push
 });`;
 
-export const frame = `function frame(text, fromBrowser) {
+const frame = `function frame(text, fromBrowser) {
   const payload = new TextEncoder().encode(text);  //#payload
   const head = [0x81];       // FIN + opcode 1 (text) //#fin
   head.push((fromBrowser ? 0x80 : 0) | payload.length); //#len
@@ -48,18 +52,21 @@ export const frame = `function frame(text, fromBrowser) {
   return [...head, ...mask, ...masked];            //#client
 }`;
 
-export const compare = `// polling: ask again and again
+const compare = `// ${c.polling}
 setInterval(async () => {                          //#poll
   const res = await fetch("/messages?since=" + last); //#poll
   show(await res.json());                          //#poll
 }, 5000);                                          //#poll
 
-// long polling: the server holds the request until there's news
+// ${c.longPolling}
 while (true) {                                     //#long
   const res = await fetch("/messages/wait");       //#long
   show(await res.json());                          //#long
 }
 
-// WebSocket: one request, then the server pushes
+// ${c.websocket}
 const ws = new WebSocket("wss://chat.test/room");  //#ws
 ws.onmessage = (e) => show(e.data);                //#ws`;
+
+  return { client, server, chatClient, chatServer, frame, compare };
+};

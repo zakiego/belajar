@@ -1,22 +1,30 @@
 ---
-import "../../lessons/websockets/websockets.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/websockets/code";
+import "../../../lessons/websockets/websockets.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/websockets/code";
+import { copy } from "../../../lessons/websockets/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="websockets" description="Click through the handshake that turns one HTTP request into an open line. Then chat over it, look inside a frame, and count what polling costs instead.">
-  <Demo id="upgrade" title="Upgrade a request into a WebSocket" first>
+<Lesson locale={locale} slug="websockets" description={t.description}>
+  <Demo id="upgrade" title={t.upgradeTitle} first>
     <StepStage id="flow-upgrade">
       <FlowNodes
         duo
         nodes={[
-          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "browser", icon: "monitor", label: t.browser },
           { id: "server", icon: "server", label: "chat.test" },
         ]}
       />
@@ -27,23 +35,23 @@ import * as code from "../../lessons/websockets/code";
     </Fragment>
   </Demo>
 
-  <Demo id="chat" title="Talk both ways" muted="over the open line">
+  <Demo id="chat" title={t.chatTitle} muted={t.chatMuted}>
     <Stage>
       <div class="stage-body solo" id="chat-stage">
         <FlowNodes
           nodes={[
             { id: "ana", icon: "monitor", label: "Ana" },
-            { id: "server", icon: "server", label: "Server" },
+            { id: "server", icon: "server", label: t.server },
             { id: "ben", icon: "smartphone", label: "Ben" },
           ]}
         />
         <div class="ws-screens">
-          <div class="ws-screen"><div class="panel-label">Ana's screen</div><ol id="screen-ana"></ol></div>
-          <div class="ws-screen"><div class="panel-label">Ben's screen</div><ol id="screen-ben"></ol></div>
+          <div class="ws-screen"><div class="panel-label">{t.anaScreen}</div><ol id="screen-ana"></ol></div>
+          <div class="ws-screen"><div class="panel-label">{t.benScreen}</div><ol id="screen-ben"></ol></div>
         </div>
         <div class="ws-chat-controls">
           <ui-field class="field">
-            <ui-field-label>Send as</ui-field-label>
+            <ui-field-label>{t.sendAs}</ui-field-label>
             <ui-segmented-control id="chat-from" default-value="ana">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
               <ui-segmented-control-item value="ana">Ana</ui-segmented-control-item>
@@ -51,14 +59,14 @@ import * as code from "../../lessons/websockets/code";
             </ui-segmented-control>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Message</ui-field-label>
-            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="chat-input" placeholder="Say something" maxlength="40" autocomplete="off" spellcheck="false" /></ui-input>
+            <ui-field-label>{t.message}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="chat-input" placeholder={t.chatPlaceholder} maxlength="40" autocomplete="off" spellcheck="false" /></ui-input>
           </ui-field>
-          <ui-button id="chat-send" disabled focusable-when-disabled><button type="button" class="btn btn-primary">Send</button></ui-button>
+          <ui-button id="chat-send" disabled focusable-when-disabled><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
         </div>
         <div class="ws-result">
           <span class="status" id="chat-status" aria-live="polite"></span>
-          <ui-button id="chat-push"><button type="button" class="btn btn-secondary">Server pushes a score</button></ui-button>
+          <ui-button id="chat-push"><button type="button" class="btn btn-secondary">{t.pushScore}</button></ui-button>
         </div>
       </div>
     </Stage>
@@ -68,30 +76,30 @@ import * as code from "../../lessons/websockets/code";
     </Fragment>
   </Demo>
 
-  <Demo id="frame" title="Inside a frame" muted="a few bytes of header, then your text">
+  <Demo id="frame" title={t.frameTitle} muted={t.frameMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="ws-frame-controls">
           <ui-field class="field">
-            <ui-field-label>Message</ui-field-label>
-            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="frame-input" placeholder="Write anything" maxlength="60" autocomplete="off" spellcheck="false" /></ui-input>
+            <ui-field-label>{t.message}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="frame-input" placeholder={t.framePlaceholder} maxlength="60" autocomplete="off" spellcheck="false" /></ui-input>
           </ui-field>
           <ui-field class="field">
-            <ui-field-label>Sent by</ui-field-label>
+            <ui-field-label>{t.sentBy}</ui-field-label>
             <ui-segmented-control id="frame-from" default-value="browser">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="browser">Browser</ui-segmented-control-item>
-              <ui-segmented-control-item value="server">Server</ui-segmented-control-item>
+              <ui-segmented-control-item value="browser">{t.browser}</ui-segmented-control-item>
+              <ui-segmented-control-item value="server">{t.server}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">Bytes on the wire</div>
+          <div class="panel-label">{t.bytesOnWire}</div>
           <p class="ws-bytes" id="frame-bytes"></p>
           <div class="ws-legend" aria-hidden="true">
-            <span><i class="h"></i>header</span>
-            <span><i class="m"></i>mask key</span>
-            <span><i class="p"></i>payload</span>
+            <span><i class="h"></i>{t.legendHeader}</span>
+            <span><i class="m"></i>{t.legendMask}</span>
+            <span><i class="p"></i>{t.legendPayload}</span>
           </div>
           <div class="compare" id="frame-parts"></div>
         </div>
@@ -105,22 +113,22 @@ import * as code from "../../lessons/websockets/code";
     </Fragment>
   </Demo>
 
-  <Demo id="polling" title="Why not just poll?" muted="count the requests for one minute">
+  <Demo id="polling" title={t.pollingTitle} muted={t.pollingMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="ws-cmp-controls">
           <ui-field class="field">
-            <ui-field-label>Look at</ui-field-label>
+            <ui-field-label>{t.lookAt}</ui-field-label>
             <ui-segmented-control id="cmp-method" default-value="poll">
               <ui-segmented-control-indicator></ui-segmented-control-indicator>
-              <ui-segmented-control-item value="poll">Polling</ui-segmented-control-item>
-              <ui-segmented-control-item value="long">Long polling</ui-segmented-control-item>
-              <ui-segmented-control-item value="ws">WebSocket</ui-segmented-control-item>
+              <ui-segmented-control-item value="poll">{t.polling}</ui-segmented-control-item>
+              <ui-segmented-control-item value="long">{t.longPolling}</ui-segmented-control-item>
+              <ui-segmented-control-item value="ws">{t.websocket}</ui-segmented-control-item>
             </ui-segmented-control>
           </ui-field>
           <ui-field>
             <div class="ws-rate">
-              <ui-field-label>Messages per minute</ui-field-label>
+              <ui-field-label>{t.perMinute}</ui-field-label>
               <span class="ws-rate-now" id="rate-now">0</span>
             </div>
             <ui-slider id="rate-slider" default-value="0" min="0" max="30" step="1">
@@ -135,27 +143,27 @@ import * as code from "../../lessons/websockets/code";
         </div>
         <div class="ws-lanes" id="lanes">
           <div class="ws-lane" data-lane="poll">
-            <div class="ws-lane-head"><span class="ws-lane-name">Polling <small>every 5 s</small></span></div>
+            <div class="ws-lane-head"><span class="ws-lane-name">{t.polling} <small>{t.every5s}</small></span></div>
             <div class="ws-track" data-track></div>
             <div class="ws-stats" data-stats></div>
           </div>
           <div class="ws-lane" data-lane="long">
-            <div class="ws-lane-head"><span class="ws-lane-name">Long polling <small>30 s timeout</small></span></div>
+            <div class="ws-lane-head"><span class="ws-lane-name">{t.longPolling} <small>{t.timeout30s}</small></span></div>
             <div class="ws-track" data-track></div>
             <div class="ws-stats" data-stats></div>
           </div>
           <div class="ws-lane" data-lane="ws">
-            <div class="ws-lane-head"><span class="ws-lane-name">WebSocket <small>one connection</small></span></div>
+            <div class="ws-lane-head"><span class="ws-lane-name">{t.websocket} <small>{t.oneConnection}</small></span></div>
             <div class="ws-track" data-track></div>
             <div class="ws-stats" data-stats></div>
           </div>
         </div>
         <div class="ws-legend ws-scale" aria-hidden="true">
-          <span><i class="req"></i>request held open</span>
-          <span><i class="msg"></i>message ready on the server</span>
+          <span><i class="req"></i>{t.heldOpen}</span>
+          <span><i class="msg"></i>{t.messageReady}</span>
           <span class="ws-scale-end">60 s</span>
         </div>
-        <p class="note"><Icon name="warning" />Every HTTP request carries its full headers. A WebSocket frame header is 2 bytes</p>
+        <p class="note"><Icon name="warning" />{t.headersNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -165,5 +173,5 @@ import * as code from "../../lessons/websockets/code";
 </Lesson>
 
 <script>
-  import "../../lessons/websockets/main";
+  import "../../../lessons/websockets/main";
 </script>
