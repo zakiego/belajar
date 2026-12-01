@@ -1,25 +1,33 @@
 ---
-import "../../lessons/oauth/oauth.css";
-import Lesson from "../../layouts/Lesson.astro";
-import Demo from "../../components/Demo.astro";
-import Stage from "../../components/Stage.astro";
-import StepStage from "../../components/StepStage.astro";
-import FlowNodes from "../../components/FlowNodes.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import Icon from "../../components/Icon.astro";
-import * as code from "../../lessons/oauth/code";
-import { SCOPES } from "../../lessons/oauth/scopes";
+import "../../../lessons/oauth/oauth.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/oauth/code";
+import { copy } from "../../../lessons/oauth/copy";
+import { SCOPES } from "../../../lessons/oauth/scopes";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
 ---
 
-<Lesson locale="en" slug="oauth" description="Click through a Log in with Photos flow one step at a time. See how a one-time code becomes a token on the server, what scopes let the token do, and how PKCE and state stop a stolen or forged callback.">
-  <Demo id="flow" title="Log in with another site" first>
+<Lesson locale={locale} slug="oauth" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
     <StepStage id="flow-oauth">
       <FlowNodes
         nodes={[
-          { id: "browser", icon: "monitor", label: "Browser" },
+          { id: "browser", icon: "monitor", label: t.browser },
           { id: "app", icon: "server", label: "print.test" },
           { id: "auth", icon: "shield", label: "photos.test" },
-          { id: "api", icon: "database", label: "Photos API" },
+          { id: "api", icon: "database", label: t.photosApi },
         ]}
       />
     </StepStage>
@@ -29,11 +37,11 @@ import { SCOPES } from "../../lessons/oauth/scopes";
     </Fragment>
   </Demo>
 
-  <Demo id="scopes" title="Scopes decide what the token can do" muted="and nothing more">
+  <Demo id="scopes" title={t.scopesTitle} muted={t.scopesMuted}>
     <Stage>
       <div class="stage-body solo">
         <div class="field">
-          <span data-slot="field-label" id="scope-label">Scopes print.test asks for</span>
+          <span data-slot="field-label" id="scope-label">{t.scopesAsked}</span>
           <ui-checkbox-group id="scope-input" class="scope-opts" aria-labelledby="scope-label">
             {
               SCOPES.map((s) => (
@@ -50,11 +58,11 @@ import { SCOPES } from "../../lessons/oauth/scopes";
           </ui-checkbox-group>
         </div>
         <div class="panel auto" style="margin-top:24px">
-          <div class="panel-label">Consent screen</div>
+          <div class="panel-label">{t.consentScreen}</div>
           <div id="scope-consent"></div>
         </div>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">What the token can call <b id="scope-string"></b></div>
+          <div class="panel-label">{t.tokenCanCall} <b id="scope-string"></b></div>
           <div class="endpoints" id="scope-endpoints"></div>
         </div>
       </div>
@@ -64,13 +72,13 @@ import { SCOPES } from "../../lessons/oauth/scopes";
     </Fragment>
   </Demo>
 
-  <Demo id="pkce" title="PKCE protects the code" muted="when an app can't keep a secret">
+  <Demo id="pkce" title={t.pkceTitle} muted={t.pkceMuted}>
     <StepStage id="flow-pkce">
       <FlowNodes
         nodes={[
-          { id: "app", icon: "smartphone", label: "Phone app" },
+          { id: "app", icon: "smartphone", label: t.phoneApp },
           { id: "auth", icon: "shield", label: "photos.test" },
-          { id: "other", icon: "warning", label: "Other app" },
+          { id: "other", icon: "warning", label: t.otherApp },
         ]}
       />
     </StepStage>
@@ -80,29 +88,29 @@ import { SCOPES } from "../../lessons/oauth/scopes";
     </Fragment>
   </Demo>
 
-  <Demo id="state" title="The state check" muted="stops a forged callback">
+  <Demo id="state" title={t.stateTitle} muted={t.stateMuted}>
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
-          <ui-field-label>The callback comes from</ui-field-label>
+          <ui-field-label>{t.callbackFrom}</ui-field-label>
           <ui-segmented-control id="cb-input" default-value="real">
             <ui-segmented-control-indicator></ui-segmented-control-indicator>
-            <ui-segmented-control-item value="real">Your login</ui-segmented-control-item>
-            <ui-segmented-control-item value="forged">Attacker's link</ui-segmented-control-item>
-            <ui-segmented-control-item value="missing">No state</ui-segmented-control-item>
+            <ui-segmented-control-item value="real">{t.yourLogin}</ui-segmented-control-item>
+            <ui-segmented-control-item value="forged">{t.attackerLink}</ui-segmented-control-item>
+            <ui-segmented-control-item value="missing">{t.noState}</ui-segmented-control-item>
           </ui-segmented-control>
         </ui-field>
         <div class="panel auto" style="margin-top:20px">
-          <div class="panel-label">print.test receives</div>
+          <div class="panel-label">{t.receives}</div>
           <p class="cb-url" id="cb-url"></p>
           <div class="compare">
-            <div><span class="lab">code is for</span><span class="val" id="cb-owner"></span></div>
-            <div><span class="lab">saved state</span><span class="val" id="cb-saved"></span></div>
-            <div><span class="lab">URL state</span><span class="val" id="cb-state"></span></div>
+            <div><span class="lab">{t.codeFor}</span><span class="val" id="cb-owner"></span></div>
+            <div><span class="lab">{t.savedState}</span><span class="val" id="cb-saved"></span></div>
+            <div><span class="lab">{t.urlState}</span><span class="val" id="cb-state"></span></div>
           </div>
         </div>
         <div class="cb-checks" id="cb-checks" aria-live="polite"></div>
-        <p class="note"><Icon name="warning" />Skip the check, and an attacker's link logs you in to their account</p>
+        <p class="note"><Icon name="warning" />{t.skipNote}</p>
       </div>
     </Stage>
     <Fragment slot="code">
@@ -112,5 +120,5 @@ import { SCOPES } from "../../lessons/oauth/scopes";
 </Lesson>
 
 <script>
-  import "../../lessons/oauth/main";
+  import "../../../lessons/oauth/main";
 </script>
