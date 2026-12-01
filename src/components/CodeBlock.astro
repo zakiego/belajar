@@ -1,6 +1,7 @@
 ---
 import { highlight, parseCode } from "../kit/code";
 import Icon from "./Icon.astro";
+import { toLocale, ui } from "../i18n";
 
 interface Props {
   // Name a step uses to light lines: lightCode(name, tag)
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { name, file, code } = Astro.props;
+const t = ui[toLocale(Astro.params.lang)];
 const lines = parseCode(code);
 const html = lines
   .map((l) => `<span class="ln" style="--hang:${l.text.match(/^ */)![0].length + 2}ch" data-tags="${l.tags.join(" ")}">${highlight(l.text) || " "}</span>`)
@@ -19,15 +21,19 @@ const html = lines
 <div>
   <p class="code-file">{file}</p>
   <div class="code" data-code={name}>
-    <button type="button" class="copy" aria-label="Copy code"><Icon name="copy" /></button>
+    <button type="button" class="copy" aria-label={t.copyCode}><Icon name="copy" /></button>
     <pre><code><span class="spacer"></span><Fragment set:html={html} /></code></pre>
   </div>
 </div>
 
 <script>
   import { svg } from "../kit/icons";
+  import { pick } from "../kit/lang";
+
+  const copied = pick({ en: "Copied", id: "Tersalin" });
 
   document.querySelectorAll<HTMLButtonElement>(".code .copy").forEach((copy) => {
+    const idle = copy.getAttribute("aria-label")!;
     copy.addEventListener("click", async () => {
       const lines = [...copy.parentElement!.querySelectorAll(".ln")].map((ln) => ln.textContent);
       try {
@@ -37,11 +43,11 @@ const html = lines
       }
       copy.innerHTML = svg("check");
       copy.classList.add("done");
-      copy.setAttribute("aria-label", "Copied");
+      copy.setAttribute("aria-label", copied);
       setTimeout(() => {
         copy.innerHTML = svg("copy");
         copy.classList.remove("done");
-        copy.setAttribute("aria-label", "Copy code");
+        copy.setAttribute("aria-label", idle);
       }, 1400);
     });
   });

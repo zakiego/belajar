@@ -1,4 +1,5 @@
 import { svg, type IconName } from "./icons";
+import { formatNumber } from "./lang";
 import type { Ctx } from "./runner";
 
 export type PipeNode =
@@ -40,6 +41,6 @@ export async function countUp(ctx: Ctx, scope: HTMLElement, startAt: number, dur
   const ticks = 16;
   for (let k = 1; k <= ticks; k++) {
     await ctx.wait(dur / ticks);
-    el.textContent = `${Math.round((total * k) / ticks).toLocaleString("en-US")} ${unit}`;
+    el.textContent = `${formatNumber(Math.round((total * k) / ticks))} ${unit}`;
   }
 }

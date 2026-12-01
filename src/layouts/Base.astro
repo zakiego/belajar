@@ -4,8 +4,10 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "../styles/global.css";
 import { markSvg } from "../brand";
+import { defaultLocale, localeNames, localePath, locales, ogLocales, stripLocale, ui, type Locale } from "../i18n";
 
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
   ogImage: string;
@@ -13,13 +15,17 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, ogImage, ogAlt, noindex } = Astro.props;
+const { locale, title, description, ogImage, ogAlt, noindex } = Astro.props;
+const t = ui[locale];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
+// A page with no locale twin (the 404) switches to the other locale's home instead.
+const basePath = noindex ? "/" : stripLocale(Astro.url.pathname);
+const alternates = locales.map((l) => ({ locale: l, href: new URL(localePath(l, basePath), Astro.site).href }));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,6 +40,9 @@ const image = new URL(ogImage, Astro.site).href;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.locale === defaultLocale)!.href} />}
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -48,14 +57,25 @@ const image = new URL(ogImage, Astro.site).href;
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href="/">
+        <a class="brand" href={localePath(locale)}>
           <span class="brand-mark" aria-hidden="true"><Fragment set:html={markSvg()} /></span>
           Kelas
         </a>
-        <a class="top-link" href="https://github.com/zakiego/kelas" rel="noopener">Source ↗</a>
+        <div class="top-links">
+          <nav class="langs" aria-label={t.language}>
+            {
+              locales.map((l) => (
+                <a href={localePath(l, basePath)} hreflang={l} lang={l} title={localeNames[l]} aria-current={l === locale ? "true" : undefined}>
+                  {l.toUpperCase()}
+                </a>
+              ))
+            }
+          </nav>
+          <a class="top-link" href="https://github.com/zakiego/kelas" rel="noopener">{t.source}</a>
+        </div>
       </div>
     </header>
     <main id="main">
@@ -63,7 +83,7 @@ const image = new URL(ogImage, Astro.site).href;
     </main>
     <footer class="site">
       <div class="wrap">
-        <span>Interactive lessons on how the web works</span>
+        <span>{t.footer}</span>
         <a href="https://zakiego.com" rel="noopener">zakiego.com ↗</a>
       </div>
     </footer>

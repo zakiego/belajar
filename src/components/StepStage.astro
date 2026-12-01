@@ -2,10 +2,13 @@
 // A stage driven by kit/runner: optional diagram slot, a panel the steps draw into,
 // and a bar with the caption, Back and Next. Wire it up with runner(document.getElementById(id), steps).
 import Stage from "./Stage.astro";
+import { toLocale, ui } from "../i18n";
 
 interface Props {
   id: string;
 }
+
+const t = ui[toLocale(Astro.params.lang)];
 ---
 
 <Stage id={Astro.props.id}>
@@ -18,7 +21,7 @@ interface Props {
     <span class="bar-step" data-step></span>
     <div class="actions">
       <ui-button data-back-wrap hidden>
-        <button type="button" class="btn btn-secondary btn-icon" aria-label="Back"
+        <button type="button" class="btn btn-secondary btn-icon" aria-label={t.back}
           ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button
         >
       </ui-button>

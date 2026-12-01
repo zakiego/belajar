@@ -55,6 +55,12 @@ header.top .wrap { width: 100%; display: flex; align-items: center; justify-cont
 .brand-mark svg { width: 20px; height: 20px; }
 .top-link { font: 510 13px/1 var(--sans); color: var(--muted); text-decoration: none; transition: color 150ms var(--ease-out); }
 .top-link:hover { color: var(--text); }
+.top-links { display: flex; align-items: center; gap: 20px; }
+.langs { display: flex; gap: 2px; font: 500 12px/1 var(--mono); }
+.langs a { padding: 6px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; transition: color 150ms var(--ease-out); }
+.langs a:hover { color: var(--text); }
+.langs a[aria-current] { color: var(--text); background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.langs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 footer.site { border-top: 1px solid var(--hair); padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
 footer.site .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 footer.site a { color: var(--text-2); text-decoration: none; }
