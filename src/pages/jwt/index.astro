@@ -21,9 +21,9 @@ import * as code from "../../lessons/jwt/code";
     <StepStage id="flow-login">
       <FlowNodes
         nodes={[
-          { id: "browser", icon: "monitor", label: "Browser", note: "token saved" },
+          { id: "browser", icon: "monitor", label: "Browser" },
           { id: "server", icon: "server", label: "Server" },
-          { id: "db", icon: "database", label: "Database", note: "skipped", noteClass: "skip" },
+          { id: "db", icon: "database", label: "Database" },
         ]}
       />
     </StepStage>
@@ -33,7 +33,7 @@ import * as code from "../../lessons/jwt/code";
     </Fragment>
   </Demo>
 
-  <Demo id="bcrypt" num="02" title="Passwords are stored as bcrypt hashes" muted="never as text">
+  <Demo id="bcrypt" title="Passwords are stored as bcrypt hashes" muted="never as text">
     <StepStage id="flow-bcrypt" />
     <Fragment slot="code">
       <CodeBlock name="signup" file="signup.js" code={code.signup} />
@@ -41,7 +41,7 @@ import * as code from "../../lessons/jwt/code";
     </Fragment>
   </Demo>
 
-  <Demo id="inside" num="03" title="Inside the token" muted="is just readable JSON">
+  <Demo id="inside" title="Inside the token" muted="is just readable JSON">
     <Stage>
       <div class="stage-body solo">
         <div class="builder-controls">
@@ -75,7 +75,7 @@ import * as code from "../../lessons/jwt/code";
     </Fragment>
   </Demo>
 
-  <Demo id="tamper" num="04" title="Try to cheat" muted="and the signature catches it">
+  <Demo id="tamper" title="Try to cheat" muted="and the signature catches it">
     <StepStage id="flow-tamper">
       <FlowNodes
         duo
@@ -90,7 +90,7 @@ import * as code from "../../lessons/jwt/code";
     </Fragment>
   </Demo>
 
-  <Demo id="expiry" num="05" title="Tokens expire" muted="so a stolen one dies fast">
+  <Demo id="expiry" title="Tokens expire" muted="so a stolen one dies fast">
     <Stage>
       <div class="stage-body solo">
         <ui-field>

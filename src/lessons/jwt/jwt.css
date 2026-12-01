@@ -35,7 +35,7 @@
 .parts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
 .part { padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.025); box-shadow: inset 0 0 0 1px var(--hair); min-width: 0; transition: box-shadow 200ms var(--ease-out); }
 .part.hover { box-shadow: inset 0 0 0 1px var(--line-3); }
-.part-name { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.part-name { font: 510 13px/1 var(--sans); margin-bottom: 8px; }
 .part.h .part-name { color: var(--t-h); }
 .part.p .part-name { color: var(--t-p); }
 .part.s .part-name { color: var(--t-s); }

@@ -30,10 +30,7 @@ export function runner(root: HTMLElement, steps: Step[], { scene }: { scene?: (i
   const nextWrap = root.querySelector<HTMLElement>("[data-next-wrap]")!;
   const next = nextWrap.querySelector("button")!;
   const backWrap = root.querySelector<HTMLElement>("[data-back-wrap]")!;
-  const progress = root.querySelector<HTMLElement>("[data-progress]")!;
-  progress.innerHTML = steps.map(() => "<i></i>").join("");
   const cancels = new Set<() => void>();
-  const pad = (n: number) => String(n).padStart(2, "0");
   const text = (v: Text) => (typeof v === "function" ? v() : v);
   let i = 0;
   let gen = 0;
@@ -94,8 +91,7 @@ export function runner(root: HTMLElement, steps: Step[], { scene }: { scene?: (i
     i = to;
     const s = steps[i];
     scene?.(i);
-    stepEl.textContent = `${pad(i + 1)}/${pad(steps.length)}`;
-    [...progress.children].forEach((bar, n) => bar.classList.toggle("on", n <= i));
+    stepEl.innerHTML = `<span class="sr-only">Step </span>${i + 1}/${steps.length}`;
     backWrap.hidden = i === 0;
     caption.textContent = text(s.pending ?? s.caption);
     setLabel();

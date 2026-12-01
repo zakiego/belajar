@@ -1,14 +1,13 @@
 import type { Ctx } from "./runner";
 
 const SVGNS = "http://www.w3.org/2000/svg";
-const COLORS = { "": "#8a8f98", token: "#3fd0e0", bad: "#f2777a", ok: "#4cb782" } as const;
-export type PacketKind = keyof typeof COLORS;
+export type PacketKind = "" | "token" | "bad" | "ok";
 
 const setAttrs = (el: Element, attrs: Record<string, string | number>) => {
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
 };
 
-// A row of FlowNodes. A packet chip slides between two nodes while an SVG line draws behind it.
+// A row of FlowNodes joined by one hairline. A packet chip slides along it between two nodes.
 export function makeFlow(root: HTMLElement) {
   const flow = root.querySelector<HTMLElement>("[data-flow]")!;
   const node = (n: string) => flow.querySelector<HTMLElement>(`[data-node="${n}"]`)!;
@@ -51,14 +50,9 @@ export function makeFlow(root: HTMLElement) {
       chip.className = `packet ${kind}`;
       chip.textContent = text;
       flow.append(chip);
-      const line = document.createElementNS(SVGNS, "line");
-      line.classList.add("run");
-      setAttrs(line, { x1: a.x, x2: b.x, y1: a.y, y2: a.y, stroke: COLORS[kind], pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1 });
-      trail.append(line);
       const at = (x: number) => `translate(${x}px, 0) translate(-50%, -50%)`;
       const timing = { duration: 1800, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" as const };
       try {
-        line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 1, offset: 0.1 }, { strokeDashoffset: 0, offset: 0.9 }, { strokeDashoffset: 0 }], timing);
         await ctx.animate(
           chip,
           [
@@ -69,18 +63,6 @@ export function makeFlow(root: HTMLElement) {
           ],
           timing,
         );
-        const ping = document.createElement("span");
-        ping.className = "ping";
-        ping.style.color = COLORS[kind];
-        node(to).querySelector(".node-tile")!.append(ping);
-        const done = (el: Element) => () => el.remove();
-        ping
-          .animate([{ transform: "scale(1)", opacity: 0.8 }, { transform: "scale(1.3)", opacity: 0 }], { duration: 800, easing: "cubic-bezier(0.23, 1, 0.32, 1)" })
-          .finished.then(done(ping), done(ping));
-        line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" }).finished.then(done(line), done(line));
-      } catch (e) {
-        line.remove();
-        throw e;
       } finally {
         chip.remove();
       }

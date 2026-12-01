@@ -40,15 +40,10 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
   const root = byId("flow-wire");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-  const wifiNote = flow.node("wifi").querySelector("[data-note]")!;
   const state = { password: "", key: null as CryptoKey | null, sealed: null as { iv: Bytes; data: Bytes } | null };
   const light = (tag: string | null) => {
     lightCode("client", tag);
     lightCode("server", tag);
-  };
-  const setNote = (text: string, cls: "bad" | "" = "") => {
-    wifiNote.textContent = text;
-    wifiNote.className = `node-note ${cls} ${text ? "on" : ""}`;
   };
   const body = () => JSON.stringify({ password: state.password });
   const request = () => `POST /login HTTP/1.1\nHost: ${HOST}\nContent-Type: application/json\n\n${body()}`;
@@ -86,7 +81,6 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
         panel.innerHTML = `${label("Request", ` <b>http://${HOST}/login</b>`)}<pre class="wire">${requestHtml()}</pre>`;
         await flow.move(ctx, "browser", "wifi", `password: ${short(state.password, 10)}`, "bad");
         flow.active("wifi");
-        setNote("can read it", "bad");
         panel.innerHTML = `${label("What the Wi-Fi sees")}<pre class="wire">${requestHtml()}</pre>
           <div class="check-row bad reveal">${svg("x")}Your password, in plain text</div>`;
         await flow.move(ctx, "wifi", "server", `password: ${short(state.password, 10)}`, "bad");
@@ -107,7 +101,6 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
         await ctx.wait(p.end + 300);
         await flow.move(ctx, "browser", "wifi", hex(sealed.data, 6), "token");
         flow.active("wifi");
-        setNote("sees noise");
         panel.innerHTML = `${label("What the Wi-Fi sees")}
           <p class="mono" style="margin:0 0 8px"><span style="color:var(--muted)">to</span> ${HOST}:443 <span style="color:var(--muted)">· ${sealed.data.length} bytes</span></p>
           <p class="hexdump">${hexDump(sealed.data, 64)}</p>
@@ -132,11 +125,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       },
     },
   ];
-  r = runner(root, steps, {
-    scene() {
-      setNote("");
-    },
-  });
+  r = runner(root, steps);
   r.go(0);
 }
 
@@ -145,10 +134,6 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
   const root = byId("flow-handshake");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-  const notes = {
-    browser: flow.node("browser").querySelector("[data-note]")!,
-    server: flow.node("server").querySelector("[data-note]")!,
-  };
   const state = {
     browser: null as CryptoKeyPair | null,
     server: null as CryptoKeyPair | null,
@@ -157,11 +142,6 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
     secret: null as Bytes | null,
   };
   const light = (tag: string | null) => lightCode("handshake", tag);
-  const keyNotes = (on: boolean) =>
-    Object.values(notes).forEach((n) => {
-      n.textContent = on ? "same key" : "";
-      n.classList.toggle("on", on);
-    });
 
   const steps: Step[] = [
     {
@@ -170,7 +150,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       enter() {
         light(null);
         flow.active(null);
-        panel.innerHTML = `${label("Goal")}<p class="mono" style="margin:0;color:var(--muted)">Agree on a secret key without ever sending it.</p>`;
+        panel.innerHTML = `${label("Goal")}<p style="margin:0">Agree on a secret key without ever sending it</p>`;
       },
     },
     {
@@ -244,7 +224,6 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
         await ctx.wait(serverPipe.end + 300);
         const same = hex(a) === hex(b);
         panel.insertAdjacentHTML("beforeend", `<div class="check-row ${same ? "ok" : "bad"} reveal">${svg(same ? "check" : "x")}Same secret on both sides</div>`);
-        keyNotes(same);
       },
     },
     {
@@ -268,11 +247,7 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
       },
     },
   ];
-  const r = runner(root, steps, {
-    scene(i) {
-      keyNotes(i >= 5);
-    },
-  });
+  const r = runner(root, steps);
   r.go(0);
 }
 

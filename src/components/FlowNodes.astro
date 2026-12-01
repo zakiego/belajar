@@ -3,7 +3,7 @@ import type { IconName } from "../kit/icons";
 import Icon from "./Icon.astro";
 
 interface Props {
-  nodes: { id: string; icon: IconName; label: string; note?: string; noteClass?: string }[];
+  nodes: { id: string; icon: IconName; label: string }[];
   duo?: boolean;
 }
 
@@ -18,9 +18,6 @@ const { nodes, duo } = Astro.props;
           <Icon name={n.icon} />
         </div>
         <span class="node-label">{n.label}</span>
-        <span class:list={["node-note", n.noteClass]} data-note>
-          {n.note}
-        </span>
       </div>
     ))
   }
