@@ -13,6 +13,15 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "http-caching",
+    title: "How HTTP caching works",
+    summary: "Fetch a file, reuse it while it's fresh, then revalidate it with an ETag",
+    topic: "Performance",
+    minutes: 8,
+    icon: "archive",
+    published: "2026-12-02",
+  },
+  {
     slug: "cdn",
     title: "How a CDN works",
     summary: "Request a page from far away, then from an edge server that already has a copy",
