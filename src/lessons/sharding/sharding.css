@@ -50,7 +50,7 @@
 .sh-moved.flash { background: rgba(255, 255, 255, 0.1); transition: none; }
 
 /* Queries */
-#split [data-slot="segmented-control-item"], #queries [data-slot="segmented-control-item"] { white-space: nowrap; }
+#split :is([data-slot="segmented-control-item"], ui-segmented-control-item), #queries :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .compare .val.sh-warn { color: var(--amber); }
 #q-out .val { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
 #q-out.flash .val { background: rgba(255, 255, 255, 0.1); transition: none; }
@@ -62,6 +62,6 @@
   .sh-box { padding: 8px 6px; }
   .sh-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sh-sub { font-size: 9.5px; }
-  #queries [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #queries [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  #queries :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #queries :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
 }

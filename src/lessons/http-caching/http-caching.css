@@ -7,7 +7,7 @@
 .hc-new { color: var(--green); }
 
 /* Cache-Control rules */
-#rules [data-slot="segmented-control-item"] { white-space: nowrap; }
+#rules :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .hc-clock-field { display: block; margin-top: 20px; }
 .hc-clock { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .hc-clock-now { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; }
@@ -34,6 +34,6 @@
 .hc-name { font: 500 12.5px/1.5 var(--mono); color: var(--text); word-break: break-all; }
 
 @media (max-width: 640px) {
-  #rules [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #rules [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  #rules :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #rules :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
 }

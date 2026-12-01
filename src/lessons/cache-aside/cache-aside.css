@@ -6,7 +6,7 @@
 
 /* Read, write, wait */
 .ca-knobs { display: flex; flex-wrap: wrap; gap: 16px 24px; }
-#play [data-slot="segmented-control-item"] { white-space: nowrap; }
+#play :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ca-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
 .ca-box { padding: 14px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(255, 255, 255, 0.02); }
 .ca-box .panel-label { margin-bottom: 10px; }

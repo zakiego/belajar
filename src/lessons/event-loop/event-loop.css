@@ -19,7 +19,7 @@
 .el-console i { font-style: normal; color: var(--muted); }
 
 /* Guess the order */
-#guess [data-slot="segmented-control-item"] { white-space: nowrap; }
+#guess :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .el-slots { display: flex; flex-wrap: wrap; gap: 8px; }
 .el-slot {
   width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px;
@@ -50,6 +50,6 @@
 .el-meta b.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
 
 @media (max-width: 640px) {
-  #guess [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #guess :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
   .el-lanes > div { grid-template-columns: 80px minmax(0, 1fr); }
 }

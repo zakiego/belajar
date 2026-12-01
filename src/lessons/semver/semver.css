@@ -30,7 +30,7 @@
 /* Test a range */
 .sv-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
 .sv-grow { flex: 1 1 200px; min-width: 0; }
-.sv-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.sv-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .sv-means { margin-top: 20px; }
 .sv-count { margin-left: auto; font: 400 12px/1.3 var(--mono); color: var(--muted); }
 .sv-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }

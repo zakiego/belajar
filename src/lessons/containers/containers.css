@@ -26,7 +26,7 @@
 
 /* Build cache */
 .ct-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; }
-.ct-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.ct-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ct-steps { display: grid; gap: 6px; }
 .ct-step {
   display: grid; grid-template-columns: minmax(0, 1fr) 72px 84px 52px; gap: 10px; align-items: baseline;
@@ -64,8 +64,8 @@
   .ct-layer { grid-template-columns: 14px minmax(0, 1fr); }
   .ct-layer .ct-what { grid-column: 2; }
   .ct-table > div { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; }
-  .ct-controls [data-slot="segmented-control"] { display: flex; width: 100%; }
-  .ct-controls [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 8px; font-size: 12px; }
+  .ct-controls :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  .ct-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 8px; font-size: 12px; }
   .ct-controls .field { width: 100%; }
   .ct-step { grid-template-columns: minmax(0, 1fr) 76px 44px; }
   .ct-key { display: none; }

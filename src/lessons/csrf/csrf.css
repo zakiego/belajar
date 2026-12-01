@@ -13,8 +13,8 @@
 
 /* Defense toggles */
 .def-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.def-controls [data-slot="segmented-control"] { justify-self: start; }
-.def-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.def-controls :is([data-slot="segmented-control"], ui-segmented-control) { justify-self: start; }
+.def-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .checks .check-row:first-child { margin-top: 14px; }
 .checks .check-row { margin-top: 8px; font-size: 13.5px; }
 .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
@@ -23,5 +23,5 @@
 
 @media (max-width: 640px) {
   .def-controls { grid-template-columns: minmax(0, 1fr); }
-  .def-controls [data-slot="segmented-control-item"] { padding: 0 10px; }
+  .def-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

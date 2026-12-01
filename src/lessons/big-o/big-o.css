@@ -66,7 +66,7 @@
 }
 .bo-table .val.bo-flat { color: var(--green); }
 .bo-table .val.flash { background: rgba(255, 255, 255, 0.14); transition: none; }
-#measure [data-slot="segmented-control-item"] { white-space: nowrap; }
+#measure :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .bo-shapes { gap: 4px; }
@@ -80,6 +80,6 @@
   .bo-row-steps { grid-column: 2; text-align: left; }
   .bo-row-time { grid-column: 3; grid-row: 2; }
   .bo-table { grid-template-columns: 96px repeat(2, minmax(0, 1fr)); }
-  #measure [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #measure [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  #measure :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #measure :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
 }

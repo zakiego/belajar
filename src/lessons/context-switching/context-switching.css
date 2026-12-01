@@ -73,7 +73,7 @@
 /* Thread or process */
 .cx-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
 #kind-checks .check-row:first-child { margin-top: 0; }
-#kind [data-slot="segmented-control-item"] { white-space: nowrap; }
+#kind :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .cx-queue { gap: 6px; }
@@ -83,6 +83,6 @@
   .cx-controls { grid-template-columns: minmax(0, 1fr); }
   .cx-read-row { grid-template-columns: minmax(0, 1fr) 60px 56px; font-size: 12px; }
   .cx-vr { grid-template-columns: 70px minmax(0, 1fr) 56px; }
-  #kind [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #kind [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  #kind :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #kind :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
 }

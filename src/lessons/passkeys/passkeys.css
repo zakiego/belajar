@@ -12,7 +12,7 @@
 .pk-ledger .mono { font-size: 12px; word-break: break-all; }
 
 /* Try to break it */
-#attack [data-slot="segmented-control-item"] { white-space: nowrap; }
+#attack :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .pk-scene { margin: 16px 0 0; min-height: 1.5em; font-size: 14px; color: var(--text-2); }
 #attack-body { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
 #attack-body.flash { background: rgba(255, 255, 255, 0.06); transition: none; }
@@ -22,5 +22,5 @@
 .pk-result { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 33px; }
 
 @media (max-width: 640px) {
-  #attack [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #attack :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

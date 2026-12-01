@@ -61,7 +61,7 @@
 .db-result .status { min-width: 0; line-height: 1.4; }
 
 /* Scroll feed */
-#scroll [data-slot="segmented-control-item"] { white-space: nowrap; }
+#scroll :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .db-feed {
   list-style: none; margin: 20px 0 0; padding: 0; height: 200px;
   overflow-y: auto; overscroll-behavior: contain;

@@ -88,7 +88,7 @@ button.pg-ad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
 .ph-web [data-slot="input"] { height: 30px; padding: 0 8px; font-size: 13px; }
 
 /* WebView or browser */
-#open [data-slot="segmented-control-item"] { white-space: nowrap; }
+#open :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .open-view { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 24px; }
 .open-phone .phone { height: 280px; }
 .ph-cap { margin: 10px 0 0; text-align: center; font: 500 11px/1.3 var(--mono); color: var(--muted); }
@@ -107,6 +107,6 @@ button.pg-ad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
 @media (max-width: 640px) {
   .wv-split, .open-view { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .wv-split .phone, .open-phone { justify-self: center; }
-  #open [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #open :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
   .matrix th, .matrix td { padding: 8px 4px; }
 }

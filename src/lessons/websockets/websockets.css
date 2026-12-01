@@ -41,7 +41,7 @@
 .ws-cmp-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: end; }
 .ws-rate { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ws-rate-now { font: 510 20px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
-#polling [data-slot="segmented-control-item"] { white-space: nowrap; }
+#polling :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ws-lanes { display: grid; gap: 18px; margin-top: 24px; }
 .ws-lane { opacity: 0.55; transition: opacity 300ms var(--ease-out); }
 .ws-lane[data-on] { opacity: 1; }
@@ -63,5 +63,5 @@
   .ws-chat-controls { grid-template-columns: minmax(0, 1fr) auto; }
   .ws-chat-controls > .field:first-child { grid-column: 1 / -1; }
   .ws-frame-controls, .ws-cmp-controls { grid-template-columns: minmax(0, 1fr); }
-  #polling [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #polling :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

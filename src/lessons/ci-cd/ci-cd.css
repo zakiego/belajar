@@ -26,7 +26,7 @@
 
 /* Push a change */
 .ci-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; }
-.ci-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.ci-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ci-diff { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 12.5px/1.7 var(--mono); color: var(--text-2); }
 .ci-file { color: var(--muted); }
 .ci-minus { color: var(--red); }
@@ -45,7 +45,7 @@
 @media (max-width: 640px) {
   .ci-stage { grid-template-columns: 16px 58px minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
   .ci-controls .field { width: 100%; }
-  .ci-controls [data-slot="segmented-control"] { display: flex; width: 100%; }
-  .ci-controls [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  .ci-controls :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  .ci-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
   .ci-prod > div { grid-template-columns: 112px minmax(0, 1fr); }
 }

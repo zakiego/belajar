@@ -74,5 +74,5 @@
   .scope-opts { grid-template-columns: minmax(0, 1fr); }
   .ep { grid-template-columns: 44px minmax(0, 1fr) 52px; }
   .ep-s { display: none; }
-  #state [data-slot="segmented-control-item"] { padding: 0 10px; white-space: nowrap; }
+  #state :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; white-space: nowrap; }
 }

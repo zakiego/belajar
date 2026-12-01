@@ -30,7 +30,7 @@
 #keys .compare > div { grid-template-columns: 82px minmax(0, 1fr); }
 .pkc-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; }
 .pkc-controls > .field:first-child { flex: 1 1 200px; }
-#keys [data-slot="segmented-control-item"] { white-space: nowrap; }
+#keys :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .pkc-math { margin: 0; min-height: 4.8em; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); border-radius: 4px; transition: background-color 600ms var(--ease-out); }
 .pkc-result { display: flex; align-items: center; margin-top: 14px; min-height: 20px; }
 .pkc-result .status { line-height: 1.4; }

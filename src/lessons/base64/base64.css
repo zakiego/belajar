@@ -50,7 +50,7 @@
 .b64-track i.on { transform: scaleX(var(--w, 1)); }
 
 /* 02 Encode */
-#encode [data-slot="segmented-control-item"] { white-space: nowrap; }
+#encode :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .b64-groups { display: grid; gap: 6px; min-height: 26px; }
 .b64-grow { display: grid; grid-template-columns: 76px minmax(0, 1fr) 52px; gap: 12px; align-items: center; font: 400 12.5px/1.5 var(--mono); }
 .b64-hex { color: var(--muted); }

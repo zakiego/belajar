@@ -1,7 +1,7 @@
 /* Controls */
 .ht-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
 .ht-grow { flex: 1 1 200px; min-width: 0; }
-.ht-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.ht-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ht-stats { margin-top: 20px; }
 .ht-stats > div { grid-template-columns: 170px minmax(0, 1fr); }
 .ht-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
@@ -52,5 +52,5 @@
   .ht-stats > div { grid-template-columns: 120px minmax(0, 1fr); }
   .ht-bars { gap: 2px; }
   .ht-bar .ht-idx, .ht-bar-n { font-size: 9.5px; }
-  .ht-controls [data-slot="segmented-control-item"] { padding: 0 10px; }
+  .ht-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }
