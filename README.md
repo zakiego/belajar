@@ -2,6 +2,8 @@
 
 Interactive lessons on how the web works. Press each step, watch the data move, and read the code that runs it.
 
+The site ships in English (`/`) and Indonesian (`/id/`).
+
 Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
@@ -22,9 +24,9 @@ Every push to `main` builds and deploys through Cloudflare Workers Builds. `pnpm
 
 ## Add a lesson
 
-1. Add an entry to `src/lessons.ts` (slug, title, one-line summary, topic, minutes, icon). The home page, share image and sitemap pick it up.
-2. Create `src/pages/<slug>/index.astro` with the `Lesson` layout and one `Demo` per idea.
-3. Put the lesson's code samples in `src/lessons/<slug>/code.ts` and its browser script in `src/lessons/<slug>/main.ts`.
+1. Add an entry to `src/lessons.ts` (slug, minutes, icon, and a title, one-line summary and topic for each locale). The home page, share images and sitemap pick it up.
+2. Create `src/pages/[...lang]/<slug>/index.astro` with `export const getStaticPaths = localeParams`, the `Lesson` layout and one `Demo` per idea. It builds at `/<slug>/` and `/id/<slug>/`.
+3. Put every visible string in `src/lessons/<slug>/copy.ts` (an `en` and an `id` object of the same shape), the code samples in `code.ts`, and the browser script in `main.ts`, which reads its strings with `pick(copy)`.
 
 The shared parts:
 
