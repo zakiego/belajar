@@ -6,6 +6,7 @@ Live at [kelas.zakiego.com](https://kelas.zakiego.com).
 
 | Lesson | Path |
 | --- | --- |
+| How HTTPS works | [/https](https://kelas.zakiego.com/https/) |
 | How JWT login works | [/jwt](https://kelas.zakiego.com/jwt/) |
 
 ## Run it
