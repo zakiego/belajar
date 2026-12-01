@@ -1,0 +1,105 @@
+---
+import "../../lessons/event-loop/event-loop.css";
+import Lesson from "../../layouts/Lesson.astro";
+import Demo from "../../components/Demo.astro";
+import Stage from "../../components/Stage.astro";
+import StepStage from "../../components/StepStage.astro";
+import FlowNodes from "../../components/FlowNodes.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import * as code from "../../lessons/event-loop/code";
+---
+
+<Lesson slug="event-loop" description="Step through four lines of JavaScript and watch each callback move between the call stack, the microtask queue and the task queue. Then guess the order yourself and watch a long loop freeze the page.">
+  <Demo id="order" title="Run four lines, one step at a time" first>
+    <StepStage id="flow-order">
+      <FlowNodes
+        nodes={[
+          { id: "stack", icon: "layers", label: "Call stack" },
+          { id: "micro", icon: "zap", label: "Microtasks" },
+          { id: "tasks", icon: "inbox", label: "Task queue" },
+          { id: "web", icon: "globe", label: "Web APIs" },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="order" file="script.js" code={code.order} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="guess" title="Guess the order" muted="then let your browser run it">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>Snippet</ui-field-label>
+          <ui-segmented-control id="guess-pick" default-value="basics">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="basics">Basics</ui-segmented-control-item>
+            <ui-segmented-control-item value="await">await</ui-segmented-control-item>
+            <ui-segmented-control-item value="nested">Nested</ui-segmented-control-item>
+            <ui-segmented-control-item value="timers">Timers</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">Your guess</div>
+          <div class="el-slots" id="guess-slots"></div>
+          <div class="el-letters" id="guess-letters"></div>
+        </div>
+        <div class="panel auto" id="guess-actual" hidden style="margin-top:16px">
+          <div class="panel-label">What your browser printed</div>
+          <div class="el-slots" id="guess-actual-slots"></div>
+          <p class="el-why" id="guess-why"></p>
+        </div>
+        <div class="el-result">
+          <span class="status" id="guess-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="guess-clear" disabled focusable-when-disabled><button type="button" class="btn btn-secondary">Clear</button></ui-button>
+            <ui-button id="guess-run" disabled focusable-when-disabled><button type="button" class="btn btn-primary">Run it</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <div data-variant="basics"><CodeBlock name="guess-basics" file="basics.js" code={code.guessBasics} /></div>
+      <div data-variant="await" hidden><CodeBlock name="guess-await" file="await.js" code={code.guessAwait} /></div>
+      <div data-variant="nested" hidden><CodeBlock name="guess-nested" file="nested.js" code={code.guessNested} /></div>
+      <div data-variant="timers" hidden><CodeBlock name="guess-timers" file="timers.js" code={code.guessTimers} /></div>
+    </Fragment>
+  </Demo>
+
+  <Demo id="block" title="A long loop freezes the page" muted="until it gives the loop a turn">
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>Do 1.5 seconds of work</ui-field-label>
+          <ui-segmented-control id="block-mode" default-value="sync">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="sync">One long loop</ui-segmented-control-item>
+            <ui-segmented-control-item value="chunks">In chunks</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">Frames painted <b id="block-frames">0</b></div>
+          <div class="el-track" id="block-track"><span class="el-dot" id="block-dot"></span></div>
+          <div class="el-meta">
+            <span>Clicks handled <b id="block-clicks">0</b></span>
+            <span>Longest wait <b id="block-wait">0 ms</b></span>
+          </div>
+        </div>
+        <div class="el-result">
+          <span class="status" id="block-status" aria-live="polite"></span>
+          <div class="actions">
+            <ui-button id="block-click"><button type="button" class="btn btn-secondary">Click me</button></ui-button>
+            <ui-button id="block-run" focusable-when-disabled><button type="button" class="btn btn-primary">Start the work</button></ui-button>
+          </div>
+        </div>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="block" file="work.js" code={code.block} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../lessons/event-loop/main";
+</script>
