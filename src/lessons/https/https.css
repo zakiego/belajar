@@ -3,22 +3,21 @@
   --tg: #f0bf00;
 }
 
-/* 01 On the wire */
-.node[data-active="wifi"] .node-tile { color: var(--amber); }
+/* On the wire */
 .wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
 .wire .hl { color: var(--red); background: var(--red-bg); border-radius: 3px; }
 .hexdump { margin: 0; font: 400 12px/1.7 var(--mono); color: var(--ct); word-break: break-word; opacity: 0.85; }
 .pipe-box .v.sealed { color: var(--ct); }
 .pipe-box .v.secret { color: var(--amber); }
 
-/* 02 Handshake */
-.side-hint { color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
+/* Handshake */
+.side-hint { color: var(--muted); font-weight: 400; }
 .ledger { display: grid; gap: 8px; }
 .ledger > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.5; color: var(--text-2); }
 .ledger .lab { font: 500 11px/1.6 var(--mono); color: var(--muted); }
 .ledger .kept .lab { color: var(--green); }
 
-/* 03 Sealed records */
+/* Sealed records */
 .compare .val.muted { color: var(--muted); }
 .compare .val.sealed .ct { color: var(--ct); }
 .compare .val.sealed .tg { color: var(--tg); }
@@ -32,7 +31,7 @@
 .seal-legend .tg { background: var(--tg); }
 #rec-status { min-width: 0; line-height: 1.4; }
 
-/* 04 Certificates */
+/* Certificates */
 #cert [data-slot="segmented-control-item"] { white-space: nowrap; }
 .addr {
   display: flex; align-items: center; gap: 10px; margin-top: 20px;

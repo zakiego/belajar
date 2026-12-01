@@ -27,7 +27,7 @@ import * as code from "../../lessons/https/code";
     </Fragment>
   </Demo>
 
-  <Demo id="handshake" num="02" title="The handshake" muted="agrees on a key in the open">
+  <Demo id="handshake" title="The handshake" muted="agrees on a key in the open">
     <StepStage id="flow-handshake">
       <FlowNodes
         duo
@@ -42,12 +42,12 @@ import * as code from "../../lessons/https/code";
     </Fragment>
   </Demo>
 
-  <Demo id="records" num="03" title="Every message is sealed" muted="and any change breaks the seal">
+  <Demo id="records" title="Every message is sealed" muted="and any change breaks the seal">
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">
           <ui-field-label>Message</ui-field-label>
-          <ui-input><input id="msg-input" placeholder="Write anything" maxlength="60" autocomplete="off" spellcheck="false" /></ui-input>
+          <ui-input><input data-1p-ignore id="msg-input" placeholder="Write anything" maxlength="60" autocomplete="off" spellcheck="false" /></ui-input>
         </ui-field>
         <div class="panel auto" style="margin-top:20px">
           <div class="panel-label">What travels on the wire</div>
@@ -69,7 +69,7 @@ import * as code from "../../lessons/https/code";
     </Fragment>
   </Demo>
 
-  <Demo id="cert" num="04" title="Certificates prove who you're talking to" muted="or the browser stops you">
+  <Demo id="cert" title="Certificates prove who you're talking to" muted="or the browser stops you">
     <Stage>
       <div class="stage-body solo">
         <ui-field class="field">

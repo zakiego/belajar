@@ -23,10 +23,6 @@ const byId = (id: string) => document.getElementById(id)!;
   const root = byId("flow-login");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-  const notes = {
-    browser: flow.node("browser").querySelector("[data-note]")!,
-    db: flow.node("db").querySelector("[data-note]")!,
-  };
   const state = {
     email: "",
     password: "",
@@ -57,10 +53,10 @@ const byId = (id: string) => document.getElementById(id)!;
       validate: () => form()!.reportValidity(),
       enter() {
         flow.active("browser");
-        panel.innerHTML = `${label("Login form")}
+        panel.innerHTML = `
           <form class="form-stack" novalidate>
-            <ui-field class="field"><ui-field-label>Email</ui-field-label><ui-input><input name="email" type="email" value="${esc(state.email)}" placeholder="you@example.com" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
-            <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input name="password" type="password" value="${esc(state.password)}" placeholder="Any password" autocomplete="off" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>Email</ui-field-label><ui-input><input data-1p-ignore name="email" type="email" value="${esc(state.email)}" placeholder="you@example.com" autocomplete="off" spellcheck="false" required /></ui-input></ui-field>
+            <ui-field class="field"><ui-field-label>Password</ui-field-label><ui-input><input data-1p-ignore name="password" type="password" value="${esc(state.password)}" placeholder="Any password" autocomplete="off" required /></ui-input></ui-field>
           </form>`;
         const f = form()!;
         f.addEventListener("submit", (e) => e.preventDefault());
@@ -136,7 +132,6 @@ const byId = (id: string) => document.getElementById(id)!;
         panel.innerHTML = `${label("Response")}<p class="token">${tokenHtml(t)}</p>`;
         await flow.move(ctx, "server", "browser", "token", "token");
         flow.active("browser");
-        notes.browser.classList.add("on");
         panel.innerHTML = `${label("localStorage")}<pre class="json reveal">${jsonHtml({ token: short(`${t.h}.${t.p}`, 36) })}</pre>`;
       },
     },
@@ -186,8 +181,6 @@ const byId = (id: string) => document.getElementById(id)!;
   ];
   r = runner(root, steps, {
     scene(i) {
-      notes.browser.classList.toggle("on", i >= 5);
-      notes.db.classList.toggle("on", i >= 6);
       flow.node("db").toggleAttribute("data-dim", i >= 6);
       if (i === 0) light(null);
     },
@@ -213,7 +206,7 @@ const byId = (id: string) => document.getElementById(id)!;
 
   let r: Runner;
   function inputStep(name: Field, labelText: string, placeholder: string) {
-    panel.innerHTML = `<form novalidate><ui-field class="field"><ui-field-label>${labelText}</ui-field-label><ui-input><input name="${name}" type="text" value="${esc(state[name])}" placeholder="${placeholder}" maxlength="40" autocomplete="off" spellcheck="false" required /></ui-input></ui-field></form>`;
+    panel.innerHTML = `<form novalidate><ui-field class="field"><ui-field-label>${labelText}</ui-field-label><ui-input><input data-1p-ignore name="${name}" type="text" value="${esc(state[name])}" placeholder="${placeholder}" maxlength="40" autocomplete="off" spellcheck="false" required /></ui-input></ui-field></form>`;
     panel.querySelector("form")!.addEventListener("submit", (e) => {
       e.preventDefault();
       r.advance();
@@ -381,7 +374,6 @@ const byId = (id: string) => document.getElementById(id)!;
   const root = byId("flow-tamper");
   const flow = makeFlow(root);
   const panel = root.querySelector<HTMLElement>("[data-panel]")!;
-  const serverNote = flow.node("server").querySelector("[data-note]")!;
   const state = { role: "user", payload: {} as Record<string, unknown>, t: null as Token | null, forged: null as Token | null };
   const light = (tag: string | string[] | null) => lightCode("verify", tag);
 
@@ -407,7 +399,7 @@ const byId = (id: string) => document.getElementById(id)!;
         flow.active("browser");
         state.payload = { sub: "42", name: "Ana", role: "user" };
         const t = (state.t = await ctx.run(signJwt(state.payload)));
-        panel.innerHTML = `<ui-field class="field" style="margin-bottom:14px"><ui-field-label>Role</ui-field-label><ui-input><input value="${esc(state.role)}" maxlength="16" autocomplete="off" spellcheck="false" /></ui-input></ui-field><div data-tok></div>`;
+        panel.innerHTML = `<ui-field class="field" style="margin-bottom:14px"><ui-field-label>Role</ui-field-label><ui-input><input data-1p-ignore value="${esc(state.role)}" maxlength="16" autocomplete="off" spellcheck="false" /></ui-input></ui-field><div data-tok></div>`;
         const tok = panel.querySelector<HTMLElement>("[data-tok]")!;
         const input = panel.querySelector("input")!;
         const update = (animate: boolean) => {
@@ -453,17 +445,11 @@ const byId = (id: string) => document.getElementById(id)!;
         await ctx.wait(800);
         light(["compare", "reject"]);
         panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("x")}401 invalid signature</div>`);
-        serverNote.textContent = "rejected";
-        serverNote.className = "node-note bad on";
         await flow.move(ctx, "server", "browser", "401", "bad");
       },
     },
   ];
-  r = runner(root, steps, {
-    scene(i) {
-      if (i === 0) serverNote.className = "node-note";
-    },
-  });
+  r = runner(root, steps);
   r.go(0);
 }
 
