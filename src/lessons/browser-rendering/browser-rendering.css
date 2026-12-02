@@ -29,7 +29,7 @@
 .br-screen-p b { color: var(--muted); }
 
 /* Change one property */
-#change [data-slot="segmented-control-item"] { white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+#change :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; font-family: var(--mono); font-size: 12px; }
 .br-arena { position: relative; height: 96px; margin-top: 20px; padding: 18px 16px; border-radius: 10px; background: rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
 .br-box {
   position: relative; width: 96px; height: 36px; display: grid; place-items: center;
@@ -50,7 +50,7 @@
 .br-result .status { min-width: 0; flex: 1 1 220px; line-height: 1.4; }
 
 /* Layout thrashing */
-#thrash [data-slot="segmented-control-item"] { white-space: nowrap; }
+#thrash :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .br-count-field { display: block; margin-top: 20px; }
 .br-count-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .br-count-now { font: 500 13px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -62,8 +62,8 @@
 
 @media (max-width: 640px) {
   .br-files { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  #change [data-slot="segmented-control"], #thrash [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #change [data-slot="segmented-control-item"], #thrash [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 4px; font-size: 11.5px; }
+  #change :is([data-slot="segmented-control"], ui-segmented-control), #thrash :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #change :is([data-slot="segmented-control-item"], ui-segmented-control-item), #thrash :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 4px; font-size: 11.5px; }
   .br-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .br-figures > div { grid-template-columns: 128px minmax(0, 1fr); }
 }

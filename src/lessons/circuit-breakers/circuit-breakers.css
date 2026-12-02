@@ -40,7 +40,7 @@
 .cb-cell.busy { background: var(--amber); box-shadow: none; }
 .cb-cell.full { background: var(--red); box-shadow: none; }
 #ou-stats > div { grid-template-columns: 132px minmax(0, 1fr); }
-#outage [data-slot="segmented-control-item"] { white-space: nowrap; }
+#outage :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .cb-arrow { width: 14px; }

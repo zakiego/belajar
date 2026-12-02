@@ -21,7 +21,7 @@
 /* Controls */
 .rc-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
 .rc-grow { flex: 1 1 120px; min-width: 0; }
-.rc-controls [data-slot="segmented-control-item"] { white-space: nowrap; }
+.rc-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .rc-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
 .rc-result .status { min-width: 0; line-height: 1.4; }
 .compare.rc-wide { margin-top: 16px; }
@@ -52,6 +52,6 @@
 
 @media (max-width: 640px) {
   .rc-wide > div { grid-template-columns: 130px minmax(0, 1fr); }
-  .rc-controls [data-slot="segmented-control-item"] { padding: 0 10px; }
+  .rc-controls :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
   .rc-stack-wrap { min-height: 0; }
 }

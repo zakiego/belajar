@@ -40,7 +40,7 @@
 }
 
 /* IntersectionObserver sandbox */
-#observer [data-slot="segmented-control-item"] { white-space: nowrap; }
+#observer :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .ll-slider { display: block; margin-top: 16px; }
 .ll-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ll-now { font: 500 13px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -64,20 +64,20 @@
 .ll-feature-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .ll-feature-switch [data-slot="field-label"] { font: 400 13px/1.3 var(--mono); color: var(--muted); }
 .ll-feature-switch [data-slot="field-label"] b { font: 510 13px/1.3 var(--sans); color: var(--text); margin-right: 6px; }
-.ll-feature-switch [data-slot="switch"] {
+.ll-feature-switch :is([data-slot="switch"], ui-switch) {
   position: relative; flex: none; display: inline-flex; align-items: center;
   width: 38px; height: 22px; padding: 3px; border-radius: 9999px;
   background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3);
   cursor: pointer;
   transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
-.ll-feature-switch [data-slot="switch"][data-checked] { background: var(--text-2); box-shadow: inset 0 0 0 1px var(--text-2); }
-.ll-feature-switch [data-slot="switch"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ll-feature-switch [data-slot="switch-thumb"] {
+.ll-feature-switch :is([data-slot="switch"], ui-switch)[data-checked] { background: var(--text-2); box-shadow: inset 0 0 0 1px var(--text-2); }
+.ll-feature-switch :is([data-slot="switch"], ui-switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ll-feature-switch :is([data-slot="switch-thumb"], ui-switch-thumb) {
   width: 16px; height: 16px; border-radius: 9999px; background: var(--muted);
   transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
-.ll-feature-switch [data-slot="switch-thumb"][data-checked] { transform: translateX(16px); background: var(--bg); }
+.ll-feature-switch :is([data-slot="switch-thumb"], ui-switch-thumb)[data-checked] { transform: translateX(16px); background: var(--bg); }
 .ll-chunks { display: grid; gap: 10px; }
 .ll-chunk { padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow 300ms var(--ease-out); }
 .ll-chunk.first { box-shadow: inset 0 0 0 1px var(--text-2); }

@@ -31,8 +31,8 @@
 .ip-empty { margin: 0; font: 400 13px/30px var(--mono); color: var(--muted); }
 
 /* Repeat a request */
-#methods [data-slot="segmented-control"] { max-width: 100%; }
-#methods [data-slot="segmented-control-item"] { white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+#methods :is([data-slot="segmented-control"], ui-segmented-control) { max-width: 100%; }
+#methods :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; font-family: var(--mono); font-size: 12px; }
 .ip-knob-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ip-knob-val { font: 500 12px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .ip-sends { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -44,6 +44,6 @@
   .ip-h, .ip-r { display: none; }
   .ip-row.ip-charge { grid-template-columns: minmax(0, 1fr) 48px; }
   .ip-row.ip-charge > span:last-child { display: none; }
-  #methods [data-slot="segmented-control"] { display: grid; grid-template-columns: 1fr 1fr; height: auto; border-radius: 18px; }
-  #methods [data-slot="segmented-control-item"] { justify-content: center; height: 30px; padding: 0 8px; }
+  #methods :is([data-slot="segmented-control"], ui-segmented-control) { display: grid; grid-template-columns: 1fr 1fr; height: auto; border-radius: 18px; }
+  #methods :is([data-slot="segmented-control-item"], ui-segmented-control-item) { justify-content: center; height: 30px; padding: 0 8px; }
 }

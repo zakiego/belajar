@@ -65,7 +65,7 @@
 
 /* Rows or columns */
 .cu-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: end; }
-#walk [data-slot="segmented-control-item"] { white-space: nowrap; }
+#walk :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .cu-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
 .cu-grid i { aspect-ratio: 1; border-radius: 3px; background: var(--lvl, var(--line-2)); opacity: 0.85; transition: background-color 400ms var(--ease-out); }
 .cu-grid i[data-level="0"] { opacity: 0.55; }
@@ -78,8 +78,8 @@
 @media (max-width: 640px) {
   .cu-ways { grid-template-columns: minmax(0, 1fr); }
   .cu-controls { grid-template-columns: minmax(0, 1fr); }
-  #walk [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #walk [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
+  #walk :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #walk :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 6px; font-size: 12px; }
   .cu-level { grid-template-columns: 36px minmax(0, 1fr) 40px; }
   .cu-ltext { display: none; }
   .cu-addr { font-size: 20px; }

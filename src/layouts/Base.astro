@@ -1,7 +1,5 @@
 ---
-import "@fontsource-variable/inter/opsz.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
+import { Font } from "astro:assets";
 import "../styles/global.css";
 import { markSvg } from "../brand";
 import { defaultLocale, localeNames, localePath, locales, ogLocales, stripLocale, ui, type Locale } from "../i18n";
@@ -30,6 +28,8 @@ const alternates = locales.map((l) => ({ locale: l, href: new URL(localePath(l, 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <Font cssVariable="--sans" />
+    <Font cssVariable="--mono" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? "noindex" : "index, follow"} />

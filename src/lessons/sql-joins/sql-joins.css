@@ -37,7 +37,7 @@
 .check-row.sj-note svg { color: var(--muted); }
 
 /* Join types sandbox */
-#kinds [data-slot="segmented-control-item"], #filter [data-slot="segmented-control-item"] { white-space: nowrap; }
+#kinds :is([data-slot="segmented-control-item"], ui-segmented-control-item), #filter :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .sj-pair { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 20px; margin-top: 24px; }
 .sj-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font: 500 11px/1.4 var(--mono); color: var(--muted); }
 .sj-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -61,5 +61,5 @@
   .sj-diagram { gap: 32px; }
   .sj-row { padding: 5px 6px; gap: 4px; font-size: 11px; }
   .sj-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  #kinds [data-slot="segmented-control-item"], #filter [data-slot="segmented-control-item"] { padding: 0 10px; font-size: 12px; }
+  #kinds :is([data-slot="segmented-control-item"], ui-segmented-control-item), #filter :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; font-size: 12px; }
 }

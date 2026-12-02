@@ -55,7 +55,7 @@
 .mq-bar.hot i { background: var(--amber); }
 .mq-scale { display: flex; justify-content: space-between; margin-top: 8px; font: 500 11px/1 var(--mono); color: var(--muted); }
 #bl-stats > div { grid-template-columns: 112px minmax(0, 1fr); }
-#backlog [data-slot="segmented-control-item"] { white-space: nowrap; }
+#backlog :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .mq-row { grid-template-columns: 28px minmax(0, 1fr) 32px; }

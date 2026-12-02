@@ -6,7 +6,7 @@
 /* Two controls side by side */
 .xss-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; }
 .xss-controls:first-child { margin-top: 0; }
-#escape [data-slot="segmented-control-item"], #backup [data-slot="segmented-control-item"] { white-space: nowrap; }
+#escape :is([data-slot="segmented-control-item"], ui-segmented-control-item), #backup :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 /* The parsed DOM tree */
 .dom { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.7 var(--mono); color: var(--text-2); min-height: 1.7em; }

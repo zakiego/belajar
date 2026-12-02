@@ -18,7 +18,7 @@
 .csp-console svg { width: 13px; height: 13px; flex: none; margin-top: 2px; }
 
 /* Write a script-src */
-#policy [data-slot="segmented-control-item"], #nonce [data-slot="segmented-control-item"] { white-space: nowrap; }
+#policy :is([data-slot="segmented-control-item"], ui-segmented-control-item), #nonce :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .csp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .csp-chips > span { font: 510 13px/1 var(--sans); color: var(--muted); margin-right: 2px; }
 .csp-chips .btn { height: 28px; padding: 0 12px; font: 500 12px/1 var(--mono); }
@@ -49,5 +49,5 @@
   .csp-item .csp-tag { grid-column: 1 / -1; }
   .csp-item code { grid-column: 1; }
   .csp-item .csp-why { grid-column: 1 / -1; }
-  #nonce [data-slot="segmented-control-item"] { padding: 0 10px; font-size: 12px; }
+  #nonce :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; font-size: 12px; }
 }

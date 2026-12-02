@@ -21,7 +21,7 @@ p.dns-muted { margin: 0; }
 .dns-rr .t { color: var(--muted); }
 .dns-rr .y { color: var(--amber); }
 .dns-rr .v { color: var(--text); }
-#records [data-slot="segmented-control-item"] { white-space: nowrap; }
+#records :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 /* TTL bar: drains with transform only */
 .dns-entry { transition: opacity 400ms var(--ease-out); }
@@ -49,5 +49,5 @@ p.dns-muted { margin: 0; }
   .dns-clock { justify-items: start; }
   .dns-rr { grid-template-columns: minmax(0, 1fr) 36px 48px; }
   .dns-rr .v { grid-column: 1 / -1; padding-left: 12px; }
-  #records [data-slot="segmented-control-item"], #ttl [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #records :is([data-slot="segmented-control-item"], ui-segmented-control-item), #ttl :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

@@ -21,8 +21,7 @@
   --amber: #f0bf00;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --sans: "Inter Variable", Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* --sans and --mono come from the <Font> tags in Base.astro (astro.config.mjs fonts) */
   color-scheme: dark;
 }
 
@@ -77,6 +76,8 @@ footer.site a:hover { color: var(--text); }
   user-select: none;
 }
 .btn[hidden] { display: none; }
+/* A step button stays blank until its lesson script writes the label, so hide it until then instead of showing an empty pill */
+.btn:empty { visibility: hidden; }
 .btn svg { width: 14px; height: 14px; }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: #e6e6e6; color: #08090a; box-shadow: 0 1px 1px #00000012, 0 0 1px #00000014; }
@@ -90,8 +91,8 @@ footer.site a:hover { color: var(--text); }
 .btn-icon { width: 32px; padding: 0; }
 
 /* Fields (ui-sdk) */
+/* Rules name the tag next to its data-slot, so a control has its real size before ui-sdk upgrades it and sets data-slot */
 .field { display: grid; gap: 6px; }
-/* plain tag selectors too, so fields look right before ui-sdk upgrades them and sets data-slot */
 :is([data-slot="field-label"], ui-field-label) { font: 510 13px/1 var(--sans); color: var(--muted); }
 :is([data-slot="input"], ui-input > input) {
   width: 100%; height: 36px; padding: 0 12px;
@@ -107,12 +108,12 @@ footer.site a:hover { color: var(--text); }
 .masked { -webkit-text-security: disc; }
 @media (pointer: coarse) { :is([data-slot="input"], ui-input > input) { font-size: 16px; } }
 
-[data-slot="segmented-control"] {
+:is([data-slot="segmented-control"], ui-segmented-control) {
   position: relative; display: inline-flex; isolation: isolate;
   height: 36px; padding: 3px; border-radius: 9999px;
   background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2);
 }
-[data-slot="segmented-control-indicator"] {
+:is([data-slot="segmented-control-indicator"], ui-segmented-control-indicator) {
   position: absolute; z-index: -1;
   top: var(--segmented-control-indicator-top);
   left: var(--segmented-control-indicator-left);
@@ -125,29 +126,29 @@ footer.site a:hover { color: var(--text); }
   transition-duration: 200ms;
   transition-timing-function: var(--ease-out);
 }
-[data-slot="segmented-control-indicator"][data-activation-direction="none"] { transition: none; }
-[data-slot="segmented-control-indicator"]:not([data-visible]) { opacity: 0; }
-[data-slot="segmented-control-item"] {
+:is([data-slot="segmented-control-indicator"], ui-segmented-control-indicator)[data-activation-direction="none"] { transition: none; }
+:is([data-slot="segmented-control-indicator"], ui-segmented-control-indicator):not([data-visible]) { opacity: 0; }
+:is([data-slot="segmented-control-item"], ui-segmented-control-item) {
   display: inline-flex; align-items: center; padding: 0 14px;
   font: 510 13px/1 var(--sans); color: var(--muted);
   border-radius: 9999px; cursor: pointer; user-select: none;
   transition: color 150ms var(--ease-out);
 }
-[data-slot="segmented-control-item"][data-checked] { color: var(--text); }
-[data-slot="segmented-control-item"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:is([data-slot="segmented-control-item"], ui-segmented-control-item)[data-checked] { color: var(--text); }
+:is([data-slot="segmented-control-item"], ui-segmented-control-item):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-[data-slot="slider"] { display: block; }
-[data-slot="slider-control"] { display: flex; align-items: center; height: 44px; cursor: pointer; touch-action: none; }
-[data-slot="slider-track"] { position: relative; flex: 1; height: 6px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
-[data-slot="slider-indicator"] { height: 100%; border-radius: 9999px; background: var(--text-2); }
-[data-slot="slider-thumb"] {
+:is([data-slot="slider"], ui-slider) { display: block; }
+:is([data-slot="slider-control"], ui-slider-control) { display: flex; align-items: center; height: 44px; cursor: pointer; touch-action: none; }
+:is([data-slot="slider-track"], ui-slider-track) { position: relative; flex: 1; height: 6px; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+:is([data-slot="slider-indicator"], ui-slider-indicator) { height: 100%; border-radius: 9999px; background: var(--text-2); }
+:is([data-slot="slider-thumb"], ui-slider-thumb) {
   width: 20px; height: 20px; border-radius: 9999px; top: 50%;
   background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.6);
   transform: translate(-50%, -50%);
   transition: transform 120ms var(--ease-out);
 }
-[data-slot="slider-thumb"][data-dragging] { transform: translate(-50%, -50%) scale(1.1); }
-[data-slot="slider-thumb"]:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is([data-slot="slider-thumb"], ui-slider-thumb)[data-dragging] { transform: translate(-50%, -50%) scale(1.1); }
+:is([data-slot="slider-thumb"], ui-slider-thumb):has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 640px) {
   .wrap { padding-inline: 16px; }

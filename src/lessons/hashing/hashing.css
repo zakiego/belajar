@@ -38,7 +38,7 @@
 #checksum .wire { margin: 0; white-space: pre-wrap; word-break: break-all; font: 400 13px/1.6 var(--mono); color: var(--text-2); }
 #checksum .wire .hl { color: var(--red); background: var(--red-bg); border-radius: 3px; }
 #checksum .hexdump { margin: 0; font: 400 12px/1.7 var(--mono); color: var(--text-2); word-break: break-word; }
-#checksum [data-slot="segmented-control-item"] { white-space: nowrap; }
+#checksum :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 /* Guessing */
 .guesses, .crack { display: grid; gap: 6px; }
@@ -58,6 +58,6 @@
 @media (max-width: 640px) {
   .bitgrid { grid-template-columns: repeat(16, minmax(0, 1fr)); }
   .sizes > div { grid-template-columns: 28px minmax(0, 1fr) 104px; }
-  #size [data-slot="segmented-control-item"] { padding: 0 9px; }
+  #size :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 9px; }
   .guess { grid-template-columns: 80px minmax(0, 1fr) 16px; }
 }

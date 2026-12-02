@@ -36,9 +36,9 @@
 #replay .checks .check-row:first-child { margin-top: 16px; }
 #replay .checks .check-row { margin-top: 8px; font-size: 13.5px; }
 
-#signature [data-slot="segmented-control-item"], #replay [data-slot="segmented-control-item"] { white-space: nowrap; }
+#signature :is([data-slot="segmented-control-item"], ui-segmented-control-item), #replay :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .wh-log > div { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
-  #signature [data-slot="segmented-control-item"], #replay [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #signature :is([data-slot="segmented-control-item"], ui-segmented-control-item), #replay :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

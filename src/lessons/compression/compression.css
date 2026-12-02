@@ -71,7 +71,7 @@
 .tokens .new { color: var(--lz-ref); }
 
 /* 03 Entropy */
-#entropy [data-slot="segmented-control-item"] { white-space: nowrap; }
+#entropy :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 .peek { margin: 0; height: 3.4em; overflow: hidden; font: 400 12px/1.7 var(--mono); color: var(--text-2); word-break: break-all; white-space: pre-wrap; }
 #ent-checks .check-row:first-child { margin-top: 16px; }
 #ent-checks .check-row { margin-top: 8px; font-size: 13.5px; }
@@ -86,5 +86,5 @@
 @media (max-width: 640px) {
   .size-row { grid-template-columns: 60px minmax(0, 1fr) 64px; gap: 8px; }
   .cell { width: 22px; height: 30px; font-size: 13px; }
-  #entropy [data-slot="segmented-control-item"] { padding: 0 10px; }
+  #entropy :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; }
 }

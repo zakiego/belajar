@@ -29,8 +29,8 @@
 .cl-notes .check-row:first-child { margin-top: 18px; }
 
 /* Counter factory */
-#factory [data-slot="segmented-control-item"], #loop [data-slot="segmented-control-item"] { white-space: nowrap; }
-#loop [data-slot="segmented-control-item"] { font-family: var(--mono); }
+#factory :is([data-slot="segmented-control-item"], ui-segmented-control-item), #loop :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
+#loop :is([data-slot="segmented-control-item"], ui-segmented-control-item) { font-family: var(--mono); }
 .cl-list { display: grid; gap: 8px; }
 .cl-counter {
   display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px;

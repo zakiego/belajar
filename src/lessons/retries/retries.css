@@ -34,7 +34,7 @@
 .rt-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
 .rt-knob-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .rt-knob-val { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
-.rt-knobs [data-slot="segmented-control"] { margin-top: 4px; justify-self: start; }
+.rt-knobs :is([data-slot="segmented-control"], ui-segmented-control) { margin-top: 4px; justify-self: start; }
 .rt-herd {
   position: relative; height: 150px;
   display: grid; grid-template-columns: repeat(64, minmax(0, 1fr)); gap: 1px;
@@ -64,7 +64,7 @@
 .rt-stats .val { font: 510 18px/1 var(--sans); color: var(--text); letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
 
 /* 03 Which errors to retry */
-#which [data-slot="segmented-control-item"] { white-space: nowrap; }
+#which :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 #which .note[hidden] { display: none; }
 .rt-status-line { color: var(--text); }
 .rt-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
@@ -87,6 +87,6 @@
   .rt-knobs, .rt-pay { grid-template-columns: minmax(0, 1fr); }
   .rt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rt-herd { height: 120px; }
-  #which [data-slot="segmented-control-item"] { padding: 0 9px; }
+  #which :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 9px; }
   .rt-at { min-width: 0; }
 }

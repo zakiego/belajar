@@ -24,11 +24,11 @@
 }
 .ww-result .status { min-width: 0; flex: 1 1 200px; line-height: 1.4; }
 #transfer .compare > div { grid-template-columns: 128px minmax(0, 1fr); }
-#run [data-slot="segmented-control-item"], #transfer [data-slot="segmented-control-item"] { white-space: nowrap; }
+#run :is([data-slot="segmented-control-item"], ui-segmented-control-item), #transfer :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .ww-lanes > .ww-lane { grid-template-columns: 78px minmax(0, 1fr); }
   .ww-cells { gap: 3px; }
-  #transfer [data-slot="segmented-control"] { display: flex; width: 100%; }
-  #transfer [data-slot="segmented-control-item"] { flex: 1; justify-content: center; padding: 0 8px; font-size: 12px; }
+  #transfer :is([data-slot="segmented-control"], ui-segmented-control) { display: flex; width: 100%; }
+  #transfer :is([data-slot="segmented-control-item"], ui-segmented-control-item) { flex: 1; justify-content: center; padding: 0 8px; font-size: 12px; }
 }

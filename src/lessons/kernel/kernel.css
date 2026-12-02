@@ -72,7 +72,7 @@
 .rings[data-blocked] .band[data-band="kernel"] { box-shadow: inset 0 2px 0 var(--red); }
 .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 33px; }
 .ring-detail { margin: 10px 0 0; font-size: 14px; color: var(--text-2); min-height: 2.9em; }
-#ring-input [data-slot="segmented-control-item"] { white-space: nowrap; }
+#ring-input :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
 
 /* Permissions */
 .perm-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
@@ -90,6 +90,6 @@
   .tasks { grid-template-columns: minmax(0, 1fr); }
   .band { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .perm-controls { grid-template-columns: minmax(0, 1fr); }
-  #ring-input [data-slot="segmented-control-item"] { padding: 0 9px; }
+  #ring-input :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 9px; }
   .mode { flex-wrap: wrap; }
 }

@@ -32,7 +32,7 @@
 .u8-bad { color: var(--red); }
 
 /* 01 Encode */
-.u8-char-pick [data-slot="segmented-control-item"], .u8-char-pick ui-segmented-control-item { font-size: 16px; padding: 0 18px; }
+.u8-char-pick :is([data-slot="segmented-control-item"], ui-segmented-control-item), .u8-char-pick ui-segmented-control-item { font-size: 16px; padding: 0 18px; }
 .u8-hero { display: flex; align-items: baseline; gap: 16px; }
 .u8-glyph { font: 400 56px/1.1 var(--sans); color: var(--text); }
 .u8-hero-cp { font: 500 14px/1 var(--mono); color: var(--muted); }
