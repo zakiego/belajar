@@ -1,0 +1,82 @@
+/* fx time: styles for kit/fx/time.ts */
+
+/* Both years share one grid cell while they swap, so the box never changes size */
+.fx-year { display: inline-grid; overflow: hidden; font: 500 15px/1.2 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-year > span { grid-area: 1 / 1; }
+
+.fx-clock { display: block; width: 100%; max-width: 120px; height: auto; }
+.fx-clock-face { fill: var(--l2); stroke: var(--line-2); stroke-width: 1.5; }
+.fx-clock-ticks line { stroke: var(--line-3); stroke-width: 1.5; stroke-linecap: round; }
+/* A stroke as wide as the circle is round draws a pie wedge */
+.fx-clock-arc { fill: none; stroke: color-mix(in srgb, var(--amber) 22%, transparent); stroke-width: 42; stroke-dasharray: 1; stroke-dashoffset: 1; transform-box: view-box; transform-origin: 50% 50%; }
+.fx-clock-hand { transform-box: view-box; transform-origin: 50% 50%; }
+.fx-clock-hand line { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.fx-clock-pin { fill: var(--text); }
+
+.fx-timeline { position: relative; height: 50px; }
+.fx-timeline-axis { position: absolute; left: 0; right: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--line-2); }
+.fx-timeline-mark { position: absolute; top: 22px; width: 0; }
+.fx-timeline-mark i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 9999px; background: var(--l1); box-shadow: inset 0 0 0 1.5px var(--line-3); }
+.fx-timeline-mark b { position: absolute; left: 0; top: 12px; transform: translateX(-50%); font: 510 11px/1 var(--sans); color: var(--muted); white-space: nowrap; }
+.fx-timeline-mark[data-past] i { background: var(--text-2); box-shadow: none; }
+.fx-timeline-mark[data-past] b { color: var(--text-2); }
+.fx-timeline-pin { position: absolute; top: 0; bottom: 18px; width: 0; z-index: 1; }
+.fx-timeline-pin::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 0; width: 2px; border-radius: 2px; background: var(--amber); }
+.fx-timeline-now { position: absolute; left: 0; top: 0; transform: translateX(-50%); font: 500 11px/1 var(--mono); color: var(--amber); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.fx-countdown { position: relative; display: inline-grid; place-items: center; width: 56px; height: 56px; }
+.fx-countdown svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fx-countdown circle { fill: none; stroke-width: 3; }
+.fx-countdown-track { stroke: var(--line-2); }
+.fx-countdown-arc { stroke: var(--text-2); stroke-linecap: round; stroke-dasharray: 1; }
+.fx-countdown b { font: 510 18px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-countdown[data-done] b { color: var(--red); }
+/* A round cap leaves a dot on an empty ring, so hide the arc once it's done */
+.fx-countdown[data-done] .fx-countdown-arc { opacity: 0; }
+
+.fx-ttl { height: 8px; overflow: hidden; border-radius: 9999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.fx-ttl i { display: block; height: 100%; border-radius: inherit; background: var(--text-2); transform-origin: left center; }
+.fx-ttl[data-state="low"] i { background: var(--amber); }
+.fx-ttl[data-state="expired"] { box-shadow: inset 0 0 0 1px var(--red); }
+
+/* The top cone shrinks toward its tip at the neck, and the pile grows from its base */
+.fx-sand { display: block; width: 100%; max-width: 64px; height: auto; }
+.fx-sand-body { transform-box: view-box; transform-origin: 50% 50%; }
+.fx-sand-top, .fx-sand-pile { fill: var(--amber); transform-box: fill-box; transform-origin: 50% 100%; }
+.fx-sand-stream { stroke: var(--amber); stroke-width: 1.2; opacity: 0; }
+.fx-sand-glass { fill: none; stroke: var(--line-3); stroke-width: 1.5; stroke-linejoin: round; }
+.fx-sand-cap { fill: none; stroke: var(--text-2); stroke-width: 3; stroke-linecap: round; }
+
+.fx-metro { display: block; width: 100%; max-width: 72px; height: auto; overflow: visible; }
+.fx-metro-body { fill: var(--l2); stroke: var(--line-3); stroke-width: 1.5; stroke-linejoin: round; }
+.fx-metro-arm { transform-box: view-box; transform-origin: 40px 74px; }
+.fx-metro-arm line { stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; }
+.fx-metro-arm rect, .fx-metro-pivot { fill: var(--text); }
+.fx-metro-pulse { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+
+.fx-cal { position: relative; display: inline-grid; }
+.fx-cal-page { display: grid; justify-items: center; width: 88px; overflow: hidden; border-radius: 10px; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-cal-small { width: 100%; min-height: 22px; padding: 6px 0 5px; text-align: center; font: 510 11px/1 var(--sans); color: var(--text); background: var(--line-2); }
+.fx-cal-big { padding: 10px 0 12px; font: 510 32px/1 var(--sans); letter-spacing: -0.022em; color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-cal-leaf { position: absolute; inset: 0; z-index: 1; transform-origin: top center; backface-visibility: hidden; }
+
+/* A size container, so a stop's label can measure the ruler and stay inside it */
+.fx-lat { position: relative; padding: 22px 0 40px; container-type: inline-size; }
+.fx-lat-read { position: absolute; right: 0; top: 0; font: 500 12px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-lat-axis { position: relative; height: 2px; border-radius: 2px; background: var(--line-2); }
+.fx-lat-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text-2); transform: scaleX(0); transform-origin: left center; }
+.fx-lat-pulse { position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 9999px; background: var(--text); opacity: 0; }
+.fx-lat-stop { position: absolute; top: 22px; width: 0; }
+.fx-lat-stop::before { content: ""; position: absolute; left: -1px; top: -4px; width: 2px; height: 10px; border-radius: 2px; background: var(--line-3); }
+/* Centered under its tick, but held inside the ruler, since the slowest stop always sits at the far end */
+.fx-lat-stop > span { position: absolute; left: 0; top: 12px; display: grid; justify-items: center; gap: 4px; transform: translateX(clamp(calc(var(--at, 0.5) * -100cqw), -50%, calc((1 - var(--at, 0.5)) * 100cqw - 100%))); white-space: nowrap; }
+.fx-lat-stop b { font: 510 11px/1 var(--sans); color: var(--muted); }
+.fx-lat-stop i { font: 500 10px/1 var(--mono); font-style: normal; color: var(--muted); }
+.fx-lat-stop[data-on] b, .fx-lat-stop[data-on] i { color: var(--text); }
+
+.fx-gantt { position: relative; display: grid; gap: 8px; }
+.fx-gantt-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; }
+.fx-gantt-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.2 var(--mono); color: var(--muted); }
+.fx-gantt-lane { position: relative; height: 14px; border-radius: 4px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.fx-gantt-bar { position: absolute; inset: 0; border-radius: 4px; background: var(--text-2); transform-origin: left center; }
+.fx-gantt-head { position: absolute; left: 0; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--amber); opacity: 0; pointer-events: none; }

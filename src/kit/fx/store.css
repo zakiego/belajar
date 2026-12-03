@@ -1,0 +1,75 @@
+/* fx store: styles for kit/fx/store.ts */
+
+.fx-cells { display: grid; grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr)); gap: 6px; }
+.fx-cell { position: relative; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); }
+.fx-cell b { position: absolute; inset: 0; border-radius: inherit; background: var(--line-2); opacity: 0; }
+.fx-cell[data-on] b { opacity: 1; }
+.fx-cell[data-mine] b { background: var(--text); }
+
+/* Bottom up and a fixed height, so a push lands on top without moving the rest */
+.fx-stack { display: flex; flex-direction: column-reverse; gap: 4px; width: 100%; max-width: 160px; height: calc(var(--slots, 5) * 30px + 4px); padding: 4px; border-radius: 0 0 8px 8px; box-shadow: inset 1px 0 0 var(--line-2), inset -1px 0 0 var(--line-2), inset 0 -1px 0 var(--line-2); }
+.fx-stack-item { flex: none; display: grid; place-items: center; height: 26px; border-radius: 6px; font: 500 11px/1 var(--mono); color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-stack-item:last-child { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); }
+
+.fx-rb { display: block; width: 100%; max-width: 200px; height: auto; }
+.fx-rb-base, .fx-rb-fill { fill: none; stroke-width: 20; }
+.fx-rb-base { stroke: var(--fill); }
+.fx-rb-fill { stroke: var(--line-3); opacity: 0; }
+.fx-rb-slot[data-on] .fx-rb-fill { opacity: 1; }
+.fx-rb text { font: 500 10px var(--mono); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.fx-rb-head { fill: var(--amber); transform-box: view-box; transform-origin: 50% 50%; }
+
+.fx-cache { position: relative; display: flex; gap: 8px; }
+.fx-cache-slot { position: relative; flex: 1 1 0; min-width: 0; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-cache-slot[data-state="hit"] { box-shadow: inset 0 0 0 1px var(--green); }
+.fx-cache-slot[data-state="miss"] { box-shadow: inset 0 0 0 1px var(--red); }
+.fx-cache-key { max-width: 100%; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px/1 var(--mono); color: var(--text); }
+.fx-cache-mark { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 9999px; background: var(--l1); opacity: 0; }
+.fx-cache-slot[data-state] .fx-cache-mark { opacity: 1; }
+.fx-cache-slot[data-state="hit"] .fx-cache-mark { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.fx-cache-slot[data-state="miss"] .fx-cache-mark { color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+.fx-cache-mark svg { width: 10px; height: 10px; }
+.fx-cache-chip { position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 9px; border-radius: 9999px; font: 500 11px/1 var(--mono); color: var(--text); background: var(--line-2); box-shadow: inset 0 0 0 1px var(--line-3); white-space: nowrap; pointer-events: none; opacity: 0; will-change: transform; }
+
+/* The wires layer has no viewBox, so its units are the table's own pixels, the same space center() measures in */
+.fx-ptable { position: relative; display: flex; justify-content: space-between; gap: 48px; }
+.fx-ptable-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fx-ptable-wires path { fill: none; stroke: var(--line-3); stroke-width: 1.5; stroke-dasharray: 1; }
+.fx-ptable-col { position: relative; display: grid; gap: 6px; }
+.fx-ptable-cell { min-width: 56px; padding: 6px 10px; border-radius: 6px; font: 500 12px/1 var(--mono); text-align: center; color: var(--muted); background: var(--l1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-ptable-cell[data-on] { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); }
+
+.fx-lru { display: grid; grid-template-columns: repeat(var(--cap, 4), minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; box-shadow: inset 0 -2px 0 var(--line-2); }
+.fx-lru-item { padding: 8px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; font: 500 12px/1 var(--mono); text-align: center; color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-lru-item:last-child { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); }
+
+/* One tick per unit, painted on the content box so the ticks line up with the grid columns */
+.fx-heap { display: grid; grid-template-columns: repeat(var(--units, 16), minmax(0, 1fr)); grid-template-rows: 30px; padding: 3px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); background: repeating-linear-gradient(to right, transparent 0 calc(100% / var(--units, 16) - 1px), var(--line) 0 calc(100% / var(--units, 16))) content-box; }
+.fx-heap-block { grid-row: 1; min-width: 0; margin: 0 1px; display: grid; place-items: center; overflow: hidden; white-space: nowrap; border-radius: 5px; font: 500 10px/1 var(--mono); color: var(--text); background: var(--line-3); transform-origin: left center; }
+
+.fx-hash { position: relative; display: grid; gap: 6px; }
+.fx-hash-row { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.fx-hash-index { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; font: 500 11px/1 var(--mono); color: var(--muted); background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-hash-chain { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fx-hash-node { position: relative; padding: 6px 9px; border-radius: 9999px; font: 500 11px/1 var(--mono); color: var(--text); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3); white-space: nowrap; }
+.fx-hash-chain > .fx-hash-node::before { content: ""; position: absolute; right: 100%; top: 50%; width: 12px; height: 1px; background: var(--line-3); }
+.fx-hash-chip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; }
+
+.fx-disk { display: block; width: 100%; max-width: 220px; height: auto; }
+.fx-disk-plate { fill: var(--l2); stroke: var(--line); }
+.fx-disk-sector { fill: var(--line); }
+.fx-disk-sector[data-on] { fill: var(--text-2); }
+.fx-disk-hub { fill: var(--line-2); }
+.fx-disk-spin { transform-box: view-box; transform-origin: 50% 50%; }
+.fx-disk-head line { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.fx-disk-head circle { fill: var(--amber); }
+
+/* The track starts half a window in, so cell --at sits centered under the head */
+.fx-tape { --cell: 34px; --gap: 4px; display: flex; align-items: center; gap: 8px; }
+.fx-tape-reel { flex: none; width: 44px; height: 44px; fill: none; stroke: var(--line-3); stroke-width: 2; stroke-linecap: round; }
+.fx-tape-reel g { transform-box: view-box; transform-origin: 50% 50%; }
+.fx-tape-window { position: relative; flex: 1; min-width: 0; padding: 8px 0; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); }
+.fx-tape-track { display: flex; gap: var(--gap); width: max-content; padding-left: calc(50% - var(--cell) / 2); transform: translateX(calc(var(--at, 0) * (var(--cell) + var(--gap)) * -1)); }
+.fx-tape-track > span { flex: none; width: var(--cell); height: 26px; display: grid; place-items: center; border-radius: 4px; font: 500 10px/1 var(--mono); color: var(--muted); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-tape-track > span[data-on] { color: var(--text); box-shadow: inset 0 0 0 1px var(--text-2); }
+.fx-tape-head { position: absolute; left: 50%; top: 4px; bottom: 4px; width: calc(var(--cell) + 6px); margin-left: calc(var(--cell) / -2 - 3px); border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--amber); pointer-events: none; }

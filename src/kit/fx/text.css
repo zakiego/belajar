@@ -1,0 +1,35 @@
+/* fx text: styles for kit/fx/text.ts */
+
+.fx-odo { display: inline-flex; font: 500 15px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.fx-odo-strip { display: flex; flex-direction: column; will-change: transform; }
+.fx-odo-strip > span { height: 1em; }
+
+.fx-hexdump { display: grid; gap: 4px; font: 400 12px/1.5 var(--mono); color: var(--text-2); }
+.fx-hexrow { display: grid; grid-template-columns: 4ch minmax(0, 1fr) auto; gap: 12px; opacity: 0; animation: rise 500ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+.fx-hexoff, .fx-hextext { color: var(--muted); }
+
+.fx-diffpair { display: grid; gap: 6px; font: 400 13px/1.5 var(--mono); word-break: break-all; }
+.fx-diffpair code { color: var(--muted); }
+.fx-diff { background: none; color: var(--red); }
+
+.fx-redact { position: relative; display: inline-block; }
+.fx-redact-bar { position: absolute; inset: -1px -3px; border-radius: 3px; background: var(--text); transform-origin: right center; }
+
+.fx-strike-old { position: relative; color: var(--muted); }
+.fx-strike-line { position: absolute; left: 0; right: 0; top: 55%; height: 1.5px; background: var(--red); transform: scaleX(0); transform-origin: left center; }
+.fx-strike-new { display: inline-block; opacity: 0; }
+
+.fx-ruler { display: flex; flex-wrap: wrap; gap: 6px; }
+.fx-ruler-cell { display: grid; justify-items: center; gap: 6px; opacity: 0; animation: rise 500ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+.fx-ruler-cell b { font: 510 18px/1 var(--sans); color: var(--text); }
+.fx-ruler-cell > span { display: flex; gap: 2px; }
+.fx-ruler-cell i { font: 400 10px/1 var(--mono); font-style: normal; color: var(--muted); padding: 4px 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-2); }
+
+.fx-ticker { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+.fx-ticker-track { display: flex; column-gap: 8px; width: max-content; will-change: transform; }
+.fx-ticker-track > span { flex: none; min-width: 72px; padding: 6px 10px; border-radius: 9999px; font: 500 11px/1 var(--mono); color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-hexrow, .fx-ruler-cell { animation: none; opacity: 1; }
+}

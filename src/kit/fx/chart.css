@@ -1,0 +1,85 @@
+/* fx chart: styles for kit/fx/chart.ts */
+/* A mark that takes a tone reads it from --fx-tone, a color token the helper sets inline */
+
+.fx-race { display: grid; gap: 8px; }
+.fx-race-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 48px; align-items: center; gap: 10px; height: 22px; }
+.fx-race-label { font: 510 12px/1 var(--sans); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-race-track { position: relative; height: 12px; }
+.fx-race-track i { position: absolute; inset: 0; border-radius: 3px; background: var(--line-3); transform-origin: left center; }
+.fx-race-row:first-child .fx-race-track i { background: var(--text-2); }
+.fx-race-num { font: 500 12px/1 var(--mono); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+
+.fx-ba { display: grid; gap: 8px; }
+.fx-ba-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 56px; align-items: center; gap: 10px; }
+.fx-ba-label { font: 510 12px/1 var(--sans); color: var(--muted); }
+.fx-ba-track { position: relative; height: 12px; }
+.fx-ba-track i { position: absolute; inset: 0; border-radius: 3px; background: var(--line-3); transform-origin: left center; }
+.fx-ba-after .fx-ba-track i { background: var(--text-2); }
+.fx-ba-num { font: 500 12px/1 var(--mono); color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.fx-ba-after .fx-ba-num { color: var(--text); }
+.fx-ba-change { justify-self: end; font: 500 12px/1 var(--mono); color: var(--fx-tone, var(--text)); font-variant-numeric: tabular-nums; opacity: 0; }
+
+.fx-spark { display: block; width: 100%; height: auto; overflow: visible; }
+.fx-spark-line { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-spark-area { fill: var(--text-2); fill-opacity: 0.06; opacity: 0; }
+.fx-spark-dot { fill: var(--text); transform-box: fill-box; transform-origin: center; opacity: 0; }
+
+.fx-gauge { display: grid; justify-items: center; gap: 4px; width: 100%; max-width: 160px; }
+.fx-gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fx-gauge-track, .fx-gauge-danger { fill: none; stroke-width: 6; stroke-linecap: round; }
+.fx-gauge-track { stroke: var(--line-2); }
+.fx-gauge-danger { stroke: var(--red); }
+.fx-gauge-ticks { fill: none; stroke: var(--line-3); stroke-width: 1.5; stroke-linecap: round; }
+/* Turns around its own 0 0, which the parent group puts on the hub */
+.fx-gauge-needle { transform-box: view-box; transform-origin: 0 0; }
+.fx-gauge-needle line { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.fx-gauge-needle circle { fill: var(--text); }
+.fx-gauge-num { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-gauge.fx-alarm .fx-gauge-num { color: var(--red); }
+
+.fx-vs { display: flex; justify-content: center; gap: 24px; }
+.fx-vs-col { display: grid; grid-template-rows: auto 120px auto; justify-items: center; gap: 6px; width: 56px; }
+.fx-vs-num { font: 500 12px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; opacity: 0; }
+.fx-vs-bar { position: relative; width: 100%; }
+.fx-vs-bar i { position: absolute; inset: 0; border-radius: 4px 4px 0 0; background: var(--line-3); transform: scaleY(0); transform-origin: bottom; }
+.fx-vs-label { font: 510 12px/1.2 var(--sans); color: var(--muted); text-align: center; }
+.fx-vs-col.fx-win .fx-vs-bar i { background: var(--text-2); }
+.fx-vs-col.fx-win .fx-vs-label { color: var(--text); }
+
+.fx-split { display: grid; gap: 12px; }
+.fx-split-bar { display: flex; gap: 2px; height: 14px; }
+.fx-split-part { position: relative; flex: 1 1 0; min-width: 0; border-radius: 3px; overflow: hidden; background: var(--fill); }
+.fx-split-part i { position: absolute; inset: 0; background: var(--fx-tone, var(--text-2)); transform: scaleX(0); transform-origin: left center; }
+.fx-split-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.fx-split-key { display: inline-flex; align-items: center; gap: 6px; font: 510 12px/1 var(--sans); color: var(--text-2); opacity: 0.4; }
+.fx-split-key i { width: 8px; height: 8px; border-radius: 2px; background: var(--fx-tone, var(--text-2)); }
+.fx-split-key b { font: 500 11px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* The axes are inset shadows, so the dots' percent positions keep the whole box */
+.fx-scatter { position: relative; aspect-ratio: 16 / 9; box-shadow: inset 1px -1px 0 var(--line-2); }
+.fx-scatter-area { position: absolute; inset: 10px 10px 10px 12px; }
+.fx-scatter-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: var(--fx-tone, var(--text-2)); opacity: 0; }
+
+/* Room on top for a sample to drop in from */
+.fx-hist { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding-top: 18px; }
+.fx-hist-bin { display: grid; justify-items: center; gap: 6px; }
+.fx-hist-col { position: relative; width: 100%; height: 112px; box-shadow: inset 0 -1px 0 var(--line-2); }
+.fx-hist-col i { position: absolute; inset: 0; border-radius: 3px 3px 0 0; background: var(--text-2); transform: scaleY(0); transform-origin: bottom; }
+.fx-hist-label { font: 500 11px/1 var(--mono); color: var(--muted); }
+.fx-hist-count { font: 500 11px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-hist-drop { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 2px; background: var(--amber); pointer-events: none; opacity: 0; }
+
+.fx-donut { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
+.fx-donut svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fx-donut circle { fill: none; stroke-width: 6; }
+.fx-donut-track { stroke: var(--line-2); }
+.fx-donut .fx-donut-arc { stroke: var(--text); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-donut-num { position: relative; font: 500 15px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+
+.fx-limit-plot { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 112px; box-shadow: inset 0 -1px 0 var(--line-2); }
+.fx-limit-col { position: relative; flex: 1 1 0; height: 100%; }
+.fx-limit-col i { position: absolute; inset: 0; border-radius: 3px 3px 0 0; background: var(--text-2); transform: scaleY(0); transform-origin: bottom; }
+.fx-limit-col.fx-over i { background: var(--red); }
+.fx-limit-line { position: absolute; left: -4px; right: -4px; height: 0; border-top: 1px dashed var(--red); }
+/* On its own chip, so it stays readable where a red column crosses the line under it */
+.fx-limit-line b { position: absolute; right: 2px; bottom: 3px; padding: 2px 4px; border-radius: 4px; font: 500 10px/1 var(--mono); color: var(--red); background: var(--l1); white-space: nowrap; }
