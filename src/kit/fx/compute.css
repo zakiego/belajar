@@ -1,0 +1,83 @@
+/* fx compute: styles for kit/fx/compute.ts */
+
+/* The chip every compute piece moves around. A slot holds an item's landing spot without showing. */
+.fx-item { display: inline-flex; align-items: center; padding: 6px 9px; border-radius: 9999px; font: 500 11px/1 var(--mono); color: var(--text); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; }
+.fx-slot { visibility: hidden; }
+.fx-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.fx-col { display: grid; align-content: start; gap: 8px; }
+
+.fx-gears { display: block; max-width: 100%; height: auto; }
+/* Turns around its own 0 0, which the parent group puts on the gear's center */
+.fx-gear { transform-box: view-box; transform-origin: 0 0; }
+.fx-gear path { fill: var(--l2); stroke: var(--line-3); stroke-width: 1.5; stroke-linejoin: round; }
+.fx-gear circle { fill: var(--l1); stroke: var(--line-3); stroke-width: 1.5; }
+.fx-gears > g:first-child .fx-gear path { stroke: var(--muted); }
+
+.fx-funnel { display: grid; gap: 8px; }
+.fx-funnel-shape { display: block; width: 100%; height: 56px; overflow: visible; }
+.fx-funnel-shape line { stroke: var(--line-3); stroke-width: 1.5; stroke-linecap: round; }
+
+.fx-sort { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; height: 120px; }
+.fx-sort-col { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 6px; }
+.fx-sort-bar { width: 100%; max-width: 28px; border-radius: 3px 3px 0 0; background: var(--line-3); transform: scaleY(var(--v, 1)); transform-origin: bottom; }
+.fx-sort-num { font: 500 11px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fx-sort-col.fx-on .fx-sort-bar { background: var(--amber); }
+.fx-sort-col.fx-on .fx-sort-num { color: var(--text); }
+.fx-sort-col.fx-done .fx-sort-bar { background: var(--text-2); }
+
+.fx-sieve { display: grid; }
+.fx-sieve-mesh { display: block; height: 2px; margin-top: 44px; background: repeating-linear-gradient(to right, var(--line-3) 0 6px, transparent 6px 11px); }
+.fx-sieve-floor { display: block; height: 1px; margin-top: 52px; background: var(--line-2); }
+
+/* Equal side columns, so new text in an item never moves the ring */
+.fx-station { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; }
+.fx-station > .fx-col:first-child { justify-items: start; }
+.fx-station > .fx-col:last-child { justify-items: end; }
+.fx-station-ring { position: relative; width: 46px; height: 46px; display: grid; place-items: center; color: var(--amber); }
+.fx-station-ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fx-station-ring > svg:last-child { width: 18px; height: 18px; }
+.fx-station-ring circle { fill: none; stroke: var(--line-2); stroke-width: 2; }
+.fx-station-ring .fx-station-arc { stroke: currentColor; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+.fx-reduce { display: grid; justify-items: center; gap: 40px; }
+.fx-acc { padding: 8px 14px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--line-3); }
+
+.fx-lanes { display: grid; gap: 10px; }
+.fx-lane { display: grid; grid-template-columns: 64px minmax(0, 1fr) 16px; align-items: center; gap: 10px; }
+.fx-lane-label { font: 500 11px/1 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-lane-track { display: flex; height: 10px; }
+/* The gap between jobs is the inset on the right, so the flex-basis shares add up to the whole track */
+.fx-job { position: relative; flex: 0 1 auto; }
+.fx-job::before, .fx-job i { content: ""; position: absolute; inset: 0 3px 0 0; border-radius: 3px; }
+.fx-job::before { background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.fx-job i { background: var(--text-2); transform: scaleX(0); transform-origin: left center; }
+.fx-lane-done { display: grid; place-items: center; color: var(--green); opacity: 0; }
+.fx-lane-done svg { width: 14px; height: 14px; }
+
+.fx-cores { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.fx-core { display: grid; justify-items: center; gap: 6px; }
+.fx-core-meter { position: relative; width: 22px; height: 72px; border-radius: 4px; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.fx-core-meter i { position: absolute; inset: 0; background: var(--text-2); transform: scaleY(0); transform-origin: bottom; }
+.fx-core.fx-hot .fx-core-meter i { background: var(--amber); }
+.fx-core-pct { font: 500 11px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.fx-core-label { font: 500 10px/1 var(--mono); color: var(--muted); }
+
+/* Two equal columns put each way under one leg of the fork */
+.fx-branch { position: relative; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
+.fx-branch-test { grid-column: 1 / -1; }
+.fx-branch-fork { grid-column: 1 / -1; position: relative; width: 50%; height: 28px; margin-top: 16px; border: solid var(--line-3); border-width: 1px 1px 0; }
+.fx-branch-fork::before { content: ""; position: absolute; left: calc(50% - 0.5px); bottom: 100%; height: 17px; border-left: 1px solid var(--line-3); }
+.fx-branch-way.fx-taken { box-shadow: inset 0 0 0 1px var(--text-2); }
+.fx-branch-lit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fx-branch-lit path { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-branch-dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 9999px; background: var(--text); pointer-events: none; }
+
+.fx-tokens { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 26px; font: 400 13px/1 var(--mono); }
+.fx-token { padding: 5px 3px; border-radius: 4px; color: var(--text); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); white-space: pre; }
+.fx-caret { width: 2px; height: 16px; margin-left: 2px; background: var(--text); opacity: 0; }
+.fx-tokens.fx-live .fx-caret { opacity: 1; animation: fx-blink 1s var(--ease-in-out) infinite alternate; }
+@keyframes fx-blink { to { opacity: 0.15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-tokens.fx-live .fx-caret { animation: none; }
+}
