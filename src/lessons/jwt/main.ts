@@ -6,22 +6,42 @@ import "@ui-sdk/web/slider";
 import bcrypt from "bcryptjs";
 import { lightCode } from "../../kit/code";
 import { makeFlow } from "../../kit/flow";
-import { pick } from "../../kit/lang";
+import { together } from "../../kit/fx/core";
+import { blendHash, blenderHtml, landStamp, nonceHtml, rollNonce, stampedHtml } from "../../kit/fx/crypto";
+import { chipHtml } from "../../kit/fx/packet";
+import { stamp, stampHtml } from "../../kit/fx/state";
+import { charDiffHtml, countTo, scramble } from "../../kit/fx/text";
+import { formatNumber, pick } from "../../kit/lang";
 import { svg } from "../../kit/icons";
-import { countUp, pipe, type PipeNode } from "../../kit/pipe";
-import { runner, type Runner, type Step } from "../../kit/runner";
+import { runner, type Ctx, type Runner, type Step } from "../../kit/runner";
 import { esc, flash, jsonHtml, label, short } from "../../kit/util";
-import { HEADER, b64urlJson, headPayload, hmac, signJwt, tokenHtml, type Token } from "./crypto";
+import { HEADER, b64urlJson, hmac, signJwt, tokenHtml, type Token } from "./crypto";
 import { copy } from "./copy";
 
 const T = pick(copy);
 const B = T.boxes;
-
-const OPS = {
-  bcrypt: (dur = 1600, count = false): PipeNode => ({ op: count ? `0 ${T.ops.rounds}` : "bcrypt", icon: "lock", dur, color: "var(--amber)", count }),
-  hmac: (dur = 1200): PipeNode => ({ op: T.ops.hmac, icon: "key", dur, color: "var(--t-s)" }),
-};
 const byId = (id: string) => document.getElementById(id)!;
+
+// bcrypt is a blender all through the lesson: the input drops in, the blade spins, the hash settles out.
+const blender = (rounds: boolean) => `<div class="jwt-blend">${blenderHtml(16)}${rounds ? `<span class="jwt-rounds" data-rounds>0 ${T.ops.rounds}</span>` : ""}</div>`;
+async function blend(ctx: Ctx, scope: HTMLElement, input: string, hashed: string, ms: number) {
+  const rounds = scope.querySelector<HTMLElement>("[data-rounds]");
+  await together(blendHash(ctx, scope, input, hashed, ms), rounds ? countTo(ctx, rounds, 0, 1024, ms + 600, (n) => `${formatNumber(Math.round(n))} ${T.ops.rounds}`) : Promise.resolve());
+}
+
+// A check is always two values on top of each other: the second scrambles in, the characters that differ turn red,
+// then a verdict lands. Signatures and hashes get the same treatment, so a mismatch looks the same everywhere.
+const cut = (v: string) => (v.length > 22 ? `${v.slice(0, 22)}…` : v);
+const checkHtml = (a: string, b: string) =>
+  `<div class="jwt-check reveal"><div class="jwt-check-labs"><span>${a}</span><span>${b}</span></div><div data-vals></div>${stampHtml()}</div>`;
+async function check(ctx: Ctx, scope: HTMLElement, a: string, b: string) {
+  const vals = scope.querySelector<HTMLElement>(".jwt-check [data-vals]")!;
+  vals.innerHTML = `<div class="fx-diffpair"><code>${esc(cut(a))}</code><code data-b></code></div>`;
+  await scramble(ctx, vals.querySelector<HTMLElement>("[data-b]")!, cut(b), 900);
+  vals.innerHTML = charDiffHtml(cut(a), cut(b));
+  await stamp(ctx, scope.querySelector<HTMLElement>(".jwt-check")!, a === b);
+  return a === b;
+}
 
 /* ---------- 01 Login flow ---------- */
 {
@@ -102,10 +122,9 @@ const byId = (id: string) => document.getElementById(id)!;
         panel.innerHTML = `${label(T.login.databaseRow, `<a href="#bcrypt">${T.login.howBcrypt}</a>`)}<pre class="json">${jsonHtml({ id: "42", email: state.email, hash: short(hash, 30) })}</pre>`;
         await flow.move(ctx, "db", "server", T.login.userHash);
         flow.active("server");
-        const p = pipe([{ k: B.password, v: masked() }, OPS.bcrypt(1400), { k: B.hash, v: short(hash.slice(29), 14) }]);
-        panel.insertAdjacentHTML("beforeend", p.html);
-        const ok = await ctx.run(bcrypt.compare(state.password, hash));
-        await ctx.wait(p.end);
+        panel.insertAdjacentHTML("beforeend", blender(false));
+        // bcrypt.compare re-hashes the password with the stored salt, which lands on these same digits when it matches.
+        const [ok] = await Promise.all([ctx.run(bcrypt.compare(state.password, hash)), blend(ctx, panel, masked(), hash.slice(29), 1200)]);
         panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${T.login.matches}</div>`);
       },
     },
@@ -119,11 +138,16 @@ const byId = (id: string) => document.getElementById(id)!;
         const now = Math.floor(Date.now() / 1000);
         state.payload = { sub: "42", email: state.email, iat: now, exp: now + 900 };
         const t = (state.token = await ctx.run(signJwt(state.payload)));
-        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1400), { k: "signature", v: t.s, cls: "s" }]);
-        panel.innerHTML = `${label(T.login.signingLabel)}${p.html}`;
-        await ctx.wait(p.end);
-        panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.login.token)}<p class="token">${tokenHtml(t)}</p></div>`);
-        await ctx.wait(600);
+        // header.payload is written out, and the signature slot waits for the server's stamp.
+        panel.innerHTML = `${label(T.login.signingLabel)}<div class="token"><span class="h">${t.h}</span><span class="dot">.</span><span class="p">${t.p}</span><span class="dot">.</span>${stampedHtml(`<span class="jwt-slot">${"·".repeat(12)}</span>`, T.ops.hmac, { icon: "key" })}</div>`;
+        await ctx.wait(400);
+        await landStamp(ctx, panel);
+        const sealed = panel.querySelector<HTMLElement>(".fx-stamped")!;
+        await ctx.animate(sealed, [{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: "forwards" });
+        const sig = document.createElement("span");
+        sig.className = "s";
+        sealed.replaceWith(sig);
+        await scramble(ctx, sig, t.s, 900);
       },
     },
     {
@@ -161,14 +185,10 @@ const byId = (id: string) => document.getElementById(id)!;
         flow.active("server");
         const t = state.token!;
         const expected = await ctx.run(hmac(`${t.h}.${t.p}`));
-        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: B.recomputed, v: expected, cls: "s" }]);
-        panel.innerHTML = `${label(T.login.verify)}${p.html}
-          <div class="compare reveal" style="--d:${p.end}ms">
-            <div><span class="lab">${B.inToken}</span><span class="val sig">${t.s}</span></div>
-            <div><span class="lab">${B.recomputed}</span><span class="val sig">${expected}</span></div>
-          </div>`;
-        await ctx.wait(p.end + 700);
-        panel.insertAdjacentHTML("beforeend", `<div class="check-row ok reveal">${svg("check")}${T.login.sameSignature}</div>`);
+        panel.innerHTML = `${label(T.login.verify)}<p class="token">${tokenHtml(t)}</p>${checkHtml(B.inToken, B.recomputed)}`;
+        await ctx.wait(400);
+        const ok = await check(ctx, panel, t.s, expected);
+        panel.insertAdjacentHTML("beforeend", `<div class="check-row ${ok ? "ok" : "bad"} reveal">${svg(ok ? "check" : "x")}${T.login.sameSignature}</div>`);
       },
     },
     {
@@ -222,7 +242,8 @@ const byId = (id: string) => document.getElementById(id)!;
     if (input) state[name] = input.value;
   };
   const validateInput = () => panel.querySelector("form")!.reportValidity();
-  const input = (text: string) => `${esc(short(text, 5))} + <span class="salt">${B.salt}</span>`;
+  // blendHash escapes it, so this stays plain text.
+  const input = (text: string) => `${short(text, 8)} + ${B.salt}`;
 
   const steps: Step[] = [
     {
@@ -242,9 +263,8 @@ const byId = (id: string) => document.getElementById(id)!;
         readInput("password");
         light("salt");
         state.salt = await ctx.run(bcrypt.genSalt(10));
-        const p = pipe([{ k: B.password, v: esc(state.password) }, { op: T.ops.random, icon: "dice", dur: 900, color: "var(--green)" }, { k: B.salt, v: state.salt.slice(7), cls: "salt" }]);
-        panel.innerHTML = `${label(T.bcrypt.salt)}${p.html}`;
-        await ctx.wait(p.end);
+        panel.innerHTML = `${label(T.bcrypt.salt)}<div class="jwt-salt">${chipHtml(short(state.password, 16))}<span class="jwt-plus">+</span>${nonceHtml()}</div>`;
+        await rollNonce(ctx, panel, state.salt.slice(7), 1100);
       },
     },
     {
@@ -253,13 +273,10 @@ const byId = (id: string) => document.getElementById(id)!;
       button: T.bcrypt.lookInside,
       async enter(ctx) {
         light("hash");
-        const job = bcrypt.hash(state.password, state.salt);
-        const p = pipe([{ k: B.input, v: input(state.password) }, OPS.bcrypt(2200, true), { k: B.hash, v: "…" }]);
-        panel.innerHTML = `${label("bcrypt")}${p.html}`;
-        const [, hash] = await Promise.all([countUp(ctx, panel, p.at[1], 2200, 1024, T.ops.rounds), ctx.run(job)]);
-        state.hash = hash;
-        await ctx.wait(Math.max(0, p.end - p.at[1] - 2500));
-        panel.querySelector(".pipe-box:last-child .v")!.textContent = short(hash.slice(29), 14);
+        state.hash = await ctx.run(bcrypt.hash(state.password, state.salt));
+        panel.innerHTML = `${label("bcrypt")}${blender(true)}`;
+        await blend(ctx, panel, input(state.password), state.hash.slice(29), 2200);
+        const hash = state.hash;
         panel.insertAdjacentHTML("beforeend", `<div class="reveal" style="margin-top:16px">${label(T.bcrypt.hash)}<p class="hash-str">${hashHtml(hash)}</p></div>`);
         await ctx.wait(600);
       },
@@ -296,22 +313,12 @@ const byId = (id: string) => document.getElementById(id)!;
       async enter(ctx) {
         readInput("attempt");
         light("rehash");
-        const job = bcrypt.hash(state.attempt, state.hash.slice(0, 29));
-        const p = pipe([{ k: B.input, v: input(state.attempt) }, OPS.bcrypt(1800, true), { k: B.newHash, v: "…" }]);
-        panel.innerHTML = `${label(T.bcrypt.hashAttempt)}${p.html}`;
-        const [, again] = await Promise.all([countUp(ctx, panel, p.at[1], 1800, 1024, T.ops.rounds), ctx.run(job)]);
-        await ctx.wait(Math.max(0, p.end - p.at[1] - 2100));
-        panel.querySelector(".pipe-box:last-child .v")!.textContent = short(again.slice(29), 14);
-        state.ok = again === state.hash;
+        const again = await ctx.run(bcrypt.hash(state.attempt, state.hash.slice(0, 29)));
+        panel.innerHTML = `${label(T.bcrypt.hashAttempt)}${blender(true)}`;
+        await blend(ctx, panel, input(state.attempt), again.slice(29), 1800);
         light(["rehash", "equal"]);
-        panel.insertAdjacentHTML(
-          "beforeend",
-          `<div class="compare reveal">
-            <div><span class="lab">${B.stored}</span><span class="val">${state.hash.slice(29)}</span></div>
-            <div><span class="lab">${B.fresh}</span><span class="val${state.ok ? "" : " bad"}">${again.slice(29)}</span></div>
-          </div>`,
-        );
-        await ctx.wait(700);
+        panel.insertAdjacentHTML("beforeend", checkHtml(B.stored, B.fresh));
+        state.ok = await check(ctx, panel, state.hash.slice(29), again.slice(29));
         panel.insertAdjacentHTML("beforeend", `<div class="check-row ${state.ok ? "ok" : "bad"} reveal">${svg(state.ok ? "check" : "x")}${state.ok ? T.bcrypt.match : T.bcrypt.noMatch}</div>`);
       },
     },
@@ -437,17 +444,9 @@ const byId = (id: string) => document.getElementById(id)!;
         await ctx.wait(700);
         light("recompute");
         const expected = await ctx.run(hmac(`${t.h}.${t.p}`));
-        const p = pipe([{ k: "header.payload", v: headPayload(t) }, OPS.hmac(1200), { k: B.recomputed, v: expected, cls: "s" }]);
-        panel.innerHTML = `<div class="panel-label">${T.tamper.serverCheck}</div>${p.html}`;
-        await ctx.wait(p.end);
-        panel.insertAdjacentHTML(
-          "beforeend",
-          `<div class="compare reveal">
-            <div><span class="lab">${B.inToken}</span><span class="val sig">${t.s}</span></div>
-            <div><span class="lab">${B.recomputed}</span><span class="val sig bad">${expected}</span></div>
-          </div>`,
-        );
-        await ctx.wait(800);
+        panel.innerHTML = `<div class="panel-label">${T.tamper.serverCheck}</div><p class="token">${tokenHtml(t)}</p>${checkHtml(B.inToken, B.recomputed)}`;
+        await ctx.wait(400);
+        await check(ctx, panel, t.s, expected);
         light(["compare", "reject"]);
         panel.insertAdjacentHTML("beforeend", `<div class="check-row bad reveal">${svg("x")}401 invalid signature</div>`);
         await flow.move(ctx, "server", "browser", "401", "bad");

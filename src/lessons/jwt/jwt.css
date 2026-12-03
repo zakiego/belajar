@@ -9,9 +9,9 @@
 .token-legend i { width: 8px; height: 8px; border-radius: 2px; }
 
 .token { font: 400 13px/1.6 var(--mono); word-break: break-all; margin: 0; }
-.token .h, .pipe-box .v .h, .pipe-box .v.h { color: var(--t-h); }
-.token .p, .pipe-box .v .p, .pipe-box .v.p { color: var(--t-p); }
-.token .s, .pipe-box .v.s { color: var(--t-s); }
+.token .h { color: var(--t-h); }
+.token .p { color: var(--t-p); }
+.token .s { color: var(--t-s); }
 .token .dot { color: var(--text); }
 .token span { border-radius: 3px; transition: background-color 600ms var(--ease-out); }
 .token span.flash { background: rgba(255,255,255,0.14); transition: none; }
@@ -19,8 +19,20 @@
 .compare .val.sig { color: var(--t-s); }
 .compare .val.sig.bad { color: var(--red); }
 
+/* fx pieces: bcrypt as a blender, the signing stamp, and the two-row check */
+.jwt-blend { display: grid; justify-items: center; gap: 10px; margin-top: 18px; }
+.jwt-rounds { font: 500 11px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.token .fx-stamped { vertical-align: middle; margin-left: 2px; }
+.jwt-slot { font: 400 13px/1.6 var(--mono); color: var(--muted); letter-spacing: 0.1em; }
+.jwt-check { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 12px; align-items: center; margin-top: 16px; }
+.jwt-check-labs { display: grid; gap: 6px; font: 500 11px/19.5px var(--mono); color: var(--muted); white-space: nowrap; }
+.jwt-check .fx-diffpair code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.jwt-salt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jwt-plus { font: 500 13px/1 var(--mono); color: var(--muted); }
+.jwt-salt .fx-nonce-value { color: var(--green); word-break: break-all; }
+
 /* bcrypt hash anatomy */
-.pipe-box .v.salt, .hash-str .salt { color: var(--green); }
+.hash-str .salt { color: var(--green); }
 .hash-str { font: 400 13px/1.6 var(--mono); word-break: break-all; margin: 0; }
 .hash-str .alg { color: var(--muted); }
 .hash-str .cost { color: var(--amber); }
