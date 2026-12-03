@@ -2,17 +2,18 @@
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import LessonRows from "../../components/LessonRows.astro";
-import { lessons, trackLessons, tracks, type Lesson } from "../../lessons";
+import TopicPills from "../../components/TopicPills.astro";
+import { lessons, trackLessons, tracks, type Lesson, type TopicId } from "../../lessons";
 import { localeParams, ogPath, toLocale, ui } from "../../i18n";
 
 export const getStaticPaths = localeParams;
 
 const locale = toLocale(Astro.params.lang ?? "en");
 const t = ui[locale];
-// One panel with every lesson, then one per track
-const panels: { value: string; items: Lesson[] }[] = [
-  { value: "all", items: lessons },
-  ...tracks.map((tr) => ({ value: tr.id, items: trackLessons(tr.id) })),
+// One panel with every lesson, then one per track. A track panel starts with links to its topics.
+const panels: { value: string; items: Lesson[]; topics: readonly TopicId[] }[] = [
+  { value: "all", items: lessons, topics: [] },
+  ...tracks.map((tr) => ({ value: tr.id, items: trackLessons(tr.id), topics: tr.topics })),
 ];
 ---
 
@@ -48,6 +49,11 @@ const panels: { value: string; items: Lesson[] }[] = [
       {
         panels.map((p) => (
           <ui-tabs-panel value={p.value} class="panel">
+            {p.topics.length > 0 && (
+              <div class="panel-topics">
+                <TopicPills locale={locale} ids={p.topics} label={t.topics} counts />
+              </div>
+            )}
             <LessonRows locale={locale} items={p.items} />
           </ui-tabs-panel>
         ))
@@ -120,7 +126,7 @@ const panels: { value: string; items: Lesson[] }[] = [
   .panel { display: block; }
   .panel[hidden] { display: none; }
 
-
+  .panel-topics { padding: 20px 0 12px; border-bottom: 1px solid var(--hair); }
   @media (prefers-reduced-motion: reduce) {
     .tab-bar { transition: none; }
   }

@@ -1,9 +1,9 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { lessons, topicOf } from "../../lessons";
+import { lessons, topicLessons, topicOf, topics } from "../../lessons";
 import { locales, ogPath, ui } from "../../i18n";
 import { renderCard } from "../../og/card";
 
-// One card per page per locale: /og/index.png, /og/https.png, /og/id/index.png, /og/id/https.png, ...
+// One card per page per locale: /og/index.png, /og/https.png, /og/topics/web.png, /og/id/https.png, ...
 const slugOf = (path: string) => path.replace(/^\/og\//, "").replace(/\.png$/, "");
 
 export const getStaticPaths: GetStaticPaths = () =>
@@ -16,6 +16,10 @@ export const getStaticPaths: GetStaticPaths = () =>
         const topic = topicOf(l.topics[0]).text[locale];
         return { params: { slug: slugOf(ogPath(locale, l.slug)) }, props: { kicker: `Kelas · ${topic}`, title: text.title, line: text.summary } };
       }),
+      ...topics.map((tp) => ({
+        params: { slug: slugOf(ogPath(locale, `topics/${tp.id}`)) },
+        props: { kicker: "Kelas", title: tp.text[locale], line: t.topicCardLine(topicLessons(tp.id).length) },
+      })),
     ];
   });
 

@@ -1,6 +1,7 @@
 ---
 import "../styles/lesson.css";
 import Base from "./Base.astro";
+import TopicPills from "../components/TopicPills.astro";
 import { getLesson, nextLesson } from "../lessons";
 import { localePath, ogPath, ui, type Locale } from "../i18n";
 
@@ -12,7 +13,8 @@ interface Props {
 
 const { locale, slug, description } = Astro.props;
 const t = ui[locale];
-const lesson = getLesson(slug).text[locale];
+const entry = getLesson(slug);
+const lesson = entry.text[locale];
 const next = nextLesson(slug);
 ---
 
@@ -23,6 +25,10 @@ const next = nextLesson(slug);
     <slot name="intro" />
   </div>
   <slot />
+  <section class="wrap lesson-topics" aria-labelledby="lesson-topics">
+    <h2 id="lesson-topics">{t.topics}</h2>
+    <TopicPills locale={locale} ids={entry.topics} label={t.topics} />
+  </section>
   <div class="wrap lesson-end">
     {
       next ? (

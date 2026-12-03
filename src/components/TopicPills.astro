@@ -1,0 +1,48 @@
+---
+// Topics as small pills, each linking to its topic page. `counts` adds how many lessons each topic has.
+import { topicLessons, topicOf, type TopicId } from "../lessons";
+import { localePath, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  ids: readonly TopicId[];
+  label: string;
+  counts?: boolean;
+  current?: TopicId;
+}
+
+const { locale, ids, label, counts, current } = Astro.props;
+---
+
+<ul class="topic-pills" aria-label={label}>
+  {
+    ids.map((id) => (
+      <li>
+        <a class="topic-pill" href={localePath(locale, `/topics/${id}/`)} aria-current={id === current ? "page" : undefined}>
+          {topicOf(id).text[locale]}
+          {counts && <span class="topic-count">{topicLessons(id).length}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .topic-pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .topic-pill {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px;
+    border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--line-2);
+    font: 510 13px/1 var(--sans); color: var(--text-2); text-decoration: none; white-space: nowrap;
+    transition: color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  .topic-count { font: 500 11px/1 var(--mono); color: var(--muted); }
+  .topic-pill[aria-current="page"] { color: var(--text); background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-3); }
+  .topic-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .topic-pill:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .topic-pill:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); transition-duration: 0ms; }
+  }
+  @media (pointer: coarse) {
+    .topic-pill { height: 36px; }
+  }
+</style>
