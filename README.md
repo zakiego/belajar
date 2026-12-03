@@ -13,7 +13,7 @@ The site ships in English (`/`) and Indonesian (`/id/`). Every lesson is a stack
 
 ## Features
 
-- 77 lessons across eight tracks: Networking, Web, Security, Backend, JavaScript, Systems, DevOps, and Data & AI. The full list is on [the home page](https://kelas.zakiego.com).
+- 80 lessons across eight tracks: Networking, Web, Security, Backend, JavaScript, Systems, DevOps, and Data & AI. The full list is on [the home page](https://kelas.zakiego.com).
 - Every demo has Next and Back, so you can step through at your own pace and rewind a step halfway.
 - Code sits beside each demo and lights the lines for the current step.
 - Every lesson ships in English and Indonesian, with its own share image per language.
