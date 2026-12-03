@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro build && wrangler dev",
     "check": "astro check",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "check:style": "bash scripts/check-style.sh"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

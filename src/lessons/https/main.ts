@@ -284,8 +284,8 @@ const dots = (n: number) => "•".repeat(Math.max(1, Math.min(n, 12)));
     if (!text) {
       current = null;
       flipped = false;
-      ivEl.textContent = "—";
-      sealedEl.textContent = "—";
+      ivEl.textContent = "-";
+      sealedEl.textContent = "-";
       status.className = "status";
       status.textContent = T.records.empty;
       flipWrap.toggleAttribute("disabled", true);
