@@ -1,0 +1,37 @@
+/* Harvest now, decrypt later lesson. Classes are prefixed hn- so they never clash with other lessons. */
+
+.compare .val.hn-noise, .pipe-box .v.hn-noise { color: var(--muted); }
+.pipe-box .v.hn-leak { color: var(--red); }
+.hn-note { align-items: flex-start; line-height: 1.45; }
+.hn-note svg { margin-top: 3px; }
+
+/* Is it already too late? */
+.hn-slider + .hn-slider { margin-top: 10px; }
+.hn-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hn-value { font: 510 15px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Every bar is the full track, moved and scaled into place, so only transform animates. */
+.hn-track { position: relative; height: 28px; border-radius: 6px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.hn-bars { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.hn-bar { position: absolute; inset: 0; transform-origin: left center; transition: transform 400ms var(--ease-out); }
+.hn-bar.move { background: var(--line-3); transform: scaleX(var(--move, 0)); }
+.hn-bar.secret { background: var(--text-2); transform: translateX(calc(var(--secret-from, 0) * 1%)) scaleX(var(--secret, 0)); }
+.hn-bar.exposed { background: var(--red); transform: translateX(calc(var(--gap-from, 0) * 1%)) scaleX(var(--gap, 0)); }
+.hn-pin { position: absolute; inset: -6px 0; pointer-events: none; transform: translateX(calc(var(--break, 0) * 1%)); transition: transform 400ms var(--ease-out); }
+.hn-pin::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--amber); }
+.hn-scale { display: flex; justify-content: space-between; margin-top: 10px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.hn-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.hn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.hn-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--line-3); }
+.hn-legend .secret i { background: var(--text-2); }
+.hn-legend .exposed i { background: var(--red); }
+.hn-legend .brk i { width: 2px; height: 12px; border-radius: 2px; background: var(--amber); }
+.hn-result { display: flex; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 37px; }
+.hn-result .status { line-height: 1.4; }
+.hn-result .status:not(.ok):not(.bad) { color: var(--muted); }
+#window .note { align-items: flex-start; line-height: 1.45; }
+#window .note svg { margin-top: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-bar, .hn-pin { transition: none; }
+}

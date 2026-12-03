@@ -1,0 +1,94 @@
+---
+import "../../../lessons/harvest-now-decrypt-later/harvest-now-decrypt-later.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/harvest-now-decrypt-later/code";
+import { copy } from "../../../lessons/harvest-now-decrypt-later/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const sliders = [
+  { id: "hn-secret", label: t.secret, max: 30 },
+  { id: "hn-move", label: t.move, max: 10 },
+  { id: "hn-brk", label: t.brk, max: 30 },
+];
+---
+
+<Lesson locale={locale} slug="harvest-now-decrypt-later" description={t.description}>
+  <Demo id="record" title={t.flowTitle} first>
+    <StepStage id="hn-flow">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "monitor", label: t.you },
+          { id: "tap", icon: "archive", label: t.tap },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="hn-you" file="you.js" code={code.you} />
+      <CodeBlock name="hn-tap" file="tap.js" code={code.tap} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="window" title={t.windowTitle} muted={t.windowMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        {
+          sliders.map((s) => (
+            <ui-field class="field hn-slider">
+              <div class="hn-slider-head">
+                <ui-field-label>{s.label}</ui-field-label>
+                <span class="hn-value" id={`${s.id}-value`}>0</span>
+              </div>
+              <ui-slider id={s.id} default-value="0" min="0" max={s.max} step="1">
+                <ui-slider-control>
+                  <ui-slider-track>
+                    <ui-slider-indicator></ui-slider-indicator>
+                    <ui-slider-thumb></ui-slider-thumb>
+                  </ui-slider-track>
+                </ui-slider-control>
+              </ui-slider>
+            </ui-field>
+          ))
+        }
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.timeline}</div>
+          <div class="hn-track" id="hn-track" aria-hidden="true">
+            <div class="hn-bars">
+              <div class="hn-bar move"></div>
+              <div class="hn-bar secret"></div>
+              <div class="hn-bar exposed"></div>
+            </div>
+            <div class="hn-pin"></div>
+          </div>
+          <div class="hn-scale" aria-hidden="true"><span>{t.today}</span><span>10</span><span>20</span><span>30</span><span>40 {t.years}</span></div>
+          <div class="hn-legend">
+            <span><i></i>{t.legendMove}</span>
+            <span class="secret"><i></i>{t.legendSecret}</span>
+            <span class="exposed"><i></i>{t.legendExposed}</span>
+            <span class="brk"><i></i>{t.legendBreak}</span>
+          </div>
+        </div>
+        <div class="hn-result"><span class="status" id="hn-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="hn-rule" file="risk.js" code={code.rule} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/harvest-now-decrypt-later/main";
+</script>

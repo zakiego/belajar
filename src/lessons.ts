@@ -47,6 +47,24 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    slug: "harvest-now-decrypt-later",
+    minutes: 7,
+    icon: "archive",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How harvest now, decrypt later works",
+        summary: "Record an encrypted message today, break its key exchange years later and read it",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja harvest now, decrypt later",
+        summary: "Rekam pesan terenkripsi hari ini, bobol key exchange-nya bertahun-tahun kemudian, lalu baca isinya",
+        topic: "Post-quantum",
+      },
+    },
+  },
+  {
     slug: "ip-routing",
     minutes: 9,
     icon: "router",
