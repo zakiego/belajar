@@ -1,0 +1,46 @@
+/* Hybrid key exchange lesson. Classes are prefixed hk- so they never clash with other lessons. */
+
+/* Amber is the classical half, green the post-quantum half */
+.pipe-box .v.hk-x, .hk-parts .lab.hk-x { color: var(--amber); }
+.pipe-box .v.hk-pq, .hk-parts .lab.hk-pq { color: var(--green); }
+
+/* A key share, drawn to scale */
+.hk-scale { display: flex; gap: 2px; height: 8px; }
+.hk-scale i { min-width: 3px; border-radius: 2px; }
+.hk-scale i.hk-x { background: var(--amber); }
+.hk-scale i.hk-pq { background: var(--green); }
+.hk-parts { display: grid; gap: 8px; margin-top: 14px; }
+.hk-parts > div { display: grid; grid-template-columns: 132px 84px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.hk-parts .lab { font: 500 11px/1.6 var(--mono); }
+.hk-parts .size { font: 400 12px/1.6 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.hk-parts .val { font: 400 12px/1.6 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-parts + .pipe { margin-top: 18px; }
+#hk-flow [data-panel] > .check-row:last-child { margin-bottom: 18px; }
+.hk-aside { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+/* Break one half */
+.hk-send-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 16px; }
+.hk-send-row > .field { flex: 1; min-width: 0; }
+.hk-send-row > ui-button { flex: none; padding-bottom: 2px; }
+.hk-notebook { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--hair); }
+.hk-controls { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+#break .field > :is([data-slot="segmented-control"], ui-segmented-control) { justify-self: start; }
+#break :is([data-slot="segmented-control-item"], ui-segmented-control-item) { white-space: nowrap; }
+#break .compare { margin-top: 20px; border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+#break .compare.flash { background: rgba(255, 255, 255, 0.04); transition: none; }
+#break .compare > div { grid-template-columns: 112px minmax(0, 1fr); }
+#break .compare .val.hk-dim { color: var(--muted); }
+.hk-result { display: flex; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 37px; }
+.hk-result .status { line-height: 1.4; }
+.hk-result .status:not(.ok):not(.bad) { color: var(--muted); }
+#break .note { align-items: flex-start; line-height: 1.45; }
+#break .note svg { margin-top: 3px; }
+
+@media (max-width: 640px) {
+  .hk-parts > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .hk-parts .val { grid-column: 1 / -1; }
+  .hk-send-row { flex-direction: column; align-items: stretch; }
+  .hk-send-row > ui-button .btn { width: 100%; }
+  #break :is([data-slot="segmented-control-item"], ui-segmented-control-item) { padding: 0 10px; font-size: 12px; }
+  #break .compare > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

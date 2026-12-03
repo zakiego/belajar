@@ -7,7 +7,7 @@ type LessonText = { title: string; summary: string; topic: string };
 export const tracks = [
   { id: "network", icon: "wifi", topics: ["Networking"], text: { en: "Networking", id: "Jaringan" } },
   { id: "web", icon: "app-window", topics: ["Web", "Performance", "Mobile"], text: { en: "Web", id: "Web" } },
-  { id: "security", icon: "shield", topics: ["Security", "Auth"], text: { en: "Security", id: "Keamanan" } },
+  { id: "security", icon: "shield", topics: ["Security", "Auth", "Post-quantum"], text: { en: "Security", id: "Keamanan" } },
   { id: "backend", icon: "server", topics: ["Backend", "Databases"], text: { en: "Backend", id: "Backend" } },
   { id: "javascript", icon: "code", topics: ["JavaScript"], text: { en: "JavaScript", id: "JavaScript" } },
   { id: "systems", icon: "hard-drive", topics: ["Systems", "Hardware"], text: { en: "Systems", id: "Sistem" } },
@@ -28,6 +28,60 @@ export type Lesson = {
 
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
+  {
+    slug: "post-quantum-migration",
+    minutes: 8,
+    icon: "list-checks",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How the post-quantum migration works",
+        summary: "Walk through the NSA's December 2026 advisory, then sort your own algorithms into replace, stopgap and keep",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja migrasi post-quantum",
+        summary: "Ikuti advisory NSA Desember 2026, lalu pilah algoritma milikmu jadi ganti, sementara, dan pertahankan",
+        topic: "Post-quantum",
+      },
+    },
+  },
+  {
+    slug: "harvest-now-decrypt-later",
+    minutes: 7,
+    icon: "archive",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How harvest now, decrypt later works",
+        summary: "Record an encrypted message today, break its key exchange years later and read it",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja harvest now, decrypt later",
+        summary: "Rekam pesan terenkripsi hari ini, bobol key exchange-nya bertahun-tahun kemudian, lalu baca isinya",
+        topic: "Post-quantum",
+      },
+    },
+  },
+  {
+    slug: "hybrid-key-exchange",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How hybrid key exchange works",
+        summary: "Run X25519 and ML-KEM side by side, mix both secrets into one key, then break one half",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja hybrid key exchange",
+        summary: "Jalankan X25519 dan ML-KEM berdampingan, gabungkan dua secret jadi satu kunci, lalu bobol salah satunya",
+        topic: "Post-quantum",
+      },
+    },
+  },
   {
     slug: "ip-routing",
     minutes: 9,
