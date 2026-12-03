@@ -1,0 +1,105 @@
+/* fx crypto: styles for kit/fx/crypto.ts */
+
+/* Lock badge: both faces share one grid cell, and the badge clips the face that rolls out */
+.fx-lock-badge { display: inline-grid; vertical-align: middle; padding: 6px 10px; border-radius: 9999px; overflow: hidden; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); font: 500 12px/1 var(--mono); }
+.fx-lock-badge-face { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fx-lock-badge-face svg { flex: none; width: 13px; height: 13px; }
+.fx-lock-badge-face[data-face="locked"] { color: var(--green); }
+.fx-lock-badge-face[data-face="open"] { color: var(--red); }
+.fx-lock-badge[data-locked="true"] [data-face="open"], .fx-lock-badge[data-locked="false"] [data-face="locked"] { opacity: 0; }
+
+/* Envelope: the content sizes the box, the pocket and flap cover it from its grid cell without adding to its size, and the box clips the pocket while it waits below */
+.fx-env { position: relative; display: inline-grid; place-items: center; min-width: 132px; min-height: 76px; border-radius: 8px; overflow: hidden; isolation: isolate; }
+.fx-env > * { grid-area: 1 / 1; }
+.fx-env-content { padding: 12px 16px; }
+.fx-env-pocket { position: absolute; inset: 0; border-radius: inherit; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3); transform: translateY(101%); }
+.fx-env-pocket svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--line-3); stroke-width: 1; }
+/* 1px in from the top and sides, so the flap never covers the pocket's border */
+.fx-env-flap { position: absolute; left: 1px; top: 1px; width: calc(100% - 2px); height: calc(100% - 1px); fill: var(--l3); stroke: var(--line-3); stroke-width: 1; stroke-linejoin: round; transform-origin: top center; transform: scaleY(0); }
+/* Positioned, so it paints over the flap once the seal's transform is gone */
+.fx-env-wax { position: relative; width: 14px; height: 14px; border-radius: 9999px; background: var(--text); box-shadow: 0 0 0 3px var(--l3); transform: scale(0); }
+.fx-env[data-sealed] :is(.fx-env-pocket, .fx-env-flap, .fx-env-wax) { transform: none; }
+
+/* Key pair */
+.fx-keypair { display: flex; align-items: center; }
+.fx-key { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); opacity: 0; animation: rise 500ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+.fx-key > svg { flex: none; width: 16px; height: 16px; }
+.fx-key[data-side="public"] > svg { color: var(--green); }
+.fx-key[data-side="private"] > svg { color: var(--amber); }
+.fx-key-text { display: grid; gap: 4px; min-width: 0; }
+.fx-key-label { font: 510 13px/1.2 var(--sans); color: var(--text); }
+.fx-key-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px/1.3 var(--mono); color: var(--muted); }
+.fx-keypair-link { flex: none; width: 16px; height: 1px; background: var(--line-3); animation: fx-grow 400ms var(--ease-out) 120ms backwards; }
+@keyframes fx-grow { from { transform: scaleX(0); } }
+
+/* Paint mix: the copies are absolutely placed, so the row itself never moves */
+.fx-paint { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fx-paint-drop { display: grid; justify-items: center; gap: 8px; min-width: 0; font: 500 11px/1.3 var(--mono); color: var(--muted); text-align: center; }
+.fx-paint-drop > i { display: block; width: 36px; height: 36px; border-radius: 9999px; background: var(--fx-a); }
+.fx-paint-drop[data-side="b"] > i { background: var(--fx-b); }
+.fx-paint-drop[data-side="mix"] > i { background: color-mix(in oklab, var(--fx-a), var(--fx-b)); }
+.fx-paint:not([data-mixed]) [data-side="mix"] { opacity: 0; }
+.fx-paint-copy { position: absolute; left: 0; top: 0; border-radius: 9999px; background: var(--fx-a); pointer-events: none; }
+.fx-paint-copy[data-side="b"] { background: var(--fx-b); }
+
+/* Stamp: sits on the content's grid cell and rests at a slight angle once it lands */
+.fx-stamped { display: inline-grid; place-items: center; }
+.fx-stamped > * { grid-area: 1 / 1; }
+.fx-stamp { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; color: var(--green); background: color-mix(in srgb, var(--l1) 70%, transparent); box-shadow: inset 0 0 0 1.5px currentColor; font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; }
+.fx-stamp svg { flex: none; width: 13px; height: 13px; }
+.fx-stamp[data-tone="bad"] { color: var(--red); }
+.fx-stamp[data-tone="warn"] { color: var(--amber); }
+.fx-stamp-ink { position: absolute; inset: -5px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0; }
+.fx-stamped[data-landed] .fx-stamp { opacity: 1; transform: scale(1) rotate(-8deg); }
+
+/* Hash blender */
+.fx-blend { position: relative; display: grid; justify-items: center; gap: 14px; }
+.fx-blend-in { display: grid; place-items: center; min-height: 23px; }
+.fx-blend-jar { position: relative; display: grid; place-items: center; width: 46px; height: 46px; color: var(--amber); }
+.fx-blend-blade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-blend-blade circle { fill: none; stroke: var(--line-2); stroke-width: 2; }
+.fx-blend-blade path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fx-blend-jar > svg:last-child { width: 18px; height: 18px; }
+.fx-blend-out { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; font: 500 12px/1 var(--mono); color: var(--text); }
+.fx-blend-out i { width: 2.2ch; padding: 5px 0; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-2); font-style: normal; text-align: center; }
+
+/* Cracked padlock */
+.fx-crack { display: inline-grid; place-items: center; width: 56px; height: 56px; color: var(--text-2); }
+.fx-crack svg { width: 100%; height: 100%; overflow: visible; }
+/* The shackle pivots on its left leg, where it meets the body */
+.fx-crack-shackle { transform-box: fill-box; transform-origin: 0 100%; }
+.fx-crack-line { stroke: var(--red); stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-crack[data-broken] .fx-crack-line { stroke-dashoffset: 0; }
+.fx-crack[data-broken] .fx-crack-shackle { transform: translateY(-2.5px) rotate(-24deg); }
+
+/* XOR bits: rows share the label column (subgrid), so the bits line up in columns */
+.fx-xor { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 8px; }
+.fx-xor-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.fx-xor-row[data-row="out"] { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.fx-xor-label { font: 500 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.fx-bits { display: flex; flex-wrap: wrap; gap: 4px; }
+.fx-bits i { display: block; width: 12px; height: 20px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.fx-bits i[data-bit="1"], .fx-xor-copy[data-bit="1"] { background: var(--text-2); box-shadow: none; }
+.fx-xor-row[data-row="out"] i[data-bit="1"] { background: var(--amber); }
+.fx-xor:not([data-done]) [data-row="out"] i { opacity: 0; }
+.fx-xor-copy { position: absolute; left: 0; top: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
+
+/* Nonce die */
+.fx-nonce { display: inline-flex; align-items: center; gap: 10px; }
+.fx-nonce-die { display: grid; place-items: center; width: 28px; height: 28px; color: var(--text-2); }
+.fx-nonce-die svg { width: 24px; height: 24px; }
+.fx-nonce-value { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Keyring: each key sits on the loop at its angle, and the spin layer turns them all together */
+.fx-keyring { --size: 176px; --r: calc(var(--size) / 2 - 26px); position: relative; width: var(--size); height: var(--size); }
+.fx-keyring-loop { position: absolute; inset: 26px; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px var(--line-3); }
+.fx-keyring-spin { position: absolute; inset: 0; }
+.fx-keyring-key { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--a)) translateY(var(--r)) rotate(calc(-1 * var(--a))); }
+.fx-keyring-face { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 9999px; background: var(--l2); box-shadow: inset 0 0 0 1px var(--line-2); font: 500 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.fx-keyring-face svg { flex: none; width: 12px; height: 12px; }
+.fx-keyring-key[data-active] .fx-keyring-face { color: var(--text); box-shadow: inset 0 0 0 1px var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-key { animation: none; opacity: 1; }
+  .fx-keypair-link { animation: none; }
+}
