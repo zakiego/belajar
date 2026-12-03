@@ -1,0 +1,92 @@
+---
+import "../../../lessons/hybrid-key-exchange/hybrid-key-exchange.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/hybrid-key-exchange/code";
+import { copy } from "../../../lessons/hybrid-key-exchange/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const locks = [
+  { id: "hk-x", field: "hk-x-field", label: "X25519" },
+  { id: "hk-pq", field: "hk-pq-field", label: "ML-KEM-768" },
+];
+---
+
+<Lesson locale={locale} slug="hybrid-key-exchange" description={t.description}>
+  <Demo id="handshake" title={t.flowTitle} first>
+    <StepStage id="hk-flow">
+      <FlowNodes
+        duo
+        nodes={[
+          { id: "browser", icon: "monitor", label: t.browser },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="hk-client" file="browser.js" code={code.client} />
+      <CodeBlock name="hk-server" file="server.js" code={code.server} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="break" title={t.breakTitle} muted={t.breakMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="field">
+          <ui-field-label>{t.kex}</ui-field-label>
+          <ui-segmented-control id="hk-mode" default-value="classic">
+            <ui-segmented-control-indicator></ui-segmented-control-indicator>
+            <ui-segmented-control-item value="classic">{t.classic}</ui-segmented-control-item>
+            <ui-segmented-control-item value="hybrid">{t.hybrid}</ui-segmented-control-item>
+          </ui-segmented-control>
+        </ui-field>
+        <div class="hk-send-row">
+          <ui-field class="field">
+            <ui-field-label>{t.message}</ui-field-label>
+            <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="hk-input" placeholder={t.placeholder} maxlength="40" autocomplete="off" spellcheck="false" /></ui-input>
+          </ui-field>
+          <ui-button id="hk-send"><button type="button" class="btn btn-primary">{t.send}</button></ui-button>
+        </div>
+        <div id="hk-notebook" hidden>
+          <div class="panel auto hk-notebook">
+            <div class="panel-label">{t.notebook}</div>
+            <div class="hk-controls">
+              {
+                locks.map((l) => (
+                  <ui-field class="field" id={l.field}>
+                    <ui-field-label>{l.label}</ui-field-label>
+                    <ui-segmented-control id={l.id} default-value="holds">
+                      <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                      <ui-segmented-control-item value="holds">{t.holds}</ui-segmented-control-item>
+                      <ui-segmented-control-item value="broken">{t.broken}</ui-segmented-control-item>
+                    </ui-segmented-control>
+                  </ui-field>
+                ))
+              }
+            </div>
+            <div class="compare" id="hk-known"></div>
+          </div>
+        </div>
+        <div class="hk-result"><span class="status" id="hk-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="hk-attack" file="attacker.js" code={code.attacker} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/hybrid-key-exchange/main";
+</script>

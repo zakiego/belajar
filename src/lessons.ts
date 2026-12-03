@@ -65,6 +65,24 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    slug: "hybrid-key-exchange",
+    minutes: 9,
+    icon: "split",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How hybrid key exchange works",
+        summary: "Run X25519 and ML-KEM side by side, mix both secrets into one key, then break one half",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja hybrid key exchange",
+        summary: "Jalankan X25519 dan ML-KEM berdampingan, gabungkan dua secret jadi satu kunci, lalu bobol salah satunya",
+        topic: "Post-quantum",
+      },
+    },
+  },
+  {
     slug: "ip-routing",
     minutes: 9,
     icon: "router",
