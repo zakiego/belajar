@@ -1,0 +1,34 @@
+/* fx note: styles for kit/fx/note.ts */
+/* One overlay per root holds every lasting mark. Marks draw in --fx-ink, a color token the helper sets inline. */
+
+.fx-notes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.fx-notes > * { position: absolute; left: 0; top: 0; }
+
+/* The pen: round ends and joins, like the Kelas mark */
+.fx-ink { width: 100%; height: 100%; overflow: visible; }
+.fx-ink path { fill: none; stroke: var(--fx-ink, var(--amber)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-ink-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--fx-ink, var(--amber)); transform: scale(0); }
+
+/* The dim is the hole's huge shadow, clipped to root, so only the hole stays bright */
+.fx-spot { inset: 0; overflow: hidden; opacity: 0; }
+.fx-spot-hole { position: absolute; left: 0; top: 0; border-radius: 10px; box-shadow: 0 0 0 200vmax var(--bg); opacity: 0.72; }
+
+.fx-callout { padding: 5px 9px; border-radius: 6px; font: 510 12px/1.2 var(--sans); color: var(--text); background: var(--l3); box-shadow: inset 0 0 0 1px var(--fx-ink, var(--amber)); white-space: nowrap; opacity: 0; }
+.fx-note-label { font: 510 12px/1.2 var(--sans); color: var(--fx-ink, var(--amber)); white-space: nowrap; opacity: 0; }
+
+.fx-lens { border-radius: 9999px; overflow: hidden; background: var(--l2); box-shadow: 0 6px 18px var(--bg); opacity: 0; }
+/* The rim sits over the copy, so a big copy never hides it */
+.fx-lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px var(--fx-ink, var(--amber)); }
+.fx-lens-copy { transform-origin: center; pointer-events: none; }
+
+.fx-pulse { border-radius: 8px; box-shadow: 0 0 0 1.5px var(--fx-ink, var(--amber)); opacity: 0; }
+
+.fx-pin { display: flex; flex-direction: column; align-items: center; }
+.fx-pin.fx-below { flex-direction: column-reverse; }
+.fx-pin-label { padding: 4px 8px; border-radius: 9999px; font: 500 11px/1 var(--mono); color: var(--text); background: var(--l3); box-shadow: inset 0 0 0 1px var(--fx-ink, var(--amber)); white-space: nowrap; opacity: 0; }
+.fx-pin-stem { width: 1.5px; height: 12px; background: var(--fx-ink, var(--amber)); transform: scaleY(0); transform-origin: bottom; }
+.fx-pin.fx-below .fx-pin-stem { transform-origin: top; }
+.fx-pin-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--fx-ink, var(--amber)); transform: scale(0); }
+
+/* Ghosts live in root itself, under the element that left them */
+.fx-ghost { position: absolute; left: 0; top: 0; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3); pointer-events: none; opacity: 0; }
