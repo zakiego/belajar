@@ -2,12 +2,6 @@
 
 Kelas is a static Astro site of interactive lessons, served at https://kelas.zakiego.com from the Cloudflare Worker `kelas` (account Zakiego Lab). Pushing to `main` deploys it through Workers Builds. Public repo: zakiego/kelas.
 
-## Commands
-
-- `pnpm dev`: dev server on :4321
-- `pnpm check`: `astro check` (needs TypeScript 6, so don't bump it to 7)
-- `pnpm build`: static output in `dist/`, including the share images and the sitemap
-
 ## Layout
 
 ```
@@ -23,9 +17,11 @@ src/
   pages/[...lang]/     home and one page per lesson, built once per locale
   og/card.ts           share image and touch icon renderer (satori + resvg, build time only)
   styles/              global.css (tokens, buttons, fields) and lesson.css (shared lesson parts)
+scripts/               the style check and the T3 worktree scripts
+docs/style/            the shared writing, code, ui and git rules
 ```
 
-## Rules for lessons
+## Rules
 
 - Visitors drive every demo. Nothing autoplays, inputs start empty, and Next waits for what the step needs.
 - Every multi-step demo has Back. Inside a step's `enter(ctx)`, await only through `ctx` or `flow.move`, so Back can cancel it.
@@ -35,3 +31,43 @@ src/
 - Inputs, buttons, sliders and toggles are ui-sdk web components (`@ui-sdk/web`). Don't hand-roll widgets with `role=`.
 - Dark only. Colors come from the tokens in `src/styles/global.css`.
 - Code is in English. Visible copy ships in English and Indonesian: every string lives in `copy.ts` (lessons) or `src/i18n.ts` (site), never inline in a page or `main.ts`. `main.ts` picks its locale with `pick(copy)` from `kit/lang`, which reads `<html lang>`.
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev                          # dev server at http://localhost:4321
+pnpm check                        # astro check (needs TypeScript 6, so don't bump it to 7)
+pnpm build                        # static output in dist/, including the share images and the sitemap
+bash scripts/check-style.sh       # writing rules (pnpm check:style)
+bash scripts/check-style.test.sh  # the style check's self-test
+```
+
+CI (`.github/workflows/ci.yml`) runs the site and style checks on every push and PR.
+
+In T3, `t3.json` declares Setup Worktree, Clean Worktree, Site dev, Build and Typecheck. Import the actions in Settings > Projects > Actions.
+
+## Versions and changelog
+
+- Kelas has no version, no changelog and no release tags. Every merge to `main` ships straight to the site.
+- The parts of `docs/style/git.md` about the changelog and releases don't apply here. The rest of it does.
+
+## Style
+
+- `docs/style/writing.md`: every piece of text. `bash scripts/check-style.sh` checks it.
+- `docs/style/code.md`: every code change.
+- `docs/style/ui.md`: the public site's shared look.
+- `docs/style/git.md`: branches, commits and pull requests.
+- `DESIGN.md`: what is specific to this product's look.
+
+In this repo:
+
+- The site is the product, so there's no separate docs site. The lessons are Astro, not Next.js + Fumadocs, and that's on purpose.
+- The site is dark only. There is no light theme to keep in sync.
+- Indonesian is allowed in lesson and site copy (`copy.ts`, `src/i18n.ts`). Everything else is English.
+
+## Skills
+
+Repo workflows live in `.agents/skills/` (`.claude/skills` links there). Use them instead of improvising:
+
+- `kelas-pr`: checks and conventions before opening a PR against `main`.
