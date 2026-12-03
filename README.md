@@ -16,6 +16,7 @@ The site ships in English (`/`) and Indonesian (`/id/`). Every lesson is a stack
 - 80 lessons across eight tracks: Networking, Web, Security, Backend, JavaScript, Systems, DevOps, and Data & AI. The full list is on [the home page](https://kelas.zakiego.com).
 - Every demo has Next and Back, so you can step through at your own pace and rewind a step halfway.
 - Code sits beside each demo and lights the lines for the current step.
+- Each lesson has one or more topics, and each of the 16 topics has its own page.
 - Every lesson ships in English and Indonesian, with its own share image per language.
 - A static site with no sign-up, no tracking cookies and nothing to install.
 
@@ -56,7 +57,7 @@ bash scripts/check-style.sh
 
 To add a lesson:
 
-1. Add an entry to `src/lessons.ts` (slug, minutes, icon, and a title, one-line summary and topic for each locale). The home page, share images and sitemap pick it up.
+1. Add an entry to `src/lessons.ts`: slug, minutes, icon, one or more topic ids from `topics` (the main one first), and a title and one-line summary for each locale. The home page, the topic pages, share images and sitemap pick it up. A new topic goes in `topics` with its English and Indonesian name, and in one track.
 2. Create `src/pages/[...lang]/<slug>/index.astro` with `export const getStaticPaths = localeParams`, the `Lesson` layout and one `Demo` per idea. It builds at `/<slug>/` and `/id/<slug>/`.
 3. Put every visible string in `src/lessons/<slug>/copy.ts` (an `en` and an `id` object of the same shape), the code samples in `code.ts`, and the browser script in `main.ts`, which reads its strings with `pick(copy)`.
 
