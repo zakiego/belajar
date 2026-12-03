@@ -1,0 +1,88 @@
+---
+import "../../../lessons/post-quantum-migration/post-quantum-migration.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/post-quantum-migration/code";
+import { copy } from "../../../lessons/post-quantum-migration/copy";
+import { ALGS, SOURCES } from "../../../lessons/post-quantum-migration/stack";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const picks = [
+  { use: "kex", label: t.kex },
+  { use: "sig", label: t.sig },
+] as const;
+---
+
+<Lesson locale={locale} slug="post-quantum-migration" description={t.description}>
+  <Demo id="advisory" title={t.walkTitle} first>
+    <StepStage id="pqm-flow">
+      <FlowNodes
+        nodes={[
+          { id: "labs", icon: "sparkles", label: t.labs },
+          { id: "nsa", icon: "shield", label: t.nsa },
+          { id: "you", icon: "server", label: t.you },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pqm-plan" file="inventory.js" code={code.plan} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="stack" title={t.stackTitle} muted={t.stackMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        {
+          picks.map((p) => (
+            <div class="pqm-pick">
+              <span data-slot="field-label" id={`pqm-${p.use}-label`}>{p.label}</span>
+              <ui-checkbox-group id={`pqm-${p.use}`} class="pqm-opts" aria-labelledby={`pqm-${p.use}-label`}>
+                {
+                  ALGS.filter((a) => a.use === p.use).map((a) => (
+                    <label class="pqm-opt">
+                      <ui-checkbox value={a.id}>
+                        <ui-checkbox-indicator>
+                          <Icon name="check" />
+                        </ui-checkbox-indicator>
+                      </ui-checkbox>
+                      {a.name}
+                    </label>
+                  ))
+                }
+              </ui-checkbox-group>
+            </div>
+          ))
+        }
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.inventory}</div>
+          <div class="pqm-rows" id="pqm-rows"></div>
+        </div>
+        <div class="pqm-result"><span class="status" id="pqm-status" aria-live="polite"></span></div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+        <p class="pqm-sources">
+          <span>{t.sources}</span>
+          <a href={SOURCES.advisory} target="_blank" rel="noreferrer">{t.srcAdvisory} ↗</a>
+          <a href={SOURCES.statement} target="_blank" rel="noreferrer">{t.srcStatement} ↗</a>
+          <a href={SOURCES.notes} target="_blank" rel="noreferrer">{t.srcNotes} ↗</a>
+        </p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pqm-sort" file="inventory.js" code={code.plan} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/post-quantum-migration/main";
+</script>

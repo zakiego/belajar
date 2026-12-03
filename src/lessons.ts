@@ -7,7 +7,7 @@ type LessonText = { title: string; summary: string; topic: string };
 export const tracks = [
   { id: "network", icon: "wifi", topics: ["Networking"], text: { en: "Networking", id: "Jaringan" } },
   { id: "web", icon: "app-window", topics: ["Web", "Performance", "Mobile"], text: { en: "Web", id: "Web" } },
-  { id: "security", icon: "shield", topics: ["Security", "Auth"], text: { en: "Security", id: "Keamanan" } },
+  { id: "security", icon: "shield", topics: ["Security", "Auth", "Post-quantum"], text: { en: "Security", id: "Keamanan" } },
   { id: "backend", icon: "server", topics: ["Backend", "Databases"], text: { en: "Backend", id: "Backend" } },
   { id: "javascript", icon: "code", topics: ["JavaScript"], text: { en: "JavaScript", id: "JavaScript" } },
   { id: "systems", icon: "hard-drive", topics: ["Systems", "Hardware"], text: { en: "Systems", id: "Sistem" } },
@@ -28,6 +28,24 @@ export type Lesson = {
 
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
+  {
+    slug: "post-quantum-migration",
+    minutes: 8,
+    icon: "list-checks",
+    published: "2026-12-03",
+    text: {
+      en: {
+        title: "How the post-quantum migration works",
+        summary: "Walk through the NSA's December 2026 advisory, then sort your own algorithms into replace, stopgap and keep",
+        topic: "Post-quantum",
+      },
+      id: {
+        title: "Cara kerja migrasi post-quantum",
+        summary: "Ikuti advisory NSA Desember 2026, lalu pilah algoritma milikmu jadi ganti, sementara, dan pertahankan",
+        topic: "Post-quantum",
+      },
+    },
+  },
   {
     slug: "ip-routing",
     minutes: 9,
