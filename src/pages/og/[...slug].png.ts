@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { lessons } from "../../lessons";
+import { lessons, topicOf } from "../../lessons";
 import { locales, ogPath, ui } from "../../i18n";
 import { renderCard } from "../../og/card";
 
@@ -13,7 +13,8 @@ export const getStaticPaths: GetStaticPaths = () =>
       { params: { slug: slugOf(ogPath(locale)) }, props: { kicker: "Kelas", title: t.homeHeading, line: t.homeCardLine } },
       ...lessons.map((l) => {
         const text = l.text[locale];
-        return { params: { slug: slugOf(ogPath(locale, l.slug)) }, props: { kicker: `Kelas · ${text.topic}`, title: text.title, line: text.summary } };
+        const topic = topicOf(l.topics[0]).text[locale];
+        return { params: { slug: slugOf(ogPath(locale, l.slug)) }, props: { kicker: `Kelas · ${topic}`, title: text.title, line: text.summary } };
       }),
     ];
   });
