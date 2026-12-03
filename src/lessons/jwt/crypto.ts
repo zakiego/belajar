@@ -23,5 +23,3 @@ export async function signJwt(payload: unknown): Promise<Token> {
 
 export const tokenHtml = ({ h, p, s }: Token) =>
   `<span class="h">${h}</span><span class="dot">.</span><span class="p">${p}</span><span class="dot">.</span><span class="s">${s}</span>`;
-
-export const headPayload = (t: Token) => `<span class="h">${t.h.slice(0, 4)}</span>.<span class="p">${t.p.slice(0, 8)}</span>`;

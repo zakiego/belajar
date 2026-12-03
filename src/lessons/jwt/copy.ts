@@ -36,7 +36,7 @@ const en = {
     min: "min",
     getNewToken: "Get a new token",
   },
-  ops: { rounds: "rounds", hmac: "HMAC + secret", random: "random" },
+  ops: { rounds: "rounds", hmac: "HMAC + secret" },
   login: {
     write: "Write an email and a password, then log in",
     logIn: "Log in",
@@ -78,7 +78,7 @@ const en = {
     validToken: "Valid token, so you get your data",
     startOver: "Start over",
   },
-  boxes: { password: "password", hash: "hash", salt: "salt", input: "input", newHash: "new hash", recomputed: "recomputed", inToken: "in token", stored: "stored", fresh: "new" },
+  boxes: { salt: "salt", recomputed: "recomputed", inToken: "in token", stored: "stored", fresh: "new" },
   bcrypt: {
     signUp: "Sign up: write a password",
     addSalt: "Add a salt",
@@ -167,7 +167,7 @@ const id: JwtCopy = {
     min: "menit",
     getNewToken: "Minta token baru",
   },
-  ops: { rounds: "putaran", hmac: "HMAC + rahasia", random: "acak" },
+  ops: { rounds: "putaran", hmac: "HMAC + rahasia" },
   login: {
     write: "Tulis email dan password, lalu login",
     logIn: "Login",
@@ -209,7 +209,7 @@ const id: JwtCopy = {
     validToken: "Token valid, jadi kamu dapat datamu",
     startOver: "Ulangi",
   },
-  boxes: { password: "password", hash: "hash", salt: "salt", input: "input", newHash: "hash baru", recomputed: "dihitung ulang", inToken: "di token", stored: "tersimpan", fresh: "baru" },
+  boxes: { salt: "salt", recomputed: "dihitung ulang", inToken: "di token", stored: "tersimpan", fresh: "baru" },
   bcrypt: {
     signUp: "Daftar: tulis password",
     addSalt: "Tambah salt",
