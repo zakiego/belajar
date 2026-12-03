@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a lesson or something Kelas should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to learn or do
+      description: The topic or the situation, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like Kelas to do
+      description: The lesson or change you picture. For a new lesson, the steps you'd want to press through.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you use today instead
