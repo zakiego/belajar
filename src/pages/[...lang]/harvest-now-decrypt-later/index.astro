@@ -26,13 +26,23 @@ const sliders = [
 <Lesson locale={locale} slug="harvest-now-decrypt-later" description={t.description}>
   <Demo id="record" title={t.flowTitle} first>
     <StepStage id="hn-flow">
-      <FlowNodes
-        nodes={[
-          { id: "you", icon: "monitor", label: t.you },
-          { id: "tap", icon: "archive", label: t.tap },
-          { id: "server", icon: "server", label: t.server },
-        ]}
-      />
+      <div class="hn-scene" data-scene>
+        <FlowNodes
+          nodes={[
+            { id: "you", icon: "monitor", label: t.you },
+            { id: "server", icon: "server", label: t.server },
+          ]}
+        />
+        <span class="hn-clamp" data-clamp aria-hidden="true"></span>
+        <span class="hn-drop" data-drop aria-hidden="true"></span>
+        <div class="hn-vault" data-vault>
+          <div class="hn-vault-head">
+            <span class="hn-vault-name"><Icon name="archive" />{t.vault}</span>
+            <span class="hn-vault-side"><span class="hn-broken"><Icon name="zap" />X25519</span><span class="hn-year" data-year></span></span>
+          </div>
+          <div class="hn-cells" data-cells aria-hidden="true">{Array.from({ length: 27 }, () => <i></i>)}</div>
+        </div>
+      </div>
     </StepStage>
     <Fragment slot="code">
       <CodeBlock name="hn-you" file="you.js" code={code.you} />

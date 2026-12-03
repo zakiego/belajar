@@ -1,9 +1,38 @@
 /* Harvest now, decrypt later lesson. Classes are prefixed hn- so they never clash with other lessons. */
 
-.compare .val.hn-noise, .pipe-box .v.hn-noise { color: var(--muted); }
-.pipe-box .v.hn-leak { color: var(--red); }
+.compare .val.hn-noise { color: var(--muted); }
+.compare .lab.bad { color: var(--red); }
+#hn-flow .compare > div { grid-template-columns: 112px minmax(0, 1fr); }
 .hn-note { align-items: flex-start; line-height: 1.45; }
 .hn-note svg { margin-top: 3px; }
+
+/* Record it now: the wire, the tap clamped onto it, and the archive it fills */
+.hn-scene { position: relative; }
+.hn-scene ~ .panel { margin-top: 28px; }
+.hn-scene .flow .trail { transition: opacity 600ms var(--ease-out); }
+.hn-scene.later .flow .trail { opacity: 0.25; }
+.hn-clamp { position: absolute; left: calc(50% - 6px); top: 18px; width: 12px; height: 12px; border-radius: 9999px; background: var(--l1); box-shadow: inset 0 0 0 2px var(--amber); z-index: 1; }
+.hn-drop { position: absolute; left: calc(50% - 0.5px); width: 1px; background: repeating-linear-gradient(to bottom, var(--line-3) 0 3px, transparent 3px 7px); }
+.hn-vault { position: relative; margin-top: 44px; padding: 12px 14px 14px; border-radius: 12px; background: rgba(255,255,255,0.02); box-shadow: inset 0 0 0 1px var(--line-2); }
+.hn-vault-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font: 510 12px/1 var(--sans); color: var(--muted); }
+.hn-vault-name { display: inline-flex; align-items: center; gap: 6px; }
+.hn-vault-name svg { width: 14px; height: 14px; color: var(--amber); }
+.hn-vault-side { display: inline-flex; align-items: center; gap: 10px; }
+.hn-year { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.hn-broken { display: inline-flex; align-items: center; gap: 4px; font: 500 11px/1 var(--mono); color: var(--red); text-decoration: line-through; opacity: 0; transform: scale(0.9); transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.hn-broken svg { width: 12px; height: 12px; }
+.hn-scene.broken .hn-broken { opacity: 1; transform: none; }
+.hn-cells { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.hn-cells i { height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line); transition: background-color 300ms var(--ease-out); }
+.hn-cells i.on { background: var(--line-2); box-shadow: none; }
+.hn-cells i.mine { background: var(--text); }
+.hn-cells i.hit { background: var(--red); }
+.hn-cells i.pop { animation: hn-pop 420ms var(--ease-out) backwards; animation-delay: var(--d, 0ms); }
+@keyframes hn-pop { from { opacity: 0; transform: translateY(-8px) scale(0.6); } }
+.packet.hn-chip { top: 0; display: inline-flex; align-items: center; gap: 5px; }
+.hn-chip svg { width: 11px; height: 11px; }
+.hn-chip.hn-copy { color: var(--amber); background: #26231a; box-shadow: inset 0 0 0 1px rgba(240, 191, 0, 0.45); }
+.packet.hn-chip.bad { color: var(--red); background: #2b1d1e; box-shadow: inset 0 0 0 1px rgba(242, 119, 122, 0.45); }
 
 /* Is it already too late? */
 .hn-slider + .hn-slider { margin-top: 10px; }
@@ -33,5 +62,6 @@
 #window .note svg { margin-top: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hn-bar, .hn-pin { transition: none; }
+  .hn-bar, .hn-pin, .hn-broken, .hn-cells i, .hn-scene .flow .trail { transition: none; }
+  .hn-cells i.pop { animation: none; }
 }
