@@ -1,0 +1,65 @@
+---
+// One row per lesson: icon, title, summary, its topics and its length. The home tabs and the topic pages use it.
+import Icon from "./Icon.astro";
+import { topicOf, type Lesson } from "../lessons";
+import { localePath, ui, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  items: Lesson[];
+}
+
+const { locale, items } = Astro.props;
+const t = ui[locale];
+---
+
+<ul class="rows">
+  {
+    items.map((l) => (
+      <li>
+        <a class="row" href={localePath(locale, `/${l.slug}/`)}>
+          <span class="row-icon" aria-hidden="true">
+            <Icon name={l.icon} />
+          </span>
+          <span class="row-text">
+            <span class="row-title">{l.text[locale].title}</span>
+            <span class="row-summary">{l.text[locale].summary}</span>
+          </span>
+          <span class="row-meta">
+            <span class="row-topics">{l.topics.map((id) => topicOf(id).text[locale]).join(" · ")}</span>
+            <span class="row-min">{t.minutes(l.minutes)}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { border-bottom: 1px solid var(--hair); }
+  .row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 20px;
+    padding: 18px 12px; margin: 0 -12px; border-radius: 12px; text-decoration: none; color: inherit;
+    transition: background-color 150ms var(--ease-out);
+  }
+  .row-icon { color: var(--muted); }
+  .row-icon :global(svg) { width: 20px; height: 20px; display: block; }
+  .row-text { display: grid; gap: 4px; min-width: 0; }
+  .row-title { font: 510 16px/1.3 var(--sans); color: var(--text); letter-spacing: -0.012em; }
+  .row-summary { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .row-meta { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .row-min { min-width: 8ch; text-align: end; }
+  .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row:active { background: rgba(255, 255, 255, 0.03); }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { background: rgba(255, 255, 255, 0.03); transition-duration: 0ms; }
+  }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 20px minmax(0, 1fr); gap: 14px; padding: 16px 8px; margin: 0 -8px; align-items: start; }
+    .row-icon { margin-top: 1px; }
+    .row-meta { grid-column: 2; flex-wrap: wrap; gap: 6px 12px; white-space: normal; line-height: 1.4; }
+    .row-min { min-width: 0; text-align: start; }
+  }
+</style>

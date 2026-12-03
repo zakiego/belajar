@@ -1,0 +1,51 @@
+---
+// One page per topic and locale: every lesson that carries the topic, then links to the other topics.
+import Base from "../../../../layouts/Base.astro";
+import LessonRows from "../../../../components/LessonRows.astro";
+import TopicPills from "../../../../components/TopicPills.astro";
+import { topicLessons, topicOf, topics, type TopicId } from "../../../../lessons";
+import { localeParams, localePath, ogPath, toLocale, ui } from "../../../../i18n";
+
+export const getStaticPaths = () => localeParams().flatMap(({ params }) => topics.map((tp) => ({ params: { ...params, topic: tp.id } })));
+
+const locale = toLocale(Astro.params.lang);
+const t = ui[locale];
+const id = Astro.params.topic as TopicId;
+const name = topicOf(id).text[locale];
+const items = topicLessons(id);
+---
+
+<Base locale={locale} title={t.topicTitle(name)} description={t.topicDescription(name, items.length)} ogImage={ogPath(locale, `topics/${id}`)} ogAlt={name}>
+  <div class="wrap topic">
+    <a class="crumb" href={localePath(locale)}>{t.backToAll}</a>
+    <h1>{name}</h1>
+    <p class="topic-lead">{t.topicLead(items.length)}</p>
+    <div class="topic-rows">
+      <LessonRows locale={locale} items={items} />
+    </div>
+    <section class="topic-all" aria-labelledby="all-topics">
+      <h2 id="all-topics">{t.allTopics}</h2>
+      <TopicPills locale={locale} ids={topics.map((tp) => tp.id)} label={t.allTopics} counts current={id} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .topic { padding-top: 64px; padding-bottom: 96px; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; font: 500 12px/1 var(--mono); color: var(--muted); text-decoration: none; }
+  .crumb:hover { color: var(--text); }
+  .crumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .topic h1 { font-size: 56px; line-height: 1.06; font-weight: 510; letter-spacing: -0.022em; max-width: 760px; margin-left: -2px; }
+  .topic-lead { margin: 16px 0 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .topic-rows { margin-top: 48px; border-top: 1px solid var(--hair); }
+  .topic-all { margin-top: 64px; }
+  .topic-all h2 { margin: 0 0 16px; font: 510 13px/1.3 var(--sans); color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .topic { padding-top: 40px; padding-bottom: 64px; }
+    .topic h1 { font-size: 36px; line-height: 1.1; }
+    .topic-lead { font-size: 16px; }
+    .topic-rows { margin-top: 32px; }
+    .topic-all { margin-top: 48px; }
+  }
+</style>

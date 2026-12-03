@@ -1,17 +1,19 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
-import { lessons, trackLessons, tracks, type Lesson } from "../../lessons";
-import { localeParams, localePath, ogPath, toLocale, ui } from "../../i18n";
+import LessonRows from "../../components/LessonRows.astro";
+import TopicPills from "../../components/TopicPills.astro";
+import { lessons, trackLessons, tracks, type Lesson, type TopicId } from "../../lessons";
+import { localeParams, ogPath, toLocale, ui } from "../../i18n";
 
 export const getStaticPaths = localeParams;
 
 const locale = toLocale(Astro.params.lang ?? "en");
 const t = ui[locale];
-// One panel with every lesson, then one per track
-const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
-  { value: "all", items: lessons, showTrack: true },
-  ...tracks.map((tr) => ({ value: tr.id, items: trackLessons(tr.id), showTrack: false })),
+// One panel with every lesson, then one per track. A track panel starts with links to its topics.
+const panels: { value: string; items: Lesson[]; topics: readonly TopicId[] }[] = [
+  { value: "all", items: lessons, topics: [] },
+  ...tracks.map((tr) => ({ value: tr.id, items: trackLessons(tr.id), topics: tr.topics })),
 ];
 ---
 
@@ -47,25 +49,12 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
       {
         panels.map((p) => (
           <ui-tabs-panel value={p.value} class="panel">
-            <ul class="rows">
-              {p.items.map((l) => (
-                <li>
-                  <a class="row" href={localePath(locale, `/${l.slug}/`)}>
-                    <span class="row-icon" aria-hidden="true">
-                      <Icon name={l.icon} />
-                    </span>
-                    <span class="row-text">
-                      <span class="row-title">{l.text[locale].title}</span>
-                      <span class="row-summary">{l.text[locale].summary}</span>
-                    </span>
-                    <span class="row-meta">
-                      {p.showTrack && <span>{l.text[locale].topic}</span>}
-                      <span class="row-min">{t.minutes(l.minutes)}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {p.topics.length > 0 && (
+              <div class="panel-topics">
+                <TopicPills locale={locale} ids={p.topics} label={t.topics} counts />
+              </div>
+            )}
+            <LessonRows locale={locale} items={p.items} />
           </ui-tabs-panel>
         ))
       }
@@ -137,25 +126,7 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
   .panel { display: block; }
   .panel[hidden] { display: none; }
 
-  .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li { border-bottom: 1px solid var(--hair); }
-  .row {
-    display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 20px;
-    padding: 18px 12px; margin: 0 -12px; border-radius: 12px; text-decoration: none; color: inherit;
-    transition: background-color 150ms var(--ease-out);
-  }
-  .row-icon { color: var(--muted); }
-  .row-icon :global(svg) { width: 20px; height: 20px; display: block; }
-  .row-text { display: grid; gap: 4px; min-width: 0; }
-  .row-title { font: 510 16px/1.3 var(--sans); color: var(--text); letter-spacing: -0.012em; }
-  .row-summary { font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .row-meta { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
-  .row-min { min-width: 8ch; text-align: end; }
-  .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .row:active { background: rgba(255, 255, 255, 0.03); }
-  @media (hover: hover) and (pointer: fine) {
-    .row:hover { background: rgba(255, 255, 255, 0.03); transition-duration: 0ms; }
-  }
+  .panel-topics { padding: 20px 0 12px; border-bottom: 1px solid var(--hair); }
   @media (prefers-reduced-motion: reduce) {
     .tab-bar { transition: none; }
   }
@@ -166,9 +137,5 @@ const panels: { value: string; items: Lesson[]; showTrack: boolean }[] = [
     .flt-hero p { font-size: 16px; }
     .flt-tabs { margin-top: 40px; }
     .tab-list { margin: 0 -16px; padding: 0 16px; }
-    .row { grid-template-columns: 20px minmax(0, 1fr); gap: 14px; padding: 16px 8px; margin: 0 -8px; align-items: start; }
-    .row-icon { margin-top: 1px; }
-    .row-meta { grid-column: 2; }
-    .row-min { min-width: 0; text-align: start; }
   }
 </style>
