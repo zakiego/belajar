@@ -338,7 +338,7 @@ const validateQuestion = (panel: HTMLElement) => {
     hitsEl.innerHTML = rows
       .map((h) => {
         const cls = topIds.has(h.chunk.n) ? " top" : !empty && h.score < MIN_SCORE ? " low" : "";
-        return `<div class="note-row${cls}" data-n="${h.chunk.n}">${cite(h.chunk.n)}<span class="txt">${esc(h.chunk.text)}</span><span class="score">${empty ? "—" : fixed(h.score)}</span><span class="meter"><i style="transform:scaleX(${h.score})"></i></span></div>`;
+        return `<div class="note-row${cls}" data-n="${h.chunk.n}">${cite(h.chunk.n)}<span class="txt">${esc(h.chunk.text)}</span><span class="score">${empty ? "-" : fixed(h.score)}</span><span class="meter"><i style="transform:scaleX(${h.score})"></i></span></div>`;
       })
       .join("");
 
