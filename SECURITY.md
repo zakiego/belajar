@@ -1,10 +1,10 @@
 # Security policy
 
-Kelas is a static site with no accounts and no server code, so the surface is small. Thanks for looking anyway.
+Belajar is a static site with no accounts and no server code, so the surface is small. Thanks for looking anyway.
 
 ## Reporting a vulnerability
 
-Please don't open a public issue. Report it privately through GitHub: go to the [Security tab](https://github.com/zakiego/kelas/security/advisories/new) and choose "Report a vulnerability". Only the maintainer sees the report.
+Please don't open a public issue. Report it privately through GitHub: go to the [Security tab](https://github.com/zakiego/belajar/security/advisories/new) and choose "Report a vulnerability". Only the maintainer sees the report.
 
 Include what you found, how to reproduce it, and what an attacker could do with it. A proof of concept helps but isn't required. Add the page URL and the browser you used.
 
@@ -12,7 +12,7 @@ You'll get a reply within 7 days. Once a fix ships, the advisory is published wi
 
 ## Supported versions
 
-Kelas has no versioned releases. The site at [kelas.zakiego.com](https://kelas.zakiego.com), built from the latest commit on `main`, is the only supported version.
+Belajar has no versioned releases. The site at [belajar.zakiego.com](https://belajar.zakiego.com), built from the latest commit on `main`, is the only supported version.
 
 ## Scope
 

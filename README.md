@@ -1,19 +1,19 @@
-# Kelas
+# Belajar
 
 Interactive lessons on how the web works. Press each step, watch the data move, and read the code that runs it.
 
-[Website](https://kelas.zakiego.com)
+[Website](https://belajar.zakiego.com)
 
 > [!NOTE]
-> Kelas is experimental and still early. Lessons may change or move between updates, so a link to one might need updating later.
+> Belajar is experimental and still early. Lessons may change or move between updates, so a link to one might need updating later.
 
-![Kelas: interactive lessons on how the web works](https://kelas.zakiego.com/og/index.png)
+![Belajar: interactive lessons on how the web works](https://belajar.zakiego.com/og/index.png)
 
 The site ships in English (`/`) and Indonesian (`/id/`). Every lesson is a stack of small demos you drive yourself: nothing autoplays, and the code beside each demo lights up the lines for the current step.
 
 ## Features
 
-- 80 lessons across eight tracks: Networking, Web, Security, Backend, JavaScript, Systems, DevOps, and Data & AI. The full list is on [the home page](https://kelas.zakiego.com).
+- 80 lessons across eight tracks: Networking, Web, Security, Backend, JavaScript, Systems, DevOps, and Data & AI. The full list is on [the home page](https://belajar.zakiego.com).
 - Every demo has Next and Back, so you can step through at your own pace and rewind a step halfway.
 - Code sits beside each demo and lights the lines for the current step.
 - Each lesson has one or more topics, and each of the 16 topics has its own page.

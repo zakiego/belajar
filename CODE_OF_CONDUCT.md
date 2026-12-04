@@ -1,6 +1,6 @@
 # Code of conduct
 
-Kelas is a small project with one maintainer. This applies to everyone who opens an issue, a pull request or a discussion here, the maintainer included.
+Belajar is a small project with one maintainer. This applies to everyone who opens an issue, a pull request or a discussion here, the maintainer included.
 
 ## What's expected
 
