@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a lesson or something Kelas should do.
+description: Suggest a lesson or something Belajar should do.
 labels: [enhancement]
 body:
   - type: textarea
@@ -12,7 +12,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What you'd like Kelas to do
+      label: What you'd like Belajar to do
       description: The lesson or change you picture. For a new lesson, the steps you'd want to press through.
   - type: textarea
     id: alternatives

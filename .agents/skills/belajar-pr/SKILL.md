@@ -1,14 +1,14 @@
 ---
-name: kelas-pr
-description: Open a pull request in zakiego/kelas the repo's way. Branches from origin/main, runs the checks, and opens a draft PR against main with a TL;DR-first body. Use when asked to "open a PR", "create a PR", "ship this", or "/pd" in the kelas repo. Overrides the generic github-create-pr skill here.
+name: belajar-pr
+description: Open a pull request in zakiego/belajar the repo's way. Branches from origin/main, runs the checks, and opens a draft PR against main with a TL;DR-first body. Use when asked to "open a PR", "create a PR", "ship this", or "/pd" in the belajar repo. Overrides the generic github-create-pr skill here.
 ---
 
-# Kelas PR
+# Belajar PR
 
 ## Before pushing
 
 1. The branch is based on `origin/main`, and the PR targets `main`. Merging to `main` deploys the site, so the PR has to be ready to ship.
-2. Commits are Conventional Commits, one logical change each, with the build passing at every commit (`docs/style/git.md`). Scopes in use: `lessons`, `home`, `layout`, `kit`, `i18n`, `og`, `style`, `ci`. Kelas has no changelog or versioned releases, so skip those parts of `git.md`.
+2. Commits are Conventional Commits, one logical change each, with the build passing at every commit (`docs/style/git.md`). Scopes in use: `lessons`, `home`, `layout`, `kit`, `i18n`, `og`, `style`, `ci`. Belajar has no changelog or versioned releases, so skip those parts of `git.md`.
 3. Run the checks:
    ```bash
    pnpm check
@@ -26,13 +26,13 @@ description: Open a pull request in zakiego/kelas the repo's way. Branches from 
 - Title is the main commit's subject, Conventional Commits style.
 
 ```bash
-gh pr create --draft --base main --assignee zakiego --label <label> --title "<type(scope): subject>" --body-file /tmp/kelas-pr.md
+gh pr create --draft --base main --assignee zakiego --label <label> --title "<type(scope): subject>" --body-file /tmp/belajar-pr.md
 ```
 
 Body shape (one line per paragraph, GitHub reflows them):
 
 ```md
-TL;DR: <one or two sentences on what changes for someone reading Kelas>
+TL;DR: <one or two sentences on what changes for someone reading Belajar>
 
 ## What changed
 - <one line per logical change>

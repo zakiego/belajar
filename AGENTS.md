@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Kelas is a static Astro site of interactive lessons, served at https://kelas.zakiego.com from the Cloudflare Worker `kelas` (account Zakiego Lab). Pushing to `main` deploys it through Workers Builds. Public repo: zakiego/kelas.
+Belajar is a static Astro site of interactive lessons, served at https://belajar.zakiego.com from the Cloudflare Worker `belajar` (account Zakiego Lab). Pushing to `main` deploys it through Workers Builds. Public repo: zakiego/belajar.
 
 ## Layout
 
@@ -8,7 +8,7 @@ Kelas is a static Astro site of interactive lessons, served at https://kelas.zak
 src/
   i18n.ts              locales (en at /, id at /id/), URL helpers, copy shared by every page
   lessons.ts           topics, tracks and the lesson registry (per-locale title and summary, one or more topics)
-  brand.ts             the Kelas mark (hand-drawn notebook): header, favicon, touch icon, share cards
+  brand.ts             the Belajar mark (hand-drawn notebook): header, favicon, touch icon, share cards
   layouts/Base.astro   head tags, site header and footer
   layouts/Lesson.astro lesson hero, back link, next lesson
   components/          Demo, Stage, StepStage, FlowNodes, CodeBlock, Icon
@@ -49,7 +49,7 @@ In T3, `t3.json` declares Setup Worktree, Clean Worktree, Site dev, Build and Ty
 
 ## Versions and changelog
 
-- Kelas has no version, no changelog and no release tags. Every merge to `main` ships straight to the site.
+- Belajar has no version, no changelog and no release tags. Every merge to `main` ships straight to the site.
 - The parts of `docs/style/git.md` about the changelog and releases don't apply here. The rest of it does.
 
 ## Style
@@ -70,4 +70,4 @@ In this repo:
 
 Repo workflows live in `.agents/skills/` (`.claude/skills` links there). Use them instead of improvising:
 
-- `kelas-pr`: checks and conventions before opening a PR against `main`.
+- `belajar-pr`: checks and conventions before opening a PR against `main`.

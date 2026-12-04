@@ -1,5 +1,5 @@
 name: Bug report
-description: A lesson or page on Kelas doesn't work the way it should.
+description: A lesson or page on Belajar doesn't work the way it should.
 labels: [bug]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
       label: Steps to reproduce
       description: The page URL and the smallest set of steps that shows the problem.
       placeholder: |
-        1. Open https://kelas.zakiego.com/tcp/
+        1. Open https://belajar.zakiego.com/tcp/
         2. Press Next three times
         3. ...
     validations:

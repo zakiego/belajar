@@ -4,7 +4,7 @@
 .fx-notes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .fx-notes > * { position: absolute; left: 0; top: 0; }
 
-/* The pen: round ends and joins, like the Kelas mark */
+/* The pen: round ends and joins, like the Belajar mark */
 .fx-ink { width: 100%; height: 100%; overflow: visible; }
 .fx-ink path { fill: none; stroke: var(--fx-ink, var(--amber)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .fx-ink-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--fx-ink, var(--amber)); transform: scale(0); }

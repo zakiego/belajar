@@ -56,7 +56,7 @@ export const kemDecapsulate = (ciphertext: Bytes, secretKey: Bytes): Bytes => ow
 // TLS feeds the joined secret into its key schedule. HKDF-SHA-256 stands in for that here.
 export async function sessionBytes(secret: Bytes): Promise<Bytes> {
   const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("kelas session") }, base, 256));
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("belajar session") }, base, 256));
 }
 
 const aes = (key: Bytes) => crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt", "decrypt"]);

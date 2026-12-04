@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kelas.zakiego.com/sitemap-index.xml
+Sitemap: https://belajar.zakiego.com/sitemap-index.xml

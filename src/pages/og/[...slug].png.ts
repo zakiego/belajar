@@ -10,15 +10,15 @@ export const getStaticPaths: GetStaticPaths = () =>
   locales.flatMap((locale) => {
     const t = ui[locale];
     return [
-      { params: { slug: slugOf(ogPath(locale)) }, props: { kicker: "Kelas", title: t.homeHeading, line: t.homeCardLine } },
+      { params: { slug: slugOf(ogPath(locale)) }, props: { kicker: "Belajar", title: t.homeHeading, line: t.homeCardLine } },
       ...lessons.map((l) => {
         const text = l.text[locale];
         const topic = topicOf(l.topics[0]).text[locale];
-        return { params: { slug: slugOf(ogPath(locale, l.slug)) }, props: { kicker: `Kelas · ${topic}`, title: text.title, line: text.summary } };
+        return { params: { slug: slugOf(ogPath(locale, l.slug)) }, props: { kicker: `Belajar · ${topic}`, title: text.title, line: text.summary } };
       }),
       ...topics.map((tp) => ({
         params: { slug: slugOf(ogPath(locale, `topics/${tp.id}`)) },
-        props: { kicker: "Kelas", title: tp.text[locale], line: t.topicCardLine(topicLessons(tp.id).length) },
+        props: { kicker: "Belajar", title: tp.text[locale], line: t.topicCardLine(topicLessons(tp.id).length) },
       })),
     ];
   });

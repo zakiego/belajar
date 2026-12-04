@@ -1,4 +1,4 @@
-TL;DR: <!-- one or two sentences on what changes for someone reading Kelas -->
+TL;DR: <!-- one or two sentences on what changes for someone reading Belajar -->
 
 ## What changed
 
