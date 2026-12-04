@@ -41,7 +41,7 @@ export async function renderCard({ kicker, title, line }: { kicker: string; titl
         ),
         kicker,
       ),
-      h("div", { fontFamily: "JetBrains Mono", fontSize: 22, color: "#8a8f98" }, "kelas.zakiego.com"),
+      h("div", { fontFamily: "JetBrains Mono", fontSize: 22, color: "#8a8f98" }, "belajar.zakiego.com"),
     ),
     h(
       "div",

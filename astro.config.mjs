@@ -13,7 +13,7 @@ const inter = "@fontsource-variable/inter/files/inter";
 const mono = "@fontsource/jetbrains-mono/files/jetbrains-mono";
 
 export default defineConfig({
-  site: "https://kelas.zakiego.com",
+  site: "https://belajar.zakiego.com",
   // English at /, Indonesian at /id/. The sitemap pairs them with hreflang links.
   integrations: [sitemap({ i18n: { defaultLocale: "en", locales: { en: "en", id: "id" } } }), preload()],
   build: { inlineStylesheets: "always" },

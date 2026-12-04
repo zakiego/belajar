@@ -1,4 +1,4 @@
-// The Kelas mark: a hand-drawn notebook, white on the dark tile, drawn on a 32 grid.
+// The Belajar mark: a hand-drawn notebook, white on the dark tile, drawn on a 32 grid.
 // The header, favicon, touch icon and share cards all draw it from here.
 const PATH =
   "M10.2 5.6C15.46 6.07 20.74 5.57 26 5.8C26.33 12.67 25.71 19.53 25.8 26.4C20.54 25.93 15.26 26.43 10 26.2C9.73 19.06 10.43 11.94 10.4 4.8" +

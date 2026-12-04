@@ -36,7 +36,7 @@ export async function sharedSecret(mine: CryptoKey, theirs: Bytes): Promise<Byte
 // HKDF turns the shared secret into an AES key, the way a TLS key schedule would.
 export async function sessionKey(secret: Bytes) {
   const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("kelas session") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("belajar session") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
 export async function seal(key: CryptoKey, text: string) {

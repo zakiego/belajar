@@ -23,7 +23,7 @@ async function* htmlFiles(dir) {
 
 export default function preload() {
   return {
-    name: "kelas:preload",
+    name: "belajar:preload",
     hooks: {
       "astro:build:done": async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
