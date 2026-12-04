@@ -182,11 +182,11 @@ importers:
         specifier: ^0.7.1
         version: 0.7.1
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.20
-        version: 0.1.0-beta.20
+        specifier: 0.1.0-beta.24
+        version: 0.1.0-beta.24
       '@ui-sdk/web':
         specifier: 0.1.0-beta.20
-        version: 0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.20)
+        version: 0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.24)
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -1441,8 +1441,8 @@ packages:
   '@types/yargs@17.0.24':
     resolution: {integrity: sha512-6i0aC7jV6QzQB8ne1joVZ0eSFIstHsCrobmOtghM11yGlH0j43FKL2UhWdELkyps0zuf7qVTUVCCR+tgSlyLLw==}
 
-  '@ui-sdk/core@0.1.0-beta.20':
-    resolution: {integrity: sha512-LuC5Ks+chWV5vEpjZFPWsYVnngIkZQFUC3HHGNVdRQyLVKfSZv/Hd7zotzRa0pnoN2BWcNk33ipe2G7dZYzZxg==}
+  '@ui-sdk/core@0.1.0-beta.24':
+    resolution: {integrity: sha512-TuWtM1As1YzkciHUqEgdNho7KbhPYa23LDHAHZTc+Yo+epnKhEYP9EHJxHJaBc0DNqzkAueF+cnNnWSebCIKTQ==}
 
   '@ui-sdk/web@0.1.0-beta.20':
     resolution: {integrity: sha512-1v5JyC6F2NIQw4epoBu9AvxcSCz1X0CEPtITKEAB8ItxO4UyEvLHmOX4LS659PfO0L1hu4JtObSjqlNNVWDiRg==}
@@ -3673,11 +3673,11 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@ui-sdk/core@0.1.0-beta.20': {}
+  '@ui-sdk/core@0.1.0-beta.24': {}
 
-  '@ui-sdk/web@0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.20)':
+  '@ui-sdk/web@0.1.0-beta.20(@ui-sdk/core@0.1.0-beta.24)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.20
+      '@ui-sdk/core': 0.1.0-beta.24
 
   '@ungap/structured-clone@1.4.0': {}
 
