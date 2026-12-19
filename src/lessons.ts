@@ -90,6 +90,40 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    slug: "prepaid-meter",
+    minutes: 9,
+    icon: "zap",
+    published: "2026-12-19",
+    topics: ["hardware", "security"],
+    text: {
+      en: {
+        title: "How prepaid meters check tokens",
+        summary: "Buy 20 digits, type them into a meter with no internet and see how it tells a real token from a typo",
+      },
+      id: {
+        title: "Cara meteran listrik mengecek token",
+        summary: "Beli 20 digit, ketik di meteran tanpa internet, lalu lihat cara meteran membedakan token asli dari salah ketik",
+      },
+    },
+  },
+  {
+    slug: "meter-keys",
+    minutes: 8,
+    icon: "key",
+    published: "2026-12-19",
+    topics: ["hardware", "security"],
+    text: {
+      en: {
+        title: "Meter keys and token IDs",
+        summary: "Why a token only works on one meter, why a used token fails twice and why meters needed a new key in 2024",
+      },
+      id: {
+        title: "Kunci meteran dan ID token",
+        summary: "Kenapa token cuma jalan di satu meteran, kenapa token bekas ditolak dan kenapa meteran butuh kunci baru di 2024",
+      },
+    },
+  },
+  {
     slug: "post-quantum-migration",
     minutes: 8,
     icon: "list-checks",
