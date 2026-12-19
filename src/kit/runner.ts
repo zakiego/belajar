@@ -1,3 +1,6 @@
+// StepStage's Back and Next are ui-button elements, and their "action" event only fires once the element is defined.
+// Registering it here means a lesson that uses no other button still gets working steps.
+import "@ui-sdk/web/button";
 import { svg } from "./icons";
 import { pick } from "./lang";
 import { reducedMotion } from "./util";
