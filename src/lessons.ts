@@ -56,6 +56,74 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "tool-calling",
+    minutes: 8,
+    icon: "terminal",
+    published: "2026-12-19",
+    topics: ["ai"],
+    text: {
+      en: {
+        title: "How AI agents call tools",
+        summary: "Watch a model ask for a tool, the app run it and every result land back in the context window",
+      },
+      id: {
+        title: "Cara agen AI memanggil tool",
+        summary: "Lihat model meminta tool, aplikasi menjalankannya, lalu tiap hasilnya masuk lagi ke context window",
+      },
+    },
+  },
+  {
+    slug: "code-mode",
+    minutes: 9,
+    icon: "code",
+    published: "2026-12-19",
+    topics: ["ai", "security"],
+    text: {
+      en: {
+        title: "Code Mode for AI agents",
+        summary: "Let the model write one script against a typed API, run it in a sandbox and read only what it prints",
+      },
+      id: {
+        title: "Code Mode untuk agen AI",
+        summary: "Biarkan model menulis satu skrip untuk API bertipe, jalankan di sandbox, lalu baca yang dicetak saja",
+      },
+    },
+  },
+  {
+    slug: "prepaid-meter",
+    minutes: 9,
+    icon: "zap",
+    published: "2026-12-19",
+    topics: ["hardware", "security"],
+    text: {
+      en: {
+        title: "How prepaid meters check tokens",
+        summary: "Buy 20 digits, type them into a meter with no internet and see how it tells a real token from a typo",
+      },
+      id: {
+        title: "Cara meteran listrik mengecek token",
+        summary: "Beli 20 digit, ketik di meteran tanpa internet, lalu lihat cara meteran membedakan token asli dari salah ketik",
+      },
+    },
+  },
+  {
+    slug: "meter-keys",
+    minutes: 8,
+    icon: "key",
+    published: "2026-12-19",
+    topics: ["hardware", "security"],
+    text: {
+      en: {
+        title: "Meter keys and token IDs",
+        summary: "Why a token only works on one meter, why a used token fails twice and why meters needed a new key in 2024",
+      },
+      id: {
+        title: "Kunci meteran dan ID token",
+        summary: "Kenapa token cuma jalan di satu meteran, kenapa token bekas ditolak dan kenapa meteran butuh kunci baru di 2024",
+      },
+    },
+  },
+  {
     slug: "post-quantum-migration",
     minutes: 8,
     icon: "list-checks",

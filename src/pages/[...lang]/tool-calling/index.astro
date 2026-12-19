@@ -1,0 +1,96 @@
+---
+import "../../../lessons/tool-calling/tool-calling.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/tool-calling/code";
+import { copy } from "../../../lessons/tool-calling/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+const sliders = [
+  { id: "tc-tools", label: t.tools, min: 1, max: 200, value: 10, step: 1 },
+  { id: "tc-rows", label: t.rows, min: 0, max: 1000, value: 50, step: 10 },
+  { id: "tc-calls", label: t.calls, min: 1, max: 10, value: 3, step: 1 },
+];
+---
+
+<Lesson locale={locale} slug="tool-calling" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-tools">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "user", label: t.you },
+          { id: "model", icon: "sparkles", label: t.model },
+          { id: "app", icon: "app-window", label: t.app },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="tools" file="tools.json" code={code.tools} />
+      <CodeBlock name="agent" file="agent.js" code={code.agent} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="budget" title={t.budgetTitle} muted={t.budgetMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        {
+          sliders.map((s) => (
+            <ui-field class="tc-field">
+              <div class="tc-head">
+                <ui-field-label>{s.label}</ui-field-label>
+                <span class="tc-now" id={`${s.id}-now`}>{s.value}</span>
+              </div>
+              <ui-slider id={s.id} default-value={String(s.value)} min={String(s.min)} max={String(s.max)} step={String(s.step)}>
+                <ui-slider-control>
+                  <ui-slider-track>
+                    <ui-slider-indicator></ui-slider-indicator>
+                    <ui-slider-thumb></ui-slider-thumb>
+                  </ui-slider-track>
+                </ui-slider-control>
+              </ui-slider>
+            </ui-field>
+          ))
+        }
+        <div class="panel auto" style="margin-top:24px">
+          <div class="panel-label">{t.window}</div>
+          <div class="tc-window" aria-hidden="true">
+            <i class="tc-fill defs" id="tc-bar-defs"></i>
+            <i class="tc-fill res" id="tc-bar-res"></i>
+          </div>
+          <div class="tc-legend">
+            <span><i class="defs"></i>{t.defsLegend} <b id="tc-defs">0</b></span>
+            <span><i class="res"></i>{t.resultsLegend} <b id="tc-res">0</b></span>
+          </div>
+          <div class="compare" style="margin-top:16px">
+            <div><span class="lab">{t.atEnd}</span><span class="val" id="tc-end">0</span></div>
+            <div><span class="lab">{t.readTotal}</span><span class="val" id="tc-read">0</span></div>
+          </div>
+        </div>
+        <div class="tc-result">
+          <span class="status" id="tc-status" aria-live="polite"></span>
+          <span class="tc-why" id="tc-why"></span>
+        </div>
+        <p class="tc-rough">{t.rough}</p>
+        <p class="note"><Icon name="sparkles" />{t.nextNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="budget" file="budget.js" code={code.budget} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/tool-calling/main";
+</script>

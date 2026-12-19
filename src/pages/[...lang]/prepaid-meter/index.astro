@@ -1,0 +1,93 @@
+---
+import "../../../lessons/prepaid-meter/prepaid-meter.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/prepaid-meter/code";
+import { copy } from "../../../lessons/prepaid-meter/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const live = copy[locale].live;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="prepaid-meter" description={t.description}>
+  <Demo id="flow" title={t.flowTitle} first>
+    <StepStage id="flow-meter">
+      <FlowNodes
+        nodes={[
+          { id: "you", icon: "smartphone", label: t.you },
+          { id: "server", icon: "server", label: t.vending },
+          { id: "meter", icon: "gauge", label: t.meter },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="pm-vend" file="vending.js" code={code.vend} />
+      <CodeBlock name="pm-meter" file="meter.js" code={code.meter} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="live" title={t.liveTitle} muted={t.liveMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="pm-cards">
+          <div class="pm-card">
+            <div class="panel-label">{t.buySide}</div>
+            <ui-field class="pm-amount-field">
+              <div class="pm-head">
+                <ui-field-label>{t.amount}</ui-field-label>
+                <span class="pm-now" id="pm-amount-now">20 kWh</span>
+              </div>
+              <ui-slider id="pm-amount" default-value="20" min="5" max="100" step="5">
+                <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb></ui-slider-thumb></ui-slider-track></ui-slider-control>
+              </ui-slider>
+            </ui-field>
+            <ui-button id="pm-buy"><button type="button" class="btn btn-secondary pm-wide"><Icon name="zap" />{t.buy}</button></ui-button>
+            <div class="panel-label pm-gap">{t.receipts}</div>
+            <div class="pm-receipts" id="pm-receipts"></div>
+          </div>
+          <div class="pm-card">
+            <div class="panel-label">{t.meterSide}</div>
+            <div class="pm-lcd">
+              <span class="pm-lcd-label">{t.balance}</span>
+              <span class="pm-lcd-value" id="pm-balance">0 kWh</span>
+            </div>
+            <div class="pm-entry">
+              <ui-field class="field">
+                <ui-field-label>{t.token}</ui-field-label>
+                <ui-input><input data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" id="pm-input" placeholder={t.tokenPlaceholder} maxlength="29" inputmode="numeric" autocomplete="off" spellcheck="false" /></ui-input>
+              </ui-field>
+              <ui-button id="pm-enter"><button type="button" class="btn btn-primary">{t.enter}</button></ui-button>
+            </div>
+            <div class="panel-label pm-gap">{t.decrypted}</div>
+            <div class="compare pm-decoded" id="pm-decoded"></div>
+            <div class="panel-label pm-gap">{t.memory}</div>
+            <div class="pm-memory" id="pm-memory"></div>
+          </div>
+        </div>
+        <div class="pm-result">
+          <span class="status" id="pm-status" aria-live="polite"></span>
+        </div>
+        <p class="pm-hint" id="pm-next" hidden>{live.next}</p>
+        <p class="note"><Icon name="warning" />{t.noteCipher}</p>
+        <p class="note"><Icon name="lock" />{t.noteLaw}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="pm-check" file="meter.js" code={code.meter} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/prepaid-meter/main";
+</script>

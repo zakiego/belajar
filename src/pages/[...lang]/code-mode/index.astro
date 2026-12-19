@@ -1,0 +1,71 @@
+---
+import "../../../lessons/code-mode/code-mode.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/code-mode/code";
+import { copy } from "../../../lessons/code-mode/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="code-mode" description={t.description}>
+  <Demo id="script" title={t.flowTitle} first>
+    <StepStage id="flow-code">
+      <FlowNodes
+        nodes={[
+          { id: "model", icon: "sparkles", label: t.model },
+          { id: "sandbox", icon: "code", label: t.sandbox },
+          { id: "host", icon: "shield", label: t.host },
+          { id: "server", icon: "server", label: t.server },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="api" file="crm.d.ts" code={code.api} />
+      <CodeBlock name="script" file="script.ts" code={code.script} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="sandbox" title={t.sandboxTitle} muted={t.sandboxMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <div class="panel-label">{t.snippets}</div>
+        <div class="cm-buttons">
+          <ui-button id="cm-crm"><button type="button" class="btn btn-secondary">{t.runCrm}</button></ui-button>
+          <ui-button id="cm-fetch"><button type="button" class="btn btn-secondary">{t.runFetch}</button></ui-button>
+          <ui-button id="cm-key"><button type="button" class="btn btn-secondary">{t.runKey}</button></ui-button>
+          <ui-button id="cm-loop"><button type="button" class="btn btn-secondary">{t.runLoop}</button></ui-button>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.snippet}</div>
+          <div id="cm-snippet"></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.result}</div>
+          <div id="cm-result"></div>
+        </div>
+        <div class="cm-result-row">
+          <span class="status" id="cm-status" aria-live="polite"></span>
+        </div>
+        <p class="note"><Icon name="warning" />{t.note}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="host" file="host.js" code={code.host} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/code-mode/main";
+</script>

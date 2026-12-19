@@ -1,0 +1,58 @@
+/* Tool calling lesson. Classes are prefixed tc- so they never clash with other lessons. */
+
+/* Four nodes need a little less room on a phone */
+@media (max-width: 640px) {
+  #flow-tools .node-label { font-size: 11.5px; text-align: center; }
+}
+
+/* The context window: one segment per message, then the list */
+.tc-bar {
+  display: flex; height: 10px; border-radius: 9999px; overflow: hidden;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: box-shadow 600ms var(--ease-out);
+}
+.tc-bar.flash { box-shadow: inset 0 0 0 1px var(--amber); transition: none; }
+.tc-seg { flex: none; height: 100%; box-shadow: inset -1px 0 0 var(--bg); }
+.tc-seg.tool { background: var(--line-3); }
+.tc-seg.user { background: var(--text-2); }
+.tc-seg.call { background: var(--accent); }
+.tc-seg.result { background: var(--amber); }
+.tc-seg.answer { background: var(--green); }
+.tc-read { margin: 8px 0 0; font: 400 11.5px/1.5 var(--mono); color: var(--muted); }
+.tc-empty { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.tc-msgs { display: grid; gap: 2px; margin-top: 12px; }
+.tc-msg { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 10px; align-items: baseline; padding: 3px 6px; border-radius: 4px; font: 400 12.5px/1.5 var(--mono); color: var(--text-2); }
+.tc-msg .r { font-size: 11px; color: var(--muted); }
+.tc-msg .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-msg .k { text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tc-msg.tool .t { color: var(--muted); }
+.tc-msg.call .t { color: var(--text); }
+.tc-msg.result .k { color: var(--amber); }
+.tc-msg.answer .t { color: var(--green); }
+
+/* Where the tokens go */
+.tc-field { display: block; margin-top: 18px; }
+.tc-field:first-child { margin-top: 0; }
+.tc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.tc-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.tc-window { position: relative; height: 14px; border-radius: 9999px; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
+.tc-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); transition: transform 300ms var(--ease-out); }
+.tc-fill.defs { background: var(--line-3); }
+.tc-fill.res { background: var(--amber); }
+.tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+.tc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tc-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.tc-legend i.defs { background: var(--line-3); }
+.tc-legend i.res { background: var(--amber); }
+.tc-legend b { font-weight: 400; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.compare .val { font-variant-numeric: tabular-nums; }
+.tc-result { display: grid; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.tc-result .status { min-width: 0; line-height: 1.4; border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+.tc-result .status.flash { background: rgba(255, 255, 255, 0.08); transition: none; }
+.status.tc-warn { color: var(--amber); }
+.tc-why { font-size: 13px; color: var(--muted); }
+.tc-rough { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .tc-msg { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; font-size: 11.5px; }
+}

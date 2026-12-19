@@ -1,0 +1,89 @@
+---
+import "../../../lessons/meter-keys/meter-keys.css";
+import Lesson from "../../../layouts/Lesson.astro";
+import Demo from "../../../components/Demo.astro";
+import Stage from "../../../components/Stage.astro";
+import StepStage from "../../../components/StepStage.astro";
+import FlowNodes from "../../../components/FlowNodes.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import { samples } from "../../../lessons/meter-keys/code";
+import { copy } from "../../../lessons/meter-keys/copy";
+import { localeParams, toLocale } from "../../../i18n";
+
+export const getStaticPaths = localeParams;
+
+const locale = toLocale(Astro.params.lang);
+const t = copy[locale].page;
+const code = samples(copy[locale].code);
+---
+
+<Lesson locale={locale} slug="meter-keys" description={t.description}>
+  <Demo id="keys" title={t.keysTitle} first>
+    <StepStage id="flow-keys">
+      <FlowNodes
+        nodes={[
+          { id: "hsm", icon: "lock", label: t.hsm },
+          { id: "a", icon: "gauge", label: t.meterA },
+          { id: "b", icon: "gauge", label: t.meterB },
+        ]}
+      />
+    </StepStage>
+    <Fragment slot="code">
+      <CodeBlock name="derive" file="vending.js" code={code.derive} />
+      <CodeBlock name="meter" file="meter.js" code={code.meter} />
+    </Fragment>
+  </Demo>
+
+  <Demo id="clock" title={t.clockTitle} muted={t.clockMuted}>
+    <Stage>
+      <div class="stage-body solo">
+        <ui-field class="mk-field">
+          <div class="mk-head">
+            <ui-field-label>{t.when}</ui-field-label>
+            <span class="mk-now" id="clock-date"></span>
+          </div>
+          <ui-slider id="clock-slider" default-value="324" min="0" max="695" step="1">
+            <ui-slider-control>
+              <ui-slider-track>
+                <ui-slider-indicator></ui-slider-indicator>
+                <ui-slider-thumb></ui-slider-thumb>
+              </ui-slider-track>
+            </ui-slider-control>
+          </ui-slider>
+        </ui-field>
+        <label class="mk-switch">
+          <ui-switch id="clock-krn2"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+          <span>{t.krn2}</span>
+        </label>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.tidLabel}</div>
+          <div class="mk-tid"><span id="clock-tid"></span> <small id="clock-max"></small></div>
+          <div class="mk-bar" aria-hidden="true"><div id="clock-fill"></div></div>
+        </div>
+        <div class="panel auto" style="margin-top:20px">
+          <div class="panel-label">{t.bitsLabel}</div>
+          <div class="mk-bits" id="clock-bits"></div>
+        </div>
+        <div class="mk-result">
+          <span class="status" id="clock-status" aria-live="polite"></span>
+          <p class="mk-hint" id="clock-hint"></p>
+        </div>
+        <div class="panel auto mk-fix">
+          <div class="panel-label">{t.fixTitle}</div>
+          <p>{t.fix1}</p>
+          <p>{t.fix2}</p>
+          <p>{t.fix3}</p>
+        </div>
+        <p class="note"><Icon name="key" />{t.plnNote}</p>
+      </div>
+    </Stage>
+    <Fragment slot="code">
+      <CodeBlock name="clock" file="meter.js" code={code.clock} />
+    </Fragment>
+  </Demo>
+</Lesson>
+
+<script>
+  import "../../../lessons/meter-keys/main";
+</script>

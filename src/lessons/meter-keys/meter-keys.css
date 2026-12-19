@@ -1,0 +1,64 @@
+/* Meter keys lesson. Classes are prefixed mk- so they never clash with other lessons. */
+
+.compare .val small { font-size: 11px; color: var(--muted); }
+.mk-dim, .compare .val.mk-dim { color: var(--muted); }
+.mk-ok, .compare .val.mk-ok { color: var(--green); }
+.mk-bad { color: var(--red) !important; }
+.mk-noise, .compare .val.mk-noise { color: var(--amber); }
+.pipe-box .v.mk-hl { color: var(--amber); }
+
+/* Keys and the token */
+.mk-key, .mk-token { font: 400 14px/1.5 var(--mono); color: var(--text); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.mk-key + .pipe, .mk-key + .compare { margin-top: 16px; }
+.mk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 18px; }
+.mk-col { min-width: 0; }
+.mk-col .compare > div { grid-template-columns: 38px minmax(0, 1fr); }
+
+/* The 24-bit clock */
+.mk-field { display: block; }
+.mk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.mk-now { font: 500 13px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.mk-switch { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.mk-switch :is([data-slot="switch"], ui-switch) {
+  position: relative; flex: none; display: inline-flex; align-items: center;
+  width: 38px; height: 22px; padding: 3px; border-radius: 9999px;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-3);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.mk-switch :is([data-slot="switch"], ui-switch)[data-checked] { background: var(--green); box-shadow: none; }
+.mk-switch :is([data-slot="switch"], ui-switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mk-switch :is([data-slot="switch-thumb"], ui-switch-thumb) {
+  width: 16px; height: 16px; border-radius: 9999px; background: var(--muted);
+  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.mk-switch :is([data-slot="switch-thumb"], ui-switch-thumb)[data-checked] { transform: translateX(16px); background: var(--bg); }
+
+.mk-tid { font: 510 28px/1 var(--sans); color: var(--text); letter-spacing: -0.022em; font-variant-numeric: tabular-nums; transition: color 300ms var(--ease-out); }
+.mk-tid small { font: 400 12px/1 var(--mono); color: var(--muted); letter-spacing: 0; }
+.mk-bar { margin-top: 14px; height: 6px; border-radius: 9999px; background: var(--fill); overflow: hidden; }
+.mk-bar > div { height: 100%; background: var(--amber); transform-origin: left; transform: scaleX(0); transition: transform 200ms var(--ease-out), background-color 300ms var(--ease-out); }
+.mk-bar > div.full { background: var(--red); }
+
+.mk-bits { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font: 400 13px/1 var(--mono); }
+.mk-bits span { display: grid; place-items: center; width: 18px; height: 24px; border-radius: 4px; color: var(--line-3); background: rgba(255, 255, 255, 0.03); transition: color 200ms var(--ease-out); }
+.mk-bits span.on { color: var(--amber); }
+.mk-bits span.full { color: var(--red); }
+.mk-bits i { width: 6px; }
+
+.mk-result { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); min-height: 49px; }
+.mk-result .status { line-height: 1.4; border-radius: 4px; transition: background-color 600ms var(--ease-out); }
+.mk-result .status.flash { background: rgba(255, 255, 255, 0.12); transition: none; }
+.mk-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.mk-hint:empty { display: none; }
+
+.mk-fix { margin-top: 20px; }
+.mk-fix p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.mk-fix p:last-child { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .mk-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mk-bits span { width: 11px; height: 20px; font-size: 10.5px; }
+  .mk-bits { gap: 2px; }
+  .mk-bits i { width: 3px; }
+}
