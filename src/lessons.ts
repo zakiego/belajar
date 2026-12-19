@@ -56,6 +56,40 @@ export type Lesson = {
 // Newest first. A lesson's page lives at src/pages/[...lang]/<slug>/index.astro.
 export const lessons: Lesson[] = [
   {
+    slug: "tool-calling",
+    minutes: 8,
+    icon: "terminal",
+    published: "2026-12-19",
+    topics: ["ai"],
+    text: {
+      en: {
+        title: "How AI agents call tools",
+        summary: "Watch a model ask for a tool, the app run it and every result land back in the context window",
+      },
+      id: {
+        title: "Cara agen AI memanggil tool",
+        summary: "Lihat model meminta tool, aplikasi menjalankannya, lalu tiap hasilnya masuk lagi ke context window",
+      },
+    },
+  },
+  {
+    slug: "code-mode",
+    minutes: 9,
+    icon: "code",
+    published: "2026-12-19",
+    topics: ["ai", "security"],
+    text: {
+      en: {
+        title: "Code Mode for AI agents",
+        summary: "Let the model write one script against a typed API, run it in a sandbox and read only what it prints",
+      },
+      id: {
+        title: "Code Mode untuk agen AI",
+        summary: "Biarkan model menulis satu skrip untuk API bertipe, jalankan di sandbox, lalu baca yang dicetak saja",
+      },
+    },
+  },
+  {
     slug: "post-quantum-migration",
     minutes: 8,
     icon: "list-checks",
