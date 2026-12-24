@@ -22,14 +22,14 @@
     "@noble/post-quantum": "^0.8.0",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/web": "0.1.0-beta.26",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "bcryptjs": "^3.0.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.65.0",
+    "satori": "^0.67.1",
     "typescript": "^6.0.3",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   }
 }
