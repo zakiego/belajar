@@ -18,17 +18,17 @@
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.2",
-    "@noble/post-quantum": "^0.8.0",
+    "@noble/post-quantum": "^0.8.1",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/web": "0.1.0-beta.26",
-    "astro": "^7.5.2",
+    "astro": "^7.5.4",
     "bcryptjs": "^3.0.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.67.1",
+    "satori": "^0.67.2",
     "typescript": "^6.0.3",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
