@@ -1,18 +1,22 @@
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import { inkSvg, tileSvg } from "../brand";
 
-const require = createRequire(import.meta.url);
-const font = (path: string) => readFile(require.resolve(path));
+// Satori reads woff but not woff2, and @fontsource 6 ships only woff2, so the
+// woff cuts from @fontsource/inter 5.3.2 and @fontsource/jetbrains-mono 5.3.1
+// live in src/og/fonts (OFL, see the OFL-*.txt files there). Read relative to
+// the project root, where the build runs, since the bundled chunk moves away
+// from this file.
+const font = (file: string) => readFile(join(process.cwd(), "src/og/fonts", file));
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500; style: "normal" }[]> | undefined;
 const loadFonts = () =>
   (fonts ??= Promise.all([
-    font("@fontsource/inter/files/inter-latin-500-normal.woff").then((data) => ({ name: "Inter", data, weight: 500 as const, style: "normal" as const })),
-    font("@fontsource/inter/files/inter-latin-400-normal.woff").then((data) => ({ name: "Inter", data, weight: 400 as const, style: "normal" as const })),
-    font("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff").then((data) => ({ name: "JetBrains Mono", data, weight: 500 as const, style: "normal" as const })),
+    font("inter-latin-500-normal.woff").then((data) => ({ name: "Inter", data, weight: 500 as const, style: "normal" as const })),
+    font("inter-latin-400-normal.woff").then((data) => ({ name: "Inter", data, weight: 400 as const, style: "normal" as const })),
+    font("jetbrains-mono-latin-500-normal.woff").then((data) => ({ name: "JetBrains Mono", data, weight: 500 as const, style: "normal" as const })),
   ]));
 
 type Node = { type: string; props: Record<string, unknown> };
